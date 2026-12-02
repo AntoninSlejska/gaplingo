@@ -1,0 +1,502 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:dio/dio.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/core/preferences/app_preferences.dart';
+import 'package:gaplingo/core/theme/app_theme.dart';
+import 'package:gaplingo/domain/models/exercise_config.dart';
+import 'package:gaplingo/domain/models/exercise_model.dart';
+import 'package:gaplingo/domain/models/language_pack.dart';
+import 'package:gaplingo/features/dictionary/data/wiktionary_service.dart';
+import 'package:gaplingo/features/dictionary/presentation/interactive_reader_text.dart';
+import 'package:gaplingo/features/dictionary/presentation/wiktionary_definition_sheet.dart';
+import 'package:gaplingo/features/exercise/presentation/cloze_exercise_view.dart';
+import 'package:gaplingo/features/exercise/presentation/paragraph_order_view.dart';
+import 'package:gaplingo/features/exercise/presentation/word_order_view.dart';
+import 'package:gaplingo/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _TestHttpAdapter implements HttpClientAdapter {
+  _TestHttpAdapter(this.handler);
+
+  final Future<ResponseBody> Function(RequestOptions options) handler;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      handler(options);
+}
+
+Widget _wrap({
+  required SharedPreferences prefs,
+  required WiktionaryService service,
+  required Widget child,
+}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      wiktionaryServiceProvider.overrideWithValue(service),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      home: Scaffold(body: child),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('InteractiveReaderText invokes onWordTap for normal and highlighted words',
+      (tester) async {
+    final tapped = <String>[];
+    const sampleText = 'The bright morning';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: InteractiveReaderText(
+            body: sampleText,
+            baseStyle: const TextStyle(fontSize: 18),
+            highlightedWords: const {'the'},
+            highlightColor: Colors.amber.withValues(alpha: 0.3),
+            onWordTap: tapped.add,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final paragraph = tester.renderObject<RenderParagraph>(find.byType(RichText));
+    final topLeft = tester.getTopLeft(find.byType(RichText));
+
+    // Tap "The" (offset 0..3)
+    final theBox = paragraph
+        .getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: 3))
+        .first;
+    await tester.tapAt(topLeft + Offset(theBox.left + 4, theBox.top + 4));
+    await tester.pump();
+    expect(tapped, ['The']);
+
+    // Tap "bright" (offset 4..10)
+    final brightBox = paragraph
+        .getBoxesForSelection(const TextSelection(baseOffset: 4, extentOffset: 10))
+        .first;
+    await tester.tapAt(topLeft + Offset(brightBox.left + 6, brightBox.top + 4));
+    await tester.pump();
+    expect(tapped, ['The', 'bright']);
+  });
+
+  testWidgets('WiktionaryDefinitionSheet renders definitions, examples, and opens link',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        return ResponseBody.fromString(
+          jsonEncode({
+            'en': [
+              {
+                'partOfSpeech': 'Noun',
+                'definitions': [
+                  {
+                    'definition': 'A fortunate discovery made by chance.',
+                    'examples': ['Finding that book was serendipity.'],
+                  },
+                ],
+              },
+            ],
+          }),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+    Uri? launchedUri;
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        child: WiktionaryDefinitionSheet(
+          word: 'serendipity',
+          textLanguageCode: 'en',
+          onLaunchUrl: (uri) async {
+            launchedUri = uri;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SelectionArea), findsOneWidget);
+    expect(find.text('serendipity'), findsOneWidget);
+    expect(find.text('Noun'), findsOneWidget);
+    expect(
+      find.text('1. A fortunate discovery made by chance.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('“Finding that book was serendipity.”'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Open on Wiktionary'));
+    await tester.pump();
+    expect(
+      launchedUri,
+      Uri.parse('https://en.wiktionary.org/wiki/serendipity'),
+    );
+  });
+
+  testWidgets('WiktionaryDefinitionSheet handles not-found and retry after error',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+
+    var shouldFail = true;
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        if (shouldFail) {
+          return ResponseBody.fromString('error', 500);
+        }
+        return ResponseBody.fromString('{}', 404);
+      });
+
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        child: const WiktionaryDefinitionSheet(
+          word: 'blorb',
+          textLanguageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Could not load definition from Wiktionary.'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
+
+    shouldFail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('No Wiktionary definition found for "blorb".'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('tapping a linked word loads its definition and supports Back navigation',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        final path = options.uri.path;
+        if (path.endsWith('/sins')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'en': [
+                {
+                  'partOfSpeech': 'Noun',
+                  'definitions': [
+                    {
+                      'definition':
+                          '<a href="/wiki/Appendix:Glossary#plural_number">plural</a> of <a href="/wiki/sin#English">sin</a>',
+                    },
+                  ],
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        if (path.endsWith('/sin')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'en': [
+                {
+                  'partOfSpeech': 'Noun',
+                  'definitions': [
+                    {'definition': 'A violation of a moral or religious law.'},
+                  ],
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString('{}', 404);
+      });
+
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        child: const WiktionaryDefinitionSheet(
+          word: 'sins',
+          textLanguageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('sins'), findsOneWidget);
+    expect(find.text('1. plural of sin', findRichText: true), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+    // Tap "sin" (offset 13..16 in "1. plural of sin").
+    final richFinder = find.text('1. plural of sin', findRichText: true);
+    final paragraph = tester.renderObject<RenderParagraph>(richFinder);
+    final topLeft = tester.getTopLeft(richFinder);
+    final sinBox = paragraph
+        .getBoxesForSelection(const TextSelection(baseOffset: 13, extentOffset: 16))
+        .first;
+    await tester.tapAt(topLeft + Offset(sinBox.left + 6, sinBox.top + 4));
+    await tester.pumpAndSettle();
+
+    expect(find.text('sin'), findsOneWidget);
+    expect(
+      find.text('1. A violation of a moral or religious law.', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.text('sins'), findsOneWidget);
+    expect(find.text('1. plural of sin', findRichText: true), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+  });
+
+  testWidgets('ClozeExerciseView invokes onWordTap when tapping non-blank words',
+      (tester) async {
+    final tapped = <String>[];
+    const pack = LanguagePack(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+      textDirection: 'ltr',
+      quickChars: [],
+      readabilityMetric: 'flesch',
+      abbreviations: [],
+      wordlists: {},
+      sources: [],
+    );
+    const exercise = ClozeExercise(
+      type: ExerciseType.articles,
+      inputMode: ClozeInputMode.multipleChoice,
+      originalText: 'The bright sun.',
+      tokens: [
+        TextToken(text: 'The', isWord: true, start: 0, end: 3, paragraphIndex: 0),
+        TextToken(text: ' ', isWord: false, start: 3, end: 4, paragraphIndex: 0),
+        TextToken(text: 'bright', isWord: true, start: 4, end: 10, paragraphIndex: 0),
+        TextToken(text: ' ', isWord: false, start: 10, end: 11, paragraphIndex: 0),
+        TextToken(text: 'sun', isWord: true, start: 11, end: 14, paragraphIndex: 0),
+        TextToken(text: '.', isWord: false, start: 14, end: 15, paragraphIndex: 0),
+      ],
+      blanks: [
+        ClozeBlank(
+          index: 0,
+          tokenIndex: 0,
+          expected: 'The',
+          choices: ['The', 'A'],
+          paragraphIndex: 0,
+          sentenceContext: '___ bright sun.',
+        ),
+      ],
+      wordBank: [],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: ClozeExerciseView(
+            exercise: exercise,
+            pack: pack,
+            config: const ExerciseConfig(type: ExerciseType.articles),
+            fontScale: 1.0,
+            onWordTap: tapped.add,
+            onProgressChanged: (_) {},
+            onComplete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final richFinder = find.descendant(
+      of: find.byType(SingleChildScrollView).first,
+      matching: find.byType(RichText),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(richFinder.first);
+    final topLeft = tester.getTopLeft(richFinder.first);
+    // WidgetSpan occupies offset 0..1, space is 1..2, "bright" is 2..8.
+    final box = paragraph
+        .getBoxesForSelection(const TextSelection(baseOffset: 2, extentOffset: 8))
+        .first;
+    await tester.tapAt(topLeft + Offset(box.left + 6, box.top + 6));
+    await tester.pump();
+
+    expect(tapped, ['bright']);
+  });
+
+  testWidgets('ParagraphOrderView invokes onWordTap inside paragraph cards',
+      (tester) async {
+    final tapped = <String>[];
+    const exercise = ParagraphOrderExercise(
+      originalParagraphs: ['Serendipity shines.', 'Clouds drift away.'],
+      shuffledOrder: [0, 1],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: ParagraphOrderView(
+            exercise: exercise,
+            fontScale: 1.0,
+            onWordTap: tapped.add,
+            onProgressChanged: (_) {},
+            onComplete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.drag_handle), findsNWidgets(2));
+
+    final richFinder = find.descendant(
+      of: find.byType(InteractiveReaderText).first,
+      matching: find.byType(RichText),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(richFinder);
+    final topLeft = tester.getTopLeft(richFinder);
+    final box = paragraph
+        .getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: 11))
+        .first;
+    await tester.tapAt(topLeft + Offset(box.left + 8, box.top + 6));
+    await tester.pump();
+
+    expect(tapped, ['Serendipity']);
+  });
+
+  testWidgets(
+    'ParagraphOrderView shows single drag handle per card on desktop/web platforms',
+    (tester) async {
+      const exercise = ParagraphOrderExercise(
+        originalParagraphs: ['First paragraph.', 'Second paragraph.'],
+        shuffledOrder: [0, 1],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark().copyWith(platform: TargetPlatform.macOS),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: ParagraphOrderView(
+              exercise: exercise,
+              fontScale: 1.0,
+              onWordTap: (_) {},
+              onProgressChanged: (_) {},
+              onComplete: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.drag_handle), findsNWidgets(2));
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
+  testWidgets('WordOrderView looks up word on long press without placing chip',
+      (tester) async {
+    final tapped = <String>[];
+    const exercise = WordOrderExercise(
+      sentences: [
+        WordOrderSentence(
+          index: 0,
+          originalSentence: 'Bright morning',
+          expectedWords: ['Bright', 'morning'],
+          shuffledWords: ['morning', 'Bright'],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: WordOrderView(
+            exercise: exercise,
+            fontScale: 1.0,
+            onWordTap: tapped.add,
+            onProgressChanged: (_) {},
+            onComplete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.widgetWithText(ActionChip, 'Bright'));
+    await tester.pump();
+    expect(tapped, ['Bright']);
+    expect(find.byType(InputChip), findsNothing);
+
+    await tester.tap(find.widgetWithText(ActionChip, 'Bright'));
+    await tester.pump();
+    expect(find.byType(InputChip), findsOneWidget);
+  });
+}

@@ -1,0 +1,74 @@
+{
+  "code": "en",
+  "nativeName": "English",
+  "englishName": "English",
+  "textDirection": "ltr",
+  "quickChars": [],
+  "readabilityMetric": "flesch_kincaid_en",
+  "abbreviations": [
+    "Mr.", "Mrs.", "Ms.", "Dr.", "Prof.", "St.", "U.S.", "U.K.",
+    "e.g.", "i.e.", "etc.", "vs.", "ca.", "No."
+  ],
+  "wordlists": {
+    "articles": ["the", "a", "an"],
+    "prepositions": [
+      "aboard", "about", "above", "absent", "according", "across", "after",
+      "against", "ahead", "along", "alongside", "amid", "amidst", "among",
+      "anti", "apart", "around", "as", "aside", "at", "atop", "bar", "barring",
+      "because", "before", "behind", "below", "beneath", "beside", "besides",
+      "between", "beyond", "but", "by", "circa", "concerning", "considering",
+      "counting", "despite", "down", "during", "except", "excepting",
+      "excluding", "following", "for", "from", "front", "given", "gone", "in",
+      "inside", "instead", "into", "less", "like", "mid", "minus", "near",
+      "nearby", "next", "of", "off", "on", "onto", "opposite", "out", "outside",
+      "over", "owing", "past", "pending", "per", "plus", "prior", "pro",
+      "regarding", "round", "save", "saving", "since", "than", "through",
+      "throughout", "till", "times", "to", "toward", "towards", "under",
+      "underneath", "unlike", "until", "unto", "up", "upon", "versus", "via",
+      "with", "within", "without", "worth"
+    ]
+  },
+  "sources": [
+    {
+      "id": "simple_wikipedia",
+      "name": "Simple English Wikipedia",
+      "description": "Clear encyclopedic articles tailored for A2–B1 learners.",
+      "license": "CC BY-SA 4.0",
+      "baseUrl": "https://simple.wikipedia.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Category:Very_good_articles"
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia (EN)",
+      "description": "Full English encyclopedia for B2–C1 reading.",
+      "license": "CC BY-SA 4.0",
+      "baseUrl": "https://en.wikipedia.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Category:Featured_articles"
+    },
+    {
+      "id": "global_voices",
+      "name": "Global Voices (EN)",
+      "description": "Independent international reporting for B1–B2.",
+      "license": "CC BY 3.0",
+      "baseUrl": "https://globalvoices.org",
+      "adapterType": "wordpress",
+      "apiPath": "/wp-json/wp/v2/posts"
+    },
+    {
+      "id": "wikisource",
+      "name": "Wikisource (EN)",
+      "description": "Classic short stories, fables, and essays.",
+      "license": "Public Domain / CC BY-SA",
+      "baseUrl": "https://en.wikisource.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Category:Short_stories",
+      "allowEmptyPreviewExtract": true,
+      "preferHtmlParse": true
+    }
+  ]
+}

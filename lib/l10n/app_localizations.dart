@@ -1,0 +1,1292 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GapLingo'**
+  String get appTitle;
+
+  /// No description provided for @navLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get navLibrary;
+
+  /// No description provided for @navDiscover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get navDiscover;
+
+  /// No description provided for @navProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get navProgress;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn from real texts'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn articles, stories, and fables into interactive exercises—completely offline.'**
+  String get onboardingSubtitle;
+
+  /// No description provided for @onboardingUiLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App interface language'**
+  String get onboardingUiLanguage;
+
+  /// No description provided for @onboardingTargetLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language you want to practice'**
+  String get onboardingTargetLanguage;
+
+  /// No description provided for @onboardingCefrLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current level'**
+  String get onboardingCefrLevel;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Learning'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @cefrAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cefrAll;
+
+  /// No description provided for @cefrA1.
+  ///
+  /// In en, this message translates to:
+  /// **'A1'**
+  String get cefrA1;
+
+  /// No description provided for @cefrA2.
+  ///
+  /// In en, this message translates to:
+  /// **'A2'**
+  String get cefrA2;
+
+  /// No description provided for @cefrB1.
+  ///
+  /// In en, this message translates to:
+  /// **'B1'**
+  String get cefrB1;
+
+  /// No description provided for @cefrB2.
+  ///
+  /// In en, this message translates to:
+  /// **'B2'**
+  String get cefrB2;
+
+  /// No description provided for @cefrC1.
+  ///
+  /// In en, this message translates to:
+  /// **'C1'**
+  String get cefrC1;
+
+  /// No description provided for @cefrC2.
+  ///
+  /// In en, this message translates to:
+  /// **'C2'**
+  String get cefrC2;
+
+  /// No description provided for @librarySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search titles or text...'**
+  String get librarySearchHint;
+
+  /// No description provided for @libraryFavoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get libraryFavoritesOnly;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No texts match your filter'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another CEFR level, clear your search, or paste your own text.'**
+  String get libraryEmptyBody;
+
+  /// No description provided for @libraryAddText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Text'**
+  String get libraryAddText;
+
+  /// No description provided for @libraryWordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words'**
+  String libraryWordCount(int count);
+
+  /// No description provided for @libraryReadMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min read'**
+  String libraryReadMinutes(int minutes);
+
+  /// No description provided for @libraryBestScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {percent}%'**
+  String libraryBestScore(int percent);
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Your Own Text'**
+  String get importTitle;
+
+  /// No description provided for @importTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get importTitleField;
+
+  /// No description provided for @importTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title'**
+  String get importTitleRequired;
+
+  /// No description provided for @importBodyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Text content'**
+  String get importBodyField;
+
+  /// No description provided for @importBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or write a text in {language} (at least 40 characters)...'**
+  String importBodyHint(String language);
+
+  /// No description provided for @importBodyTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least 40 characters'**
+  String get importBodyTooShort;
+
+  /// No description provided for @importSourceField.
+  ///
+  /// In en, this message translates to:
+  /// **'Source (optional)'**
+  String get importSourceField;
+
+  /// No description provided for @importUrlField.
+  ///
+  /// In en, this message translates to:
+  /// **'Source URL (optional)'**
+  String get importUrlField;
+
+  /// No description provided for @importEstimatedLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated CEFR level'**
+  String get importEstimatedLevel;
+
+  /// No description provided for @importSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Library'**
+  String get importSaveButton;
+
+  /// No description provided for @importSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Text saved to library'**
+  String get importSavedSuccess;
+
+  /// No description provided for @readerPracticeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice This Text'**
+  String get readerPracticeButton;
+
+  /// No description provided for @readerTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Style'**
+  String get readerTypography;
+
+  /// No description provided for @readerFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get readerFontSize;
+
+  /// No description provided for @readerTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get readerTheme;
+
+  /// No description provided for @readerThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get readerThemeSystem;
+
+  /// No description provided for @readerThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get readerThemeLight;
+
+  /// No description provided for @readerThemeSepia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sepia'**
+  String get readerThemeSepia;
+
+  /// No description provided for @readerThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get readerThemeDark;
+
+  /// No description provided for @readerHighlightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Study Highlight:'**
+  String get readerHighlightLabel;
+
+  /// No description provided for @readerHighlightOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get readerHighlightOff;
+
+  /// No description provided for @readerHighlightArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Articles'**
+  String get readerHighlightArticles;
+
+  /// No description provided for @readerHighlightPrepositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepositions'**
+  String get readerHighlightPrepositions;
+
+  /// No description provided for @readerTestHighlighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Highlighted Words'**
+  String get readerTestHighlighted;
+
+  /// No description provided for @readerSourceAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source} ({license})'**
+  String readerSourceAttribution(String source, String license);
+
+  /// No description provided for @pickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Exercise'**
+  String get pickerTitle;
+
+  /// No description provided for @pickerExerciseArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Article Gap Fill'**
+  String get pickerExerciseArticles;
+
+  /// No description provided for @pickerExerciseArticlesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in missing articles in context'**
+  String get pickerExerciseArticlesDesc;
+
+  /// No description provided for @pickerExercisePrepositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Preposition Gap Fill'**
+  String get pickerExercisePrepositions;
+
+  /// No description provided for @pickerExercisePrepositionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice prepositions in real sentences'**
+  String get pickerExercisePrepositionsDesc;
+
+  /// No description provided for @pickerExerciseMissingWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Words'**
+  String get pickerExerciseMissingWords;
+
+  /// No description provided for @pickerExerciseMissingWordsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Place key vocabulary back into the text'**
+  String get pickerExerciseMissingWordsDesc;
+
+  /// No description provided for @pickerExerciseParagraphOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph Sequence'**
+  String get pickerExerciseParagraphOrder;
+
+  /// No description provided for @pickerExerciseParagraphOrderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange shuffled paragraphs in order'**
+  String get pickerExerciseParagraphOrderDesc;
+
+  /// No description provided for @pickerExerciseWordOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Word Order'**
+  String get pickerExerciseWordOrder;
+
+  /// No description provided for @pickerExerciseWordOrderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild each sentence word by word'**
+  String get pickerExerciseWordOrderDesc;
+
+  /// No description provided for @pickerItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String pickerItemsCount(int count);
+
+  /// No description provided for @pickerNeedsMoreParagraphs.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs at least 2 paragraphs'**
+  String get pickerNeedsMoreParagraphs;
+
+  /// No description provided for @pickerNotEnoughItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough matching items in this text'**
+  String get pickerNotEnoughItems;
+
+  /// No description provided for @pickerInputMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Input Mode'**
+  String get pickerInputMode;
+
+  /// No description provided for @pickerModeMultipleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy (Choice)'**
+  String get pickerModeMultipleChoice;
+
+  /// No description provided for @pickerModeWordBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium (Bank)'**
+  String get pickerModeWordBank;
+
+  /// No description provided for @pickerModeTypeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard (Type)'**
+  String get pickerModeTypeIn;
+
+  /// No description provided for @pickerDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap Density'**
+  String get pickerDensity;
+
+  /// No description provided for @pickerDensityLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get pickerDensityLight;
+
+  /// No description provided for @pickerDensityStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get pickerDensityStandard;
+
+  /// No description provided for @pickerDensityFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get pickerDensityFull;
+
+  /// No description provided for @pickerInstantFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant feedback'**
+  String get pickerInstantFeedback;
+
+  /// No description provided for @pickerCaseSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Case-sensitive typing'**
+  String get pickerCaseSensitive;
+
+  /// No description provided for @pickerStartExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Exercise'**
+  String get pickerStartExercise;
+
+  /// No description provided for @exerciseProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total}'**
+  String exerciseProgress(int done, int total);
+
+  /// No description provided for @exerciseShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get exerciseShowOriginal;
+
+  /// No description provided for @exerciseShowTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get exerciseShowTest;
+
+  /// No description provided for @exerciseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint'**
+  String get exerciseHint;
+
+  /// No description provided for @exerciseCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get exerciseCheck;
+
+  /// No description provided for @exerciseFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get exerciseFinish;
+
+  /// No description provided for @exerciseNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get exerciseNext;
+
+  /// No description provided for @exercisePrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev'**
+  String get exercisePrev;
+
+  /// No description provided for @exerciseTypeAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type missing word...'**
+  String get exerciseTypeAnswerHint;
+
+  /// No description provided for @exerciseTapBlankHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any blank to start'**
+  String get exerciseTapBlankHint;
+
+  /// No description provided for @exerciseWordBankEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'All words placed!'**
+  String get exerciseWordBankEmpty;
+
+  /// No description provided for @exerciseParagraphInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag paragraphs or use arrows to put the text in the right order.'**
+  String get exerciseParagraphInstruction;
+
+  /// No description provided for @exerciseParagraphPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'All paragraphs are in the correct order!'**
+  String get exerciseParagraphPerfect;
+
+  /// No description provided for @exerciseParagraphWrongCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{wrong} of {total} paragraphs are out of place.'**
+  String exerciseParagraphWrongCount(int wrong, int total);
+
+  /// No description provided for @exerciseSentenceProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence {current} of {total}'**
+  String exerciseSentenceProgress(int current, int total);
+
+  /// No description provided for @exerciseSentenceInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap words below to assemble the sentence:'**
+  String get exerciseSentenceInstruction;
+
+  /// No description provided for @exerciseExitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave exercise?'**
+  String get exerciseExitTitle;
+
+  /// No description provided for @exerciseExitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current progress will be saved so you can review or retry later.'**
+  String get exerciseExitBody;
+
+  /// No description provided for @exerciseExitLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get exerciseExitLeave;
+
+  /// No description provided for @exerciseExitStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep practicing'**
+  String get exerciseExitStay;
+
+  /// No description provided for @resultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Results'**
+  String get resultsTitle;
+
+  /// No description provided for @resultsFirstTry.
+  ///
+  /// In en, this message translates to:
+  /// **'First-Try Accuracy'**
+  String get resultsFirstTry;
+
+  /// No description provided for @resultsFinalScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Score'**
+  String get resultsFinalScore;
+
+  /// No description provided for @resultsDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get resultsDuration;
+
+  /// No description provided for @resultsHintsUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hints Used'**
+  String get resultsHintsUsed;
+
+  /// No description provided for @resultsMistakesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Mistakes'**
+  String get resultsMistakesTitle;
+
+  /// No description provided for @resultsNoMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Flawless! No mistakes on this run.'**
+  String get resultsNoMistakes;
+
+  /// No description provided for @resultsYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String resultsYourAnswer(String answer);
+
+  /// No description provided for @resultsCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct: {answer}'**
+  String resultsCorrectAnswer(String answer);
+
+  /// No description provided for @resultsEmptyAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get resultsEmptyAnswer;
+
+  /// No description provided for @resultsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Exercise'**
+  String get resultsRetry;
+
+  /// No description provided for @resultsTryAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another Exercise'**
+  String get resultsTryAnother;
+
+  /// No description provided for @resultsBackToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Library'**
+  String get resultsBackToLibrary;
+
+  /// No description provided for @resultsContinuePart.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Part {next} of {total}'**
+  String resultsContinuePart(int next, int total);
+
+  /// No description provided for @resultsReadNextPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Part {next}'**
+  String resultsReadNextPart(int next);
+
+  /// No description provided for @partIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {current} of {total}'**
+  String partIndicator(int current, int total);
+
+  /// No description provided for @discoverPartsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{paragraphs} paragraphs · {parts} parts'**
+  String discoverPartsSummary(int paragraphs, int parts);
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover Open Texts'**
+  String get discoverTitle;
+
+  /// No description provided for @discoverSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse open-licensed articles in {language} and save them for offline practice.'**
+  String discoverSubtitle(String language);
+
+  /// No description provided for @discoverSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {source}...'**
+  String discoverSearchHint(String source);
+
+  /// No description provided for @discoverRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Load fresh articles'**
+  String get discoverRefresh;
+
+  /// No description provided for @discoverSavedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get discoverSavedBadge;
+
+  /// No description provided for @discoverOpenInReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Reader'**
+  String get discoverOpenInReader;
+
+  /// No description provided for @discoverEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching articles found'**
+  String get discoverEmptyTitle;
+
+  /// No description provided for @discoverEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search term or tap refresh for random articles.'**
+  String get discoverEmptyBody;
+
+  /// No description provided for @discoverErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load articles right now. Check your internet connection and try again.'**
+  String get discoverErrorBody;
+
+  /// No description provided for @discoverRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get discoverRetry;
+
+  /// No description provided for @discoverLoadingArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading article...'**
+  String get discoverLoadingArticle;
+
+  /// No description provided for @discoverExcerptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Excerpt ({words}w)'**
+  String discoverExcerptLabel(int words);
+
+  /// No description provided for @discoverFullTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full ({words}w)'**
+  String discoverFullTextLabel(int words);
+
+  /// No description provided for @discoverSaveOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Offline'**
+  String get discoverSaveOffline;
+
+  /// No description provided for @discoverSaveAndRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Read'**
+  String get discoverSaveAndRead;
+
+  /// No description provided for @discoverSavedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your offline library'**
+  String get discoverSavedSnackbar;
+
+  /// No description provided for @discoverPasteCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Text'**
+  String get discoverPasteCta;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressTestsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests Completed'**
+  String get progressTestsCompleted;
+
+  /// No description provided for @progressAvgAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Accuracy'**
+  String get progressAvgAccuracy;
+
+  /// No description provided for @progressStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Day Streak'**
+  String get progressStreakDays;
+
+  /// No description provided for @progressTextsPracticed.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts Practiced'**
+  String get progressTextsPracticed;
+
+  /// No description provided for @progressByExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy by Exercise Type'**
+  String get progressByExercise;
+
+  /// No description provided for @progressByLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy by CEFR Level'**
+  String get progressByLevel;
+
+  /// No description provided for @progressRecentSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Sessions'**
+  String get progressRecentSessions;
+
+  /// No description provided for @progressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your first exercise to see statistics and history here.'**
+  String get progressEmpty;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsUiLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface Language'**
+  String get settingsUiLanguage;
+
+  /// No description provided for @settingsTargetLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Learning Language'**
+  String get settingsTargetLanguage;
+
+  /// No description provided for @settingsCefrLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default CEFR Level'**
+  String get settingsCefrLevel;
+
+  /// No description provided for @settingsParagraphsPerPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraphs per Part'**
+  String get settingsParagraphsPerPart;
+
+  /// No description provided for @settingsParagraphsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All (no split)'**
+  String get settingsParagraphsAll;
+
+  /// No description provided for @settingsReadingTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Theme'**
+  String get settingsReadingTheme;
+
+  /// No description provided for @settingsFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Font Size'**
+  String get settingsFontSize;
+
+  /// No description provided for @settingsLanguagePacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed Language Packs'**
+  String get settingsLanguagePacks;
+
+  /// No description provided for @settingsLanguagePacksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packs loaded ({codes})'**
+  String settingsLanguagePacksSubtitle(int count, String codes);
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About & Open-Source Licenses'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'GapLingo v1.0.0 (MIT License)'**
+  String get settingsVersion;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @readerTapWordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any word for its Wiktionary definition'**
+  String get readerTapWordHint;
+
+  /// No description provided for @dictionaryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up definition…'**
+  String get dictionaryLoading;
+
+  /// No description provided for @dictionaryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wiktionary definition found for \"{word}\".'**
+  String dictionaryNotFound(String word);
+
+  /// No description provided for @dictionaryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load definition from Wiktionary.'**
+  String get dictionaryError;
+
+  /// No description provided for @dictionaryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get dictionaryRetry;
+
+  /// No description provided for @dictionaryBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get dictionaryBack;
+
+  /// No description provided for @dictionaryOpenWiktionary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on Wiktionary'**
+  String get dictionaryOpenWiktionary;
+
+  /// No description provided for @dictionaryAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Definitions from Wiktionary (CC BY-SA 4.0)'**
+  String get dictionaryAttribution;
+
+  /// No description provided for @sourceOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source link'**
+  String get sourceOpenLink;
+
+  /// No description provided for @sourceCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy source link'**
+  String get sourceCopyLink;
+
+  /// No description provided for @sourceLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Source link copied to clipboard'**
+  String get sourceLinkCopied;
+
+  /// No description provided for @readerEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get readerEditText;
+
+  /// No description provided for @editTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Text'**
+  String get editTextTitle;
+
+  /// No description provided for @editTextSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get editTextSaveButton;
+
+  /// No description provided for @editTextSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Text updated'**
+  String get editTextSaved;
+
+  /// No description provided for @editTextRecalculateLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-estimate CEFR'**
+  String get editTextRecalculateLevel;
+
+  /// No description provided for @editTextDuplicateUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Another text in this language already uses this URL.'**
+  String get editTextDuplicateUrl;
+
+  /// No description provided for @importFromUrlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from URL'**
+  String get importFromUrlTitle;
+
+  /// No description provided for @importFromUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://en.wikipedia.org/wiki/...'**
+  String get importFromUrlHint;
+
+  /// No description provided for @importFetchButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get importFetchButton;
+
+  /// No description provided for @importFetching.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching article…'**
+  String get importFetching;
+
+  /// No description provided for @importFetchSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Article fetched into form'**
+  String get importFetchSuccess;
+
+  /// No description provided for @importFetchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not fetch an article from that URL.'**
+  String get importFetchError;
+
+  /// No description provided for @importInvalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid http:// or https:// URL.'**
+  String get importInvalidUrl;
+
+  /// No description provided for @settingsBackupSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Restore'**
+  String get settingsBackupSection;
+
+  /// No description provided for @settingsExportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Backup (.json)'**
+  String get settingsExportBackup;
+
+  /// No description provided for @settingsExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save texts, settings, and exercise history'**
+  String get settingsExportSubtitle;
+
+  /// No description provided for @settingsImportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Backup (.json)'**
+  String get settingsImportBackup;
+
+  /// No description provided for @settingsImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore or merge from a backup file'**
+  String get settingsImportSubtitle;
+
+  /// No description provided for @backupExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup exported ({texts} texts, {sessions} sessions)'**
+  String backupExportSuccess(int texts, int sessions);
+
+  /// No description provided for @backupExportedToPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved to {path}'**
+  String backupExportedToPath(String path);
+
+  /// No description provided for @backupImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Backup'**
+  String get backupImportTitle;
+
+  /// No description provided for @backupImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {date}: {texts} texts and {sessions} completed sessions.'**
+  String backupImportSummary(String date, int texts, int sessions);
+
+  /// No description provided for @backupImportMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get backupImportMerge;
+
+  /// No description provided for @backupImportReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All'**
+  String get backupImportReplace;
+
+  /// No description provided for @backupImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {texts} texts and {sessions} sessions'**
+  String backupImportSuccess(int texts, int sessions);
+
+  /// No description provided for @backupImportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or unsupported GapLingo backup file.'**
+  String get backupImportInvalid;
+
+  /// No description provided for @deleteTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete text?'**
+  String get deleteTextTitle;
+
+  /// No description provided for @deleteTextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the text and its saved exercise history from your device.'**
+  String get deleteTextBody;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

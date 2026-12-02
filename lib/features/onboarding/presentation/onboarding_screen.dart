@@ -1,0 +1,144 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/preferences/app_preferences.dart';
+import '../../../domain/models/language_pack.dart';
+import '../../../l10n/app_localizations.dart';
+
+class OnboardingScreen extends ConsumerStatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  late String _uiLocale;
+  late String _targetLang;
+  late CefrLevel _level;
+
+  @override
+  void initState() {
+    super.initState();
+    final prefs = ref.read(appPreferencesProvider);
+    _uiLocale = prefs.uiLocaleCode;
+    _targetLang = prefs.targetLanguageCode;
+    _level = CefrLevel.fromCode(prefs.preferredCefrLevel);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                const SizedBox(height: 16),
+                Icon(
+                  Icons.auto_stories_rounded,
+                  size: 64,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.onboardingTitle,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.onboardingSubtitle,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                Text(
+                  l10n.onboardingUiLanguage,
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'en', label: Text('English')),
+                    ButtonSegment(value: 'de', label: Text('Deutsch')),
+                  ],
+                  selected: {_uiLocale},
+                  onSelectionChanged: (values) {
+                    final next = values.first;
+                    setState(() => _uiLocale = next);
+                    ref.read(appPreferencesProvider.notifier).setUiLocale(next);
+                  },
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  l10n.onboardingTargetLanguage,
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'de', label: Text('Deutsch (DE)')),
+                    ButtonSegment(value: 'en', label: Text('English (EN)')),
+                  ],
+                  selected: {_targetLang},
+                  onSelectionChanged: (values) {
+                    setState(() => _targetLang = values.first);
+                  },
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  l10n.onboardingCefrLevel,
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: CefrLevel.values.map((level) {
+                    final selected = _level == level;
+                    return ChoiceChip(
+                      label: Text(level.label),
+                      selected: selected,
+                      onSelected: (_) => setState(() => _level = level),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 36),
+                FilledButton.icon(
+                  onPressed: () async {
+                    await ref
+                        .read(appPreferencesProvider.notifier)
+                        .completeOnboarding(
+                          uiLocaleCode: _uiLocale,
+                          targetLanguageCode: _targetLang,
+                          cefrLevel: _level.name,
+                        );
+                    if (context.mounted) {
+                      context.go('/library');
+                    }
+                  },
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  label: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Text(l10n.onboardingGetStarted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

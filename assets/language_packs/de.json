@@ -1,0 +1,87 @@
+{
+  "code": "de",
+  "nativeName": "Deutsch",
+  "englishName": "German",
+  "textDirection": "ltr",
+  "quickChars": ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"],
+  "readabilityMetric": "amstad_de",
+  "abbreviations": [
+    "Dr.", "Prof.", "ca.", "z.B.", "bzw.", "usw.", "u.a.", "d.h.",
+    "Nr.", "Mio.", "Mrd.", "Abs.", "Art.", "vgl.", "St."
+  ],
+  "wordlists": {
+    "articles": [
+      "das", "dem", "den", "der", "des", "die",
+      "ein", "eine", "einem", "einen", "einer", "eines"
+    ],
+    "prepositions": [
+      "à", "ab", "abgesehen", "abseits", "abzüglich", "ähnlich", "als", "am",
+      "an", "anfangs", "angelegentlich", "angesichts", "anhand", "anlässlich",
+      "ans", "anstatt", "anstelle", "auf", "aufgrund", "aufs", "aufseiten",
+      "aus", "ausgangs", "ausgenommen", "ausschließlich", "außer", "außerhalb",
+      "ausweislich", "bar", "behufs", "bei", "beiderseits", "beidseits", "beim",
+      "betreffs", "bezüglich", "binnen", "bis", "contra", "dank", "diesseits",
+      "durch", "einbezüglich", "eingangs", "eingedenk", "einschließlich",
+      "entgegen", "entlang", "entsprechend", "exklusive", "fern", "fernab",
+      "frei", "für", "fürs", "gegen", "gegenüber", "gelegentlich", "gemäß",
+      "gen", "getreu", "gleich", "halber", "hinsichtlich", "hinter", "hinterm",
+      "hinters", "im", "in", "infolge", "inklusive", "inmitten", "innerhalb",
+      "innert", "ins", "je", "jenseits", "kontra", "kraft", "lang", "längs",
+      "längsseits", "laut", "links", "mangels", "minus", "mit", "mithilfe",
+      "mitsamt", "mittels", "nach", "nächst", "nah", "nahe", "namens", "neben",
+      "nebst", "nördlich", "nordöstlich", "nordwestlich", "ob", "oberhalb",
+      "ohne", "östlich", "per", "plus", "pro", "quer", "rechts", "rücksichtlich",
+      "samt", "seit", "seitab", "seitens", "seitlich", "seitwärts", "sonder",
+      "statt", "südlich", "südöstlich", "südwestlich", "trotz", "über", "überm",
+      "übern", "übers", "um", "ums", "unbeschadet", "unerachtet", "unfern",
+      "ungeachtet", "unter", "unterhalb", "unterm", "untern", "unters",
+      "unweit", "vermittels", "vermittelst", "vermöge", "via", "vis-à-vis",
+      "voll", "vom", "von", "vonseiten", "vor", "vorbehaltlich", "während",
+      "wegen", "weniger", "westlich", "wider", "wie", "willen", "zeit", "zu",
+      "zufolge", "zugunsten", "zulasten", "zulieb", "zuliebe", "zum", "zur",
+      "zusätzlich", "zuungunsten", "zuwider", "zuzüglich", "zwecks", "zwischen"
+    ]
+  },
+  "sources": [
+    {
+      "id": "klexikon",
+      "name": "Klexikon",
+      "description": "Das Lexikon für Kinder – ideal für Niveau A2–B1.",
+      "license": "CC BY-SA 4.0",
+      "baseUrl": "https://klexikon.zum.de",
+      "adapterType": "mediawiki",
+      "apiPath": "/api.php"
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia (DE)",
+      "description": "Freie Enzyklopädie für Niveau B2–C1.",
+      "license": "CC BY-SA 4.0",
+      "baseUrl": "https://de.wikipedia.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Kategorie:Wikipedia:Exzellent"
+    },
+    {
+      "id": "global_voices",
+      "name": "Global Voices (DE)",
+      "description": "Internationale Nachrichten und Reportagen für B1–B2.",
+      "license": "CC BY 3.0",
+      "baseUrl": "https://de.globalvoices.org",
+      "adapterType": "wordpress",
+      "apiPath": "/wp-json/wp/v2/posts"
+    },
+    {
+      "id": "wikisource",
+      "name": "Wikisource (DE)",
+      "description": "Klassische Märchen, Fabeln und Literatur.",
+      "license": "Public Domain / CC BY-SA",
+      "baseUrl": "https://de.wikisource.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Kategorie:Fabel",
+      "allowEmptyPreviewExtract": true,
+      "preferHtmlParse": true
+    }
+  ]
+}

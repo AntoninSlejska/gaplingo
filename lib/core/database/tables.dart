@@ -1,0 +1,68 @@
+import 'package:drift/drift.dart';
+
+class Languages extends Table {
+  TextColumn get code => text().withLength(min: 2, max: 10)();
+  TextColumn get nativeName => text()();
+  TextColumn get englishName => text()();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {code};
+}
+
+@DataClassName('TextEntry')
+class Texts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get languageCode => text().references(Languages, #code)();
+  TextColumn get title => text()();
+  TextColumn get body => text()();
+  TextColumn get cefrLevel => text().withLength(min: 2, max: 2)();
+  IntColumn get wordCount => integer()();
+  TextColumn get sourceType => text()();
+  TextColumn get sourceName => text()();
+  TextColumn get sourceUrl => text().nullable()();
+  TextColumn get author => text().nullable()();
+  TextColumn get license => text()();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get lastPracticedAt => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {languageCode, sourceUrl},
+      ];
+}
+
+class TestSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get textId =>
+      integer().references(Texts, #id, onDelete: KeyAction.cascade)();
+  TextColumn get languageCode => text()();
+  TextColumn get exerciseType => text()();
+  TextColumn get inputMode => text()();
+  TextColumn get density => text()();
+  TextColumn get cefrLevel => text().withLength(min: 2, max: 2)();
+  TextColumn get status => text()();
+  IntColumn get totalItems => integer()();
+  IntColumn get correctFirstTry => integer()();
+  IntColumn get correctFinal => integer()();
+  IntColumn get hintsUsed => integer().withDefault(const Constant(0))();
+  IntColumn get durationSeconds => integer().withDefault(const Constant(0))();
+  TextColumn get snapshotJson => text()();
+  DateTimeColumn get startedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+}
+
+class AttemptItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId =>
+      integer().references(TestSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get itemIndex => integer()();
+  TextColumn get expectedAnswer => text()();
+  TextColumn get userAnswer => text()();
+  BoolColumn get isCorrect => boolean()();
+  BoolColumn get usedHint => boolean().withDefault(const Constant(false))();
+  IntColumn get attemptsCount => integer().withDefault(const Constant(1))();
+}

@@ -1,0 +1,659 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'GapLingo';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navDiscover => 'Discover';
+
+  @override
+  String get navProgress => 'Progress';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get onboardingTitle => 'Learn from real texts';
+
+  @override
+  String get onboardingSubtitle =>
+      'Turn articles, stories, and fables into interactive exercises—completely offline.';
+
+  @override
+  String get onboardingUiLanguage => 'App interface language';
+
+  @override
+  String get onboardingTargetLanguage => 'Language you want to practice';
+
+  @override
+  String get onboardingCefrLevel => 'Your current level';
+
+  @override
+  String get onboardingGetStarted => 'Start Learning';
+
+  @override
+  String get cefrAll => 'All';
+
+  @override
+  String get cefrA1 => 'A1';
+
+  @override
+  String get cefrA2 => 'A2';
+
+  @override
+  String get cefrB1 => 'B1';
+
+  @override
+  String get cefrB2 => 'B2';
+
+  @override
+  String get cefrC1 => 'C1';
+
+  @override
+  String get cefrC2 => 'C2';
+
+  @override
+  String get librarySearchHint => 'Search titles or text...';
+
+  @override
+  String get libraryFavoritesOnly => 'Favorites';
+
+  @override
+  String get libraryEmptyTitle => 'No texts match your filter';
+
+  @override
+  String get libraryEmptyBody =>
+      'Try another CEFR level, clear your search, or paste your own text.';
+
+  @override
+  String get libraryAddText => 'Paste Text';
+
+  @override
+  String libraryWordCount(int count) {
+    return '$count words';
+  }
+
+  @override
+  String libraryReadMinutes(int minutes) {
+    return '$minutes min read';
+  }
+
+  @override
+  String libraryBestScore(int percent) {
+    return 'Best $percent%';
+  }
+
+  @override
+  String get importTitle => 'Paste Your Own Text';
+
+  @override
+  String get importTitleField => 'Title';
+
+  @override
+  String get importTitleRequired => 'Please enter a title';
+
+  @override
+  String get importBodyField => 'Text content';
+
+  @override
+  String importBodyHint(String language) {
+    return 'Paste or write a text in $language (at least 40 characters)...';
+  }
+
+  @override
+  String get importBodyTooShort => 'Please enter at least 40 characters';
+
+  @override
+  String get importSourceField => 'Source (optional)';
+
+  @override
+  String get importUrlField => 'Source URL (optional)';
+
+  @override
+  String get importEstimatedLevel => 'Estimated CEFR level';
+
+  @override
+  String get importSaveButton => 'Save to Library';
+
+  @override
+  String get importSavedSuccess => 'Text saved to library';
+
+  @override
+  String get readerPracticeButton => 'Practice This Text';
+
+  @override
+  String get readerTypography => 'Reading Style';
+
+  @override
+  String get readerFontSize => 'Text size';
+
+  @override
+  String get readerTheme => 'Theme';
+
+  @override
+  String get readerThemeSystem => 'System';
+
+  @override
+  String get readerThemeLight => 'Light';
+
+  @override
+  String get readerThemeSepia => 'Sepia';
+
+  @override
+  String get readerThemeDark => 'Dark';
+
+  @override
+  String get readerHighlightLabel => 'Study Highlight:';
+
+  @override
+  String get readerHighlightOff => 'Off';
+
+  @override
+  String get readerHighlightArticles => 'Articles';
+
+  @override
+  String get readerHighlightPrepositions => 'Prepositions';
+
+  @override
+  String get readerTestHighlighted => 'Test Highlighted Words';
+
+  @override
+  String readerSourceAttribution(String source, String license) {
+    return 'Source: $source ($license)';
+  }
+
+  @override
+  String get pickerTitle => 'Choose Exercise';
+
+  @override
+  String get pickerExerciseArticles => 'Article Gap Fill';
+
+  @override
+  String get pickerExerciseArticlesDesc =>
+      'Fill in missing articles in context';
+
+  @override
+  String get pickerExercisePrepositions => 'Preposition Gap Fill';
+
+  @override
+  String get pickerExercisePrepositionsDesc =>
+      'Practice prepositions in real sentences';
+
+  @override
+  String get pickerExerciseMissingWords => 'Missing Words';
+
+  @override
+  String get pickerExerciseMissingWordsDesc =>
+      'Place key vocabulary back into the text';
+
+  @override
+  String get pickerExerciseParagraphOrder => 'Paragraph Sequence';
+
+  @override
+  String get pickerExerciseParagraphOrderDesc =>
+      'Arrange shuffled paragraphs in order';
+
+  @override
+  String get pickerExerciseWordOrder => 'Word Order';
+
+  @override
+  String get pickerExerciseWordOrderDesc =>
+      'Rebuild each sentence word by word';
+
+  @override
+  String pickerItemsCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get pickerNeedsMoreParagraphs => 'Needs at least 2 paragraphs';
+
+  @override
+  String get pickerNotEnoughItems => 'Not enough matching items in this text';
+
+  @override
+  String get pickerInputMode => 'Input Mode';
+
+  @override
+  String get pickerModeMultipleChoice => 'Easy (Choice)';
+
+  @override
+  String get pickerModeWordBank => 'Medium (Bank)';
+
+  @override
+  String get pickerModeTypeIn => 'Hard (Type)';
+
+  @override
+  String get pickerDensity => 'Gap Density';
+
+  @override
+  String get pickerDensityLight => 'Light';
+
+  @override
+  String get pickerDensityStandard => 'Standard';
+
+  @override
+  String get pickerDensityFull => 'Full';
+
+  @override
+  String get pickerInstantFeedback => 'Instant feedback';
+
+  @override
+  String get pickerCaseSensitive => 'Case-sensitive typing';
+
+  @override
+  String get pickerStartExercise => 'Start Exercise';
+
+  @override
+  String exerciseProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get exerciseShowOriginal => 'Original';
+
+  @override
+  String get exerciseShowTest => 'Exercise';
+
+  @override
+  String get exerciseHint => 'Hint';
+
+  @override
+  String get exerciseCheck => 'Check';
+
+  @override
+  String get exerciseFinish => 'Finish';
+
+  @override
+  String get exerciseNext => 'Next';
+
+  @override
+  String get exercisePrev => 'Prev';
+
+  @override
+  String get exerciseTypeAnswerHint => 'Type missing word...';
+
+  @override
+  String get exerciseTapBlankHint => 'Tap any blank to start';
+
+  @override
+  String get exerciseWordBankEmpty => 'All words placed!';
+
+  @override
+  String get exerciseParagraphInstruction =>
+      'Drag paragraphs or use arrows to put the text in the right order.';
+
+  @override
+  String get exerciseParagraphPerfect =>
+      'All paragraphs are in the correct order!';
+
+  @override
+  String exerciseParagraphWrongCount(int wrong, int total) {
+    return '$wrong of $total paragraphs are out of place.';
+  }
+
+  @override
+  String exerciseSentenceProgress(int current, int total) {
+    return 'Sentence $current of $total';
+  }
+
+  @override
+  String get exerciseSentenceInstruction =>
+      'Tap words below to assemble the sentence:';
+
+  @override
+  String get exerciseExitTitle => 'Leave exercise?';
+
+  @override
+  String get exerciseExitBody =>
+      'Your current progress will be saved so you can review or retry later.';
+
+  @override
+  String get exerciseExitLeave => 'Leave';
+
+  @override
+  String get exerciseExitStay => 'Keep practicing';
+
+  @override
+  String get resultsTitle => 'Exercise Results';
+
+  @override
+  String get resultsFirstTry => 'First-Try Accuracy';
+
+  @override
+  String get resultsFinalScore => 'Final Score';
+
+  @override
+  String get resultsDuration => 'Time';
+
+  @override
+  String get resultsHintsUsed => 'Hints Used';
+
+  @override
+  String get resultsMistakesTitle => 'Review Mistakes';
+
+  @override
+  String get resultsNoMistakes => 'Flawless! No mistakes on this run.';
+
+  @override
+  String resultsYourAnswer(String answer) {
+    return 'Your answer: $answer';
+  }
+
+  @override
+  String resultsCorrectAnswer(String answer) {
+    return 'Correct: $answer';
+  }
+
+  @override
+  String get resultsEmptyAnswer => '(empty)';
+
+  @override
+  String get resultsRetry => 'Retry Exercise';
+
+  @override
+  String get resultsTryAnother => 'Another Exercise';
+
+  @override
+  String get resultsBackToLibrary => 'Back to Library';
+
+  @override
+  String resultsContinuePart(int next, int total) {
+    return 'Continue to Part $next of $total';
+  }
+
+  @override
+  String resultsReadNextPart(int next) {
+    return 'Read Part $next';
+  }
+
+  @override
+  String partIndicator(int current, int total) {
+    return 'Part $current of $total';
+  }
+
+  @override
+  String discoverPartsSummary(int paragraphs, int parts) {
+    return '$paragraphs paragraphs · $parts parts';
+  }
+
+  @override
+  String get discoverTitle => 'Discover Open Texts';
+
+  @override
+  String discoverSubtitle(String language) {
+    return 'Browse open-licensed articles in $language and save them for offline practice.';
+  }
+
+  @override
+  String discoverSearchHint(String source) {
+    return 'Search $source...';
+  }
+
+  @override
+  String get discoverRefresh => 'Load fresh articles';
+
+  @override
+  String get discoverSavedBadge => 'Saved';
+
+  @override
+  String get discoverOpenInReader => 'Open in Reader';
+
+  @override
+  String get discoverEmptyTitle => 'No matching articles found';
+
+  @override
+  String get discoverEmptyBody =>
+      'Try a different search term or tap refresh for random articles.';
+
+  @override
+  String get discoverErrorBody =>
+      'Could not load articles right now. Check your internet connection and try again.';
+
+  @override
+  String get discoverRetry => 'Retry';
+
+  @override
+  String get discoverLoadingArticle => 'Loading article...';
+
+  @override
+  String discoverExcerptLabel(int words) {
+    return 'Excerpt (${words}w)';
+  }
+
+  @override
+  String discoverFullTextLabel(int words) {
+    return 'Full (${words}w)';
+  }
+
+  @override
+  String get discoverSaveOffline => 'Save Offline';
+
+  @override
+  String get discoverSaveAndRead => 'Save & Read';
+
+  @override
+  String get discoverSavedSnackbar => 'Saved to your offline library';
+
+  @override
+  String get discoverPasteCta => 'Paste Text';
+
+  @override
+  String get progressTitle => 'Your Progress';
+
+  @override
+  String get progressTestsCompleted => 'Tests Completed';
+
+  @override
+  String get progressAvgAccuracy => 'Avg Accuracy';
+
+  @override
+  String get progressStreakDays => 'Day Streak';
+
+  @override
+  String get progressTextsPracticed => 'Texts Practiced';
+
+  @override
+  String get progressByExercise => 'Accuracy by Exercise Type';
+
+  @override
+  String get progressByLevel => 'Accuracy by CEFR Level';
+
+  @override
+  String get progressRecentSessions => 'Recent Sessions';
+
+  @override
+  String get progressEmpty =>
+      'Complete your first exercise to see statistics and history here.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsUiLanguage => 'Interface Language';
+
+  @override
+  String get settingsTargetLanguage => 'Default Learning Language';
+
+  @override
+  String get settingsCefrLevel => 'Default CEFR Level';
+
+  @override
+  String get settingsParagraphsPerPart => 'Paragraphs per Part';
+
+  @override
+  String get settingsParagraphsAll => 'All (no split)';
+
+  @override
+  String get settingsReadingTheme => 'Reading Theme';
+
+  @override
+  String get settingsFontSize => 'Default Font Size';
+
+  @override
+  String get settingsLanguagePacks => 'Installed Language Packs';
+
+  @override
+  String settingsLanguagePacksSubtitle(int count, String codes) {
+    return '$count packs loaded ($codes)';
+  }
+
+  @override
+  String get settingsAbout => 'About & Open-Source Licenses';
+
+  @override
+  String get settingsVersion => 'GapLingo v1.0.0 (MIT License)';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get readerTapWordHint => 'Tap any word for its Wiktionary definition';
+
+  @override
+  String get dictionaryLoading => 'Looking up definition…';
+
+  @override
+  String dictionaryNotFound(String word) {
+    return 'No Wiktionary definition found for \"$word\".';
+  }
+
+  @override
+  String get dictionaryError => 'Could not load definition from Wiktionary.';
+
+  @override
+  String get dictionaryRetry => 'Retry';
+
+  @override
+  String get dictionaryBack => 'Back';
+
+  @override
+  String get dictionaryOpenWiktionary => 'Open on Wiktionary';
+
+  @override
+  String get dictionaryAttribution =>
+      'Definitions from Wiktionary (CC BY-SA 4.0)';
+
+  @override
+  String get sourceOpenLink => 'Open source link';
+
+  @override
+  String get sourceCopyLink => 'Copy source link';
+
+  @override
+  String get sourceLinkCopied => 'Source link copied to clipboard';
+
+  @override
+  String get readerEditText => 'Edit text';
+
+  @override
+  String get editTextTitle => 'Edit Text';
+
+  @override
+  String get editTextSaveButton => 'Save Changes';
+
+  @override
+  String get editTextSaved => 'Text updated';
+
+  @override
+  String get editTextRecalculateLevel => 'Auto-estimate CEFR';
+
+  @override
+  String get editTextDuplicateUrl =>
+      'Another text in this language already uses this URL.';
+
+  @override
+  String get importFromUrlTitle => 'Import from URL';
+
+  @override
+  String get importFromUrlHint => 'https://en.wikipedia.org/wiki/...';
+
+  @override
+  String get importFetchButton => 'Fetch';
+
+  @override
+  String get importFetching => 'Fetching article…';
+
+  @override
+  String get importFetchSuccess => 'Article fetched into form';
+
+  @override
+  String get importFetchError => 'Could not fetch an article from that URL.';
+
+  @override
+  String get importInvalidUrl => 'Enter a valid http:// or https:// URL.';
+
+  @override
+  String get settingsBackupSection => 'Backup & Restore';
+
+  @override
+  String get settingsExportBackup => 'Export Backup (.json)';
+
+  @override
+  String get settingsExportSubtitle =>
+      'Save texts, settings, and exercise history';
+
+  @override
+  String get settingsImportBackup => 'Import Backup (.json)';
+
+  @override
+  String get settingsImportSubtitle => 'Restore or merge from a backup file';
+
+  @override
+  String backupExportSuccess(int texts, int sessions) {
+    return 'Backup exported ($texts texts, $sessions sessions)';
+  }
+
+  @override
+  String backupExportedToPath(String path) {
+    return 'Backup saved to $path';
+  }
+
+  @override
+  String get backupImportTitle => 'Import Backup';
+
+  @override
+  String backupImportSummary(String date, int texts, int sessions) {
+    return 'Backup from $date: $texts texts and $sessions completed sessions.';
+  }
+
+  @override
+  String get backupImportMerge => 'Merge';
+
+  @override
+  String get backupImportReplace => 'Replace All';
+
+  @override
+  String backupImportSuccess(int texts, int sessions) {
+    return 'Restored $texts texts and $sessions sessions';
+  }
+
+  @override
+  String get backupImportInvalid =>
+      'Invalid or unsupported GapLingo backup file.';
+
+  @override
+  String get deleteTextTitle => 'Delete text?';
+
+  @override
+  String get deleteTextBody =>
+      'This removes the text and its saved exercise history from your device.';
+}

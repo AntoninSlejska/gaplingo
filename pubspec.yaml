@@ -1,0 +1,58 @@
+name: gaplingo
+description: "Offline-first language learning app turning open-licensed texts into interactive exercises."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
+  intl: any
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  go_router: ^15.1.2
+  drift: ^2.26.1
+  drift_flutter: ^0.2.4
+  sqlite3_flutter_libs: ^0.5.32
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  shared_preferences: ^2.5.3
+  dio: ^5.8.0
+  url_launcher: ^6.3.1
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.26.1
+  build_runner: ^2.4.15
+  mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icon/gaplingo_icon.png"
+  adaptive_icon_background: "#0F4C5C"
+  adaptive_icon_foreground: "assets/icon/gaplingo_icon.png"
+  web:
+    generate: true
+    image_path: "assets/icon/gaplingo_icon.png"
+    background_color: "#0F4C5C"
+    theme_color: "#0F4C5C"
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/language_packs/
+    - assets/starter_corpus/

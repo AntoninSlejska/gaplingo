@@ -1,0 +1,218 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/features/dictionary/data/wiktionary_service.dart';
+
+typedef _AdapterHandler = Future<ResponseBody> Function(RequestOptions options);
+
+class _FakeHttpClientAdapter implements HttpClientAdapter {
+  _FakeHttpClientAdapter(this.handler);
+
+  final _AdapterHandler handler;
+  final List<Uri> requestedUris = [];
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requestedUris.add(options.uri);
+    return handler(options);
+  }
+}
+
+ResponseBody _jsonBody(Map<String, dynamic> body, int statusCode) {
+  return ResponseBody.fromString(
+    jsonEncode(body),
+    statusCode,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+}
+
+void main() {
+  group('WiktionaryService', () {
+    test('English lookup tries lowercase first, falls back to original case, and caches',
+        () async {
+      final adapter = _FakeHttpClientAdapter((options) async {
+        final path = options.uri.path;
+        if (path.endsWith('/running')) {
+          return _jsonBody({
+            'en': [
+              {
+                'partOfSpeech': 'Verb',
+                'definitions': [
+                  {'definition': 'present participle of run'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        if (path.endsWith('/germany')) {
+          return _jsonBody({'title': 'Not found.'}, 404);
+        }
+        if (path.endsWith('/Germany')) {
+          return _jsonBody({
+            'en': [
+              {
+                'partOfSpeech': 'Proper noun',
+                'definitions': [
+                  {'definition': 'A country in Central Europe.'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        return _jsonBody({'title': 'Not found.'}, 404);
+      });
+
+      final dio = Dio()..httpClientAdapter = adapter;
+      final service = WiktionaryService(dio: dio);
+
+      final running = await service.lookup(
+        word: 'Running,',
+        textLanguageCode: 'en',
+        uiLocaleCode: 'en',
+      );
+      expect(running?.headword, 'running');
+      expect(adapter.requestedUris.length, 1);
+
+      // Cached repeat call issues no extra request.
+      final runningCached = await service.lookup(
+        word: 'Running',
+        textLanguageCode: 'en',
+        uiLocaleCode: 'en',
+      );
+      expect(runningCached?.headword, 'running');
+      expect(adapter.requestedUris.length, 1);
+
+      final germany = await service.lookup(
+        word: 'Germany',
+        textLanguageCode: 'en',
+        uiLocaleCode: 'en',
+      );
+      expect(germany?.headword, 'Germany');
+      expect(adapter.requestedUris[1].path.endsWith('/germany'), isTrue);
+      expect(adapter.requestedUris[2].path.endsWith('/Germany'), isTrue);
+    });
+
+    test('German lookup tries exact case first and falls back to lowercase', () async {
+      final adapter = _FakeHttpClientAdapter((options) async {
+        final path = options.uri.path;
+        if (path.endsWith('/Haus')) {
+          return _jsonBody({
+            'de': [
+              {
+                'partOfSpeech': 'Noun',
+                'definitions': [
+                  {'definition': 'house'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        if (path.endsWith('/geht')) {
+          return _jsonBody({
+            'de': [
+              {
+                'partOfSpeech': 'Verb',
+                'definitions': [
+                  {'definition': 'third-person singular present of gehen'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        return _jsonBody({'title': 'Not found.'}, 404);
+      });
+
+      final dio = Dio()..httpClientAdapter = adapter;
+      final service = WiktionaryService(dio: dio);
+
+      final haus = await service.lookup(
+        word: 'Haus',
+        textLanguageCode: 'de',
+        uiLocaleCode: 'en',
+      );
+      expect(haus?.headword, 'Haus');
+      expect(adapter.requestedUris.single.path.endsWith('/Haus'), isTrue);
+
+      final geht = await service.lookup(
+        word: 'Geht',
+        textLanguageCode: 'de',
+        uiLocaleCode: 'en',
+      );
+      expect(geht?.headword, 'geht');
+      expect(adapter.requestedUris[1].path.endsWith('/Geht'), isTrue);
+      expect(adapter.requestedUris[2].path.endsWith('/geht'), isTrue);
+    });
+
+    test('German UI queries de.wiktionary first and falls back to en.wiktionary',
+        () async {
+      final adapter = _FakeHttpClientAdapter((options) async {
+        final host = options.uri.host;
+        final page = options.uri.queryParameters['page'];
+        if (host == 'de.wiktionary.org' && page == 'Haus') {
+          return _jsonBody({
+            'parse': {
+              'title': 'Haus',
+              'text': '''
+<h2>Haus (Deutsch)</h2>
+<h3>Substantiv, n</h3>
+<p>Bedeutungen:</p>
+<dl><dd>[1] <a href="/wiki/Geb%C3%A4ude">Gebäude</a> zum Wohnen</dd></dl>
+''',
+            },
+          }, 200);
+        }
+        if (host == 'de.wiktionary.org') {
+          return _jsonBody({
+            'error': {'code': 'missingtitle'},
+          }, 200);
+        }
+        if (host == 'en.wiktionary.org' && options.uri.path.endsWith('/serendipity')) {
+          return _jsonBody({
+            'en': [
+              {
+                'partOfSpeech': 'Noun',
+                'definitions': [
+                  {'definition': 'Fortunate discovery.'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        return _jsonBody({}, 404);
+      });
+
+      final dio = Dio()..httpClientAdapter = adapter;
+      final service = WiktionaryService(dio: dio);
+
+      final haus = await service.lookup(
+        word: 'Haus',
+        textLanguageCode: 'de',
+        uiLocaleCode: 'de',
+      );
+      expect(haus?.wiktionaryEdition, 'de');
+      expect(adapter.requestedUris.first.host, 'de.wiktionary.org');
+
+      final fallback = await service.lookup(
+        word: 'serendipity',
+        textLanguageCode: 'en',
+        uiLocaleCode: 'de',
+      );
+      expect(fallback?.wiktionaryEdition, 'en');
+      expect(
+        adapter.requestedUris.any((u) => u.host == 'en.wiktionary.org'),
+        isTrue,
+      );
+    });
+  });
+}

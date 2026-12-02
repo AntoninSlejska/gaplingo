@@ -1,0 +1,365 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_providers.dart';
+import '../../../core/preferences/app_preferences.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../domain/engines/exercise_generator.dart';
+import '../../../domain/models/exercise_config.dart';
+import '../../../domain/models/exercise_model.dart';
+import '../../../domain/models/language_pack.dart';
+import '../../../domain/nlp/text_chunker.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../dictionary/presentation/interactive_reader_text.dart';
+import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
+import 'cloze_exercise_view.dart';
+import 'paragraph_order_view.dart';
+import 'word_order_view.dart';
+
+class ExerciseSubmission {
+  const ExerciseSubmission({
+    required this.correctFirstTry,
+    required this.correctFinal,
+    required this.hintsUsed,
+    required this.attempts,
+  });
+
+  final int correctFirstTry;
+  final int correctFinal;
+  final int hintsUsed;
+  final List<AttemptItemsCompanion> attempts;
+}
+
+class ExerciseRunnerScreen extends ConsumerStatefulWidget {
+  const ExerciseRunnerScreen({
+    super.key,
+    required this.textId,
+    required this.config,
+  });
+
+  final int textId;
+  final ExerciseConfig config;
+
+  @override
+  ConsumerState<ExerciseRunnerScreen> createState() =>
+      _ExerciseRunnerScreenState();
+}
+
+class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
+  TextEntry? _textEntry;
+  LanguagePack? _pack;
+  ExercisePayload? _payload;
+  String _partBody = '';
+  int _partIndex = 0;
+  int _partCount = 1;
+  String? _error;
+  bool _loading = true;
+  bool _showOriginal = false;
+  bool _originalViewed = false;
+  bool _saving = false;
+  int _progressDone = 0;
+
+  final Stopwatch _stopwatch = Stopwatch();
+  Timer? _ticker;
+  int _elapsedSeconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExercise();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _stopwatch.stop();
+    super.dispose();
+  }
+
+  Future<void> _loadExercise() async {
+    try {
+      final db = ref.read(appDatabaseProvider);
+      final entry = await db.getTextById(widget.textId);
+      final packs = await ref.read(languagePacksProvider.future);
+      if (entry == null) {
+        setState(() {
+          _error = 'Text not found';
+          _loading = false;
+        });
+        return;
+      }
+      final pack = packs[entry.languageCode];
+      if (pack == null) {
+        setState(() {
+          _error = 'Language pack missing: ${entry.languageCode}';
+          _loading = false;
+        });
+        return;
+      }
+
+      final paragraphsPerPart =
+          ref.read(appPreferencesProvider).paragraphsPerPart;
+      final parts = TextChunker.splitIntoParts(
+        entry.body,
+        paragraphsPerPart: paragraphsPerPart,
+      );
+      final safeParts = parts.isEmpty ? [entry.body] : parts;
+      final partIdx = widget.config.partIndex.clamp(0, safeParts.length - 1);
+      final partBody = safeParts[partIdx];
+
+      final payload = ExerciseGenerator.generate(
+        text: partBody,
+        pack: pack,
+        config: widget.config,
+      );
+
+      _stopwatch.start();
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) {
+          setState(() => _elapsedSeconds = _stopwatch.elapsed.inSeconds);
+        }
+      });
+
+      setState(() {
+        _textEntry = entry;
+        _pack = pack;
+        _payload = payload;
+        _partBody = partBody;
+        _partIndex = partIdx;
+        _partCount = safeParts.length;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _handleComplete(ExerciseSubmission submission) async {
+    if (_saving || _textEntry == null || _payload == null) return;
+    setState(() => _saving = true);
+    _stopwatch.stop();
+    _ticker?.cancel();
+
+    final snapshotMap =
+        jsonDecode(_payload!.toJsonString()) as Map<String, dynamic>;
+    snapshotMap['partIndex'] = _partIndex;
+    snapshotMap['partCount'] = _partCount;
+
+    final db = ref.read(appDatabaseProvider);
+    final totalHints = submission.hintsUsed + (_originalViewed ? 1 : 0);
+    final sessionId = await db.saveCompletedSession(
+      textId: _textEntry!.id,
+      languageCode: _textEntry!.languageCode,
+      exerciseType: widget.config.type.name,
+      inputMode: widget.config.effectiveInputMode.name,
+      density: widget.config.density.name,
+      cefrLevel: _textEntry!.cefrLevel,
+      totalItems: _payload!.itemCount,
+      correctFirstTry: submission.correctFirstTry,
+      correctFinal: submission.correctFinal,
+      hintsUsed: totalHints,
+      durationSeconds: _stopwatch.elapsed.inSeconds,
+      snapshotJson: jsonEncode(snapshotMap),
+      attempts: submission.attempts,
+    );
+
+    if (!mounted) return;
+    context.pushReplacement('/results/$sessionId');
+  }
+
+  Future<bool> _confirmExit() async {
+    final l10n = AppLocalizations.of(context);
+    final shouldLeave = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: Text(l10n.exerciseExitTitle),
+        content: Text(l10n.exerciseExitBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.exerciseExitStay),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.exerciseExitLeave),
+          ),
+        ],
+      ),
+    );
+    return shouldLeave ?? false;
+  }
+
+  String _formatDuration(int seconds) {
+    final mins = seconds ~/ 60;
+    final secs = seconds % 60;
+    return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  void _lookupWord(String word) {
+    final entry = _textEntry;
+    if (entry == null) return;
+    showWiktionaryDefinitionSheet(
+      context,
+      word: word,
+      textLanguageCode: entry.languageCode,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final readingTheme = context.readingTheme;
+    final fontScale = ref.watch(
+      appPreferencesProvider.select((s) => s.fontScale),
+    );
+
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_error != null ||
+        _payload == null ||
+        _textEntry == null ||
+        _pack == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(_error ?? 'Unable to load exercise'),
+          ),
+        ),
+      );
+    }
+
+    final total = _payload!.itemCount;
+    final progressValue =
+        total > 0 ? (_progressDone / total).clamp(0.0, 1.0) : 0.0;
+    final partSuffix = _partCount > 1
+        ? ' · ${l10n.partIndicator(_partIndex + 1, _partCount)}'
+        : '';
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _confirmExit() && context.mounted) {
+          context.pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: readingTheme.paperBg,
+        appBar: AppBar(
+          backgroundColor: readingTheme.paperBg,
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () async {
+              if (await _confirmExit() && context.mounted) {
+                context.pop();
+              }
+            },
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _textEntry!.title,
+                style: Theme.of(context).textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                '${l10n.exerciseProgress(_progressDone, total)} · ${_formatDuration(_elapsedSeconds)}$partSuffix',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: readingTheme.paperMuted,
+                    ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  _showOriginal = !_showOriginal;
+                  if (_showOriginal) _originalViewed = true;
+                });
+              },
+              icon: Icon(
+                _showOriginal
+                    ? Icons.edit_note_rounded
+                    : Icons.visibility_outlined,
+                size: 18,
+              ),
+              label: Text(
+                _showOriginal ? l10n.exerciseShowTest : l10n.exerciseShowOriginal,
+              ),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            child: LinearProgressIndicator(value: progressValue, minHeight: 4),
+          ),
+        ),
+        body: _showOriginal
+            ? ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  InteractiveReaderText(
+                    body: _partBody,
+                    baseStyle: TextStyle(
+                      fontSize: 17 * fontScale,
+                      height: 1.65,
+                      color: readingTheme.paperText,
+                    ),
+                    onWordTap: _lookupWord,
+                  ),
+                ],
+              )
+            : switch (_payload!) {
+                final ClozeExercise cloze => ClozeExerciseView(
+                    exercise: cloze,
+                    pack: _pack!,
+                    config: widget.config,
+                    fontScale: fontScale,
+                    onWordTap: _lookupWord,
+                    onProgressChanged: (done) {
+                      if (done != _progressDone) {
+                        setState(() => _progressDone = done);
+                      }
+                    },
+                    onComplete: _handleComplete,
+                  ),
+                final ParagraphOrderExercise para => ParagraphOrderView(
+                    exercise: para,
+                    fontScale: fontScale,
+                    onWordTap: _lookupWord,
+                    onProgressChanged: (done) {
+                      if (done != _progressDone) {
+                        setState(() => _progressDone = done);
+                      }
+                    },
+                    onComplete: _handleComplete,
+                  ),
+                final WordOrderExercise words => WordOrderView(
+                    exercise: words,
+                    fontScale: fontScale,
+                    onWordTap: _lookupWord,
+                    onProgressChanged: (done) {
+                      if (done != _progressDone) {
+                        setState(() => _progressDone = done);
+                      }
+                    },
+                    onComplete: _handleComplete,
+                  ),
+              },
+      ),
+    );
+  }
+}

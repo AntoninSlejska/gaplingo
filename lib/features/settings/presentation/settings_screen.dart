@@ -1,0 +1,315 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/database/database_providers.dart';
+import '../../../core/preferences/app_preferences.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../domain/models/language_pack.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../backup/data/backup_file_transfer.dart';
+import '../../backup/data/backup_models.dart';
+import '../../backup/data/backup_service.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final service = ref.read(backupServiceProvider);
+    final transfer = ref.read(backupFileTransferProvider);
+
+    final exported = await service.exportBackupJson();
+    final now = DateTime.now();
+    final dateStr =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final savedPath = await transfer.saveJsonFile(
+      fileName: 'gaplingo-backup-$dateStr.json',
+      content: exported.json,
+    );
+
+    if (!context.mounted) return;
+    final message = savedPath != null
+        ? l10n.backupExportedToPath(savedPath)
+        : l10n.backupExportSuccess(exported.textsCount, exported.sessionsCount);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final transfer = ref.read(backupFileTransferProvider);
+    final service = ref.read(backupServiceProvider);
+
+    final rawJson = await transfer.pickAndReadJsonFile();
+    if (!context.mounted || rawJson == null) return;
+
+    BackupPreview preview;
+    try {
+      preview = service.parseAndValidate(rawJson);
+    } on FormatException {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.backupImportInvalid)));
+      return;
+    }
+
+    final exportedDate = preview.exportedAt?.toLocal();
+    final dateLabel = exportedDate != null
+        ? '${exportedDate.year.toString().padLeft(4, '0')}-${exportedDate.month.toString().padLeft(2, '0')}-${exportedDate.day.toString().padLeft(2, '0')}'
+        : '—';
+
+    final mode = await showDialog<BackupImportMode>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: Text(l10n.backupImportTitle),
+        content: Text(
+          l10n.backupImportSummary(
+            dateLabel,
+            preview.textsCount,
+            preview.sessionsCount,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, BackupImportMode.replace),
+            child: Text(l10n.backupImportReplace),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, BackupImportMode.merge),
+            child: Text(l10n.backupImportMerge),
+          ),
+        ],
+      ),
+    );
+
+    if (mode == null || !context.mounted) return;
+    final result = await service.restoreBackup(preview: preview, mode: mode);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.backupImportSuccess(result.textsImported, result.sessionsImported),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final prefs = ref.watch(appPreferencesProvider);
+    final notifier = ref.read(appPreferencesProvider.notifier);
+    final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.language_rounded),
+                  title: Text(l10n.settingsUiLanguage),
+                  trailing: DropdownButton<String>(
+                    value: prefs.uiLocaleCode,
+                    underline: const SizedBox.shrink(),
+                    items: const [
+                      DropdownMenuItem(value: 'en', child: Text('English')),
+                      DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) notifier.setUiLocale(v);
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.translate_rounded),
+                  title: Text(l10n.settingsTargetLanguage),
+                  trailing: DropdownButton<String>(
+                    value: prefs.targetLanguageCode,
+                    underline: const SizedBox.shrink(),
+                    items: const [
+                      DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+                      DropdownMenuItem(value: 'en', child: Text('English')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) notifier.setTargetLanguage(v);
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: Text(l10n.settingsCefrLevel),
+                  trailing: DropdownButton<String>(
+                    value: CefrLevel.fromCode(prefs.preferredCefrLevel).name,
+                    underline: const SizedBox.shrink(),
+                    items: CefrLevel.values
+                        .map(
+                          (lvl) => DropdownMenuItem(
+                            value: lvl.name,
+                            child: Text(lvl.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) notifier.setPreferredCefrLevel(v);
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: Text(l10n.settingsReadingTheme),
+                  trailing: DropdownButton<ReadingThemeMode>(
+                    value: prefs.readingThemeMode,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      DropdownMenuItem(
+                        value: ReadingThemeMode.system,
+                        child: Text(l10n.readerThemeSystem),
+                      ),
+                      DropdownMenuItem(
+                        value: ReadingThemeMode.light,
+                        child: Text(l10n.readerThemeLight),
+                      ),
+                      DropdownMenuItem(
+                        value: ReadingThemeMode.sepia,
+                        child: Text(l10n.readerThemeSepia),
+                      ),
+                      DropdownMenuItem(
+                        value: ReadingThemeMode.dark,
+                        child: Text(l10n.readerThemeDark),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) notifier.setReadingThemeMode(v);
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.view_agenda_outlined),
+                  title: Text(l10n.settingsParagraphsPerPart),
+                  trailing: DropdownButton<int>(
+                    value: const [1, 2, 3, 4, 5, 6, 8, 10, 0]
+                            .contains(prefs.paragraphsPerPart)
+                        ? prefs.paragraphsPerPart
+                        : 3,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      for (final n in const [1, 2, 3, 4, 5, 6, 8, 10])
+                        DropdownMenuItem(value: n, child: Text('$n')),
+                      DropdownMenuItem(
+                        value: 0,
+                        child: Text(l10n.settingsParagraphsAll),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) notifier.setParagraphsPerPart(v);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(l10n.settingsFontSize),
+                      const Spacer(),
+                      Text('${(prefs.fontScale * 100).round()}%'),
+                    ],
+                  ),
+                  Slider(
+                    value: prefs.fontScale,
+                    min: 0.85,
+                    max: 1.4,
+                    divisions: 11,
+                    onChanged: notifier.setFontScale,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Text(
+                    l10n.settingsBackupSection,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text(l10n.settingsExportBackup),
+                  subtitle: Text(l10n.settingsExportSubtitle),
+                  onTap: () => _exportBackup(context, ref),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(l10n.settingsImportBackup),
+                  subtitle: Text(l10n.settingsImportSubtitle),
+                  onTap: () => _importBackup(context, ref),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.extension_outlined),
+                  title: Text(l10n.settingsLanguagePacks),
+                  subtitle: Text(
+                    l10n.settingsLanguagePacksSubtitle(
+                      packs.length,
+                      packs.keys.map((e) => e.toUpperCase()).join(', '),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(l10n.settingsAbout),
+                  subtitle: Text(l10n.settingsVersion),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: l10n.appTitle,
+                    applicationVersion: '1.0.0',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/domain/nlp/unicode_tokenizer.dart';
+
+void main() {
+  group('UnicodeTokenizer', () {
+    test('losslessly round-trips German umlauts, eszett, and typographic quotes', () {
+      const sample =
+          '„Übergrößengeschäft“, sagte Müller-Lüdenscheid.\n\nDas weiß doch ein Bäcker!';
+      final tokens = UnicodeTokenizer.tokenize(sample);
+      final rebuilt = tokens.map((t) => t.text).join();
+      expect(rebuilt, equals(sample));
+      expect(tokens.where((t) => t.isWord).map((t) => t.text), [
+        'Übergrößengeschäft',
+        'sagte',
+        'Müller-Lüdenscheid',
+        'Das',
+        'weiß',
+        'doch',
+        'ein',
+        'Bäcker',
+      ]);
+    });
+
+    test('losslessly round-trips English contractions and hyphenations', () {
+      const sample = "On Tuesday, NASA's probe reached a nine-and-a-half-year goal. It's ready!";
+      final tokens = UnicodeTokenizer.tokenize(sample);
+      expect(tokens.map((t) => t.text).join(), equals(sample));
+      expect(
+        tokens.where((t) => t.isWord).map((t) => t.text),
+        containsAll(["NASA's", 'nine-and-a-half-year', "It's"]),
+      );
+    });
+
+    test('splits paragraphs cleanly', () {
+      const text = 'First paragraph.\n\nSecond paragraph.\n\n\nThird paragraph.';
+      expect(UnicodeTokenizer.splitParagraphs(text), [
+        'First paragraph.',
+        'Second paragraph.',
+        'Third paragraph.',
+      ]);
+    });
+
+    test('splits sentences while preserving German abbreviations and ordinal dates', () {
+      const text =
+          'Brüssel, 21.10.2014 – Dr. Müller sprach ca. 10 Minuten, z.B. über Fische. Danach ging er heim.';
+      final sentences = UnicodeTokenizer.splitSentences(
+        text,
+        abbreviations: ['Dr.', 'ca.', 'z.B.'],
+      );
+      expect(sentences.length, 2);
+      expect(sentences[0], contains('Dr. Müller'));
+      expect(sentences[1], equals('Danach ging er heim.'));
+    });
+  });
+}

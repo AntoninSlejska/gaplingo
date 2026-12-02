@@ -1,0 +1,108 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/features/discover/data/text_cleaner.dart';
+
+void main() {
+  group('TextCleaner', () {
+    test('cleans HTML tags, figure blocks, and named/decimal/hex entities', () {
+      const html = '''
+        <figure><img src="a.jpg"><figcaption>Caption here</figcaption></figure>
+        <p>Berlin &amp; M&uuml;nchen &mdash; &ldquo;Hello&#8217;s world&#x21;&rdquo;</p>
+        <p>Second paragraph<br/>next line.</p>
+        <script>alert("x");</script>
+      ''';
+      final cleaned = TextCleaner.cleanHtmlToPlainText(html);
+      expect(cleaned, isNot(contains('Caption here')));
+      expect(cleaned, isNot(contains('alert')));
+      expect(cleaned, contains('Berlin & M'));
+      expect(cleaned, contains('— “Hello’s world!”'));
+      expect(cleaned, contains('Second paragraph\n\nnext line.'));
+    });
+
+    test('strips MediaWiki trailing sections, headings, and footnote brackets', () {
+      const raw = '''
+Erster Absatz mit Fußnote[1] und Hinweis[bearbeiten].
+
+== Geschichte ==
+Zweiter Absatz über Berlin[12].
+
+== Einzelnachweise ==
+1. Quelle eins
+2. Quelle zwei
+''';
+      final cleaned = TextCleaner.cleanMediaWikiPlainText(raw);
+      expect(cleaned, contains('Erster Absatz mit Fußnote und Hinweis.'));
+      expect(cleaned, contains('Zweiter Absatz über Berlin.'));
+      expect(cleaned, isNot(contains('== Geschichte ==')));
+      expect(cleaned, isNot(contains('Einzelnachweise')));
+      expect(cleaned, isNot(contains('Quelle eins')));
+    });
+
+    test('makeReadingExcerpt keeps short texts untrimmed and trims long texts at paragraph boundaries', () {
+      const shortText = 'First short paragraph.\n\nSecond short paragraph.';
+      final shortRes = TextCleaner.makeReadingExcerpt(shortText);
+      expect(shortRes.isTrimmed, isFalse);
+      expect(shortRes.excerpt, equals(shortText));
+
+      final para1 = List.filled(180, 'word').join(' ');
+      final para2 = List.filled(150, 'second').join(' ');
+      final para3 = List.filled(200, 'third').join(' ');
+      final longText = '$para1.\n\n$para2.\n\n$para3.';
+
+      final longRes = TextCleaner.makeReadingExcerpt(longText);
+      expect(longRes.isTrimmed, isTrue);
+      expect(longRes.excerpt, contains('second'));
+      expect(longRes.excerpt, isNot(contains('third')));
+    });
+
+    test('cleanMediaWikiHtml strips metadata tables, sup tags, and ws-noexport divs', () {
+      const html = '''
+        <div class="mw-parser-output">
+          <table><tr><td>Edition info</td></tr></table>
+          <div class="notheme noprint ws-noexport">Metadata box</div>
+          <p>Es war einmal ein alter Hase<sup>[1]</sup>, der durch den Wald lief.</p>
+          <p>Und er traf einen jungen Hasen[2].</p>
+        </div>
+      ''';
+      final cleaned = TextCleaner.cleanMediaWikiHtml(html);
+      expect(cleaned, isNot(contains('Edition info')));
+      expect(cleaned, isNot(contains('Metadata box')));
+      expect(cleaned, isNot(contains('[1]')));
+      expect(cleaned, isNot(contains('[2]')));
+      expect(cleaned, contains('Es war einmal ein alter Hase, der durch den Wald lief.'));
+      expect(cleaned, contains('Und er traf einen jungen Hasen.'));
+    });
+
+    test('cleanMediaWikiHtml strips deeply nested ws-noexport headers and publisher front-matter', () {
+      const html = '''
+        <div class="mw-content-ltr mw-parser-output">
+          <div class="ws-noexport">
+            <div class="wst-header">
+              <div>Papuan Fairy Tales (1910) by Annie Ker</div>
+              <div>sister projects: Commons category, Wikidata item</div>
+            </div>
+          </div>
+          <p>PAPUAN FAIRY TALES</p>
+          <p>MACMILLAN AND CO., Limited</p>
+          <p>LONDON · BOMBAY · CALCUTTA</p>
+          <p>Once upon a time, the people of a quiet coastal village gathered by the sea to hear an old story.</p>
+          <p>The waves broke gently along the shore while the elders spoke.</p>
+        </div>
+      ''';
+      final cleaned = TextCleaner.cleanMediaWikiHtml(html);
+      expect(cleaned, isNot(contains('Annie Ker')));
+      expect(cleaned, isNot(contains('sister projects')));
+      expect(cleaned, isNot(contains('MACMILLAN')));
+      expect(cleaned, isNot(contains('BOMBAY')));
+      expect(
+        cleaned,
+        startsWith('Once upon a time, the people of a quiet coastal village'),
+      );
+      expect(cleaned, contains('The waves broke gently'));
+    });
+
+    test('stripLeadingMetadata preserves short single-paragraph poem', () {
+      const poem = 'Ruhe ist viel wert,\nsagte das Nilpferd.';
+      expect(TextCleaner.stripLeadingMetadata(poem), equals(poem));
+    });
+  });
+}

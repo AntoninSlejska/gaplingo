@@ -1,0 +1,782 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_providers.dart';
+import '../../../core/preferences/app_preferences.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/source_attribution_footer.dart';
+import '../../../domain/engines/exercise_generator.dart';
+import '../../../domain/models/exercise_config.dart';
+import '../../../domain/models/language_pack.dart';
+import '../../../domain/nlp/text_chunker.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../dictionary/presentation/interactive_reader_text.dart';
+import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
+
+enum _StudyHighlightMode { off, articles, prepositions }
+
+class ReaderScreen extends ConsumerStatefulWidget {
+  const ReaderScreen({
+    super.key,
+    required this.textId,
+    this.initialPartIndex = 0,
+  });
+
+  final int textId;
+  final int initialPartIndex;
+
+  @override
+  ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends ConsumerState<ReaderScreen> {
+  _StudyHighlightMode _highlightMode = _StudyHighlightMode.off;
+  late int _currentPartIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPartIndex = widget.initialPartIndex < 0 ? 0 : widget.initialPartIndex;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final db = ref.watch(appDatabaseProvider);
+    final prefs = ref.watch(appPreferencesProvider);
+    final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
+    final readingTheme = context.readingTheme;
+
+    return StreamBuilder<TextEntry?>(
+      stream: db.watchTextById(widget.textId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final entry = snapshot.data;
+        if (entry == null) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: const Center(child: Text('Text not found')),
+          );
+        }
+
+        final pack = packs[entry.languageCode];
+        final cefr = CefrLevel.fromCode(entry.cefrLevel);
+        final parts = TextChunker.splitIntoParts(
+          entry.body,
+          paragraphsPerPart: prefs.paragraphsPerPart,
+        );
+        final safeParts = parts.isEmpty ? [entry.body] : parts;
+        final activePartIndex =
+            _currentPartIndex.clamp(0, safeParts.length - 1);
+        final activeBody = safeParts[activePartIndex];
+
+        return Scaffold(
+          backgroundColor: readingTheme.paperBg,
+          appBar: AppBar(
+            backgroundColor: readingTheme.paperBg,
+            actions: [
+              IconButton(
+                icon: Icon(
+                  entry.isFavorite ? Icons.star : Icons.star_border,
+                  color: entry.isFavorite ? Colors.amber.shade700 : null,
+                ),
+                onPressed: () => db.toggleFavorite(entry.id),
+              ),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: l10n.readerEditText,
+                onPressed: () => context.push('/edit-text/${entry.id}'),
+              ),
+              IconButton(
+                icon: const Icon(Icons.text_fields_rounded),
+                tooltip: l10n.readerTypography,
+                onPressed: () => _showTypographySheet(context, prefs),
+              ),
+              if (entry.sourceType == 'user')
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog.adaptive(
+                        title: Text(l10n.deleteTextTitle),
+                        content: Text(l10n.deleteTextBody),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(l10n.cancel),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text(l10n.delete),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true && context.mounted) {
+                      await db.deleteText(entry.id);
+                      if (context.mounted) context.pop();
+                    }
+                  },
+                ),
+            ],
+          ),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Row(
+                children: [
+                  if (_highlightMode != _StudyHighlightMode.off && pack != null)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final type =
+                              _highlightMode == _StudyHighlightMode.articles
+                                  ? ExerciseType.articles
+                                  : ExerciseType.prepositions;
+                          context.push(
+                            '/exercise/${entry.id}',
+                            extra: ExerciseConfig(
+                              type: type,
+                              inputMode: ClozeInputMode.multipleChoice,
+                              partIndex: activePartIndex,
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.quiz_outlined),
+                        label: Text(l10n.readerTestHighlighted),
+                      ),
+                    ),
+                  if (_highlightMode != _StudyHighlightMode.off && pack != null)
+                    const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: pack == null
+                          ? null
+                          : () => _showExercisePickerSheet(
+                                context,
+                                entry,
+                                pack,
+                                partText: activeBody,
+                                partIndex: activePartIndex,
+                              ),
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(l10n.readerPracticeButton),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: cefr.badgeColor(Theme.of(context).brightness),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      cefr.label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    l10n.libraryWordCount(entry.wordCount),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: readingTheme.paperMuted,
+                        ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                entry.title,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: readingTheme.paperText,
+                    ),
+              ),
+              const SizedBox(height: 14),
+              if (pack != null)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Text(
+                        l10n.readerHighlightLabel,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: readingTheme.paperMuted,
+                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(l10n.readerHighlightOff),
+                        selected: _highlightMode == _StudyHighlightMode.off,
+                        onSelected: (_) => setState(
+                          () => _highlightMode = _StudyHighlightMode.off,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      ChoiceChip(
+                        label: Text(l10n.readerHighlightArticles),
+                        selected:
+                            _highlightMode == _StudyHighlightMode.articles,
+                        onSelected: (_) => setState(
+                          () => _highlightMode = _StudyHighlightMode.articles,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      ChoiceChip(
+                        label: Text(l10n.readerHighlightPrepositions),
+                        selected:
+                            _highlightMode == _StudyHighlightMode.prepositions,
+                        onSelected: (_) => setState(
+                          () =>
+                              _highlightMode = _StudyHighlightMode.prepositions,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (safeParts.length > 1) ...[
+                const SizedBox(height: 12),
+                _PartNavigationBar(
+                  currentPartIndex: activePartIndex,
+                  totalParts: safeParts.length,
+                  label: l10n.partIndicator(
+                    activePartIndex + 1,
+                    safeParts.length,
+                  ),
+                  onSelectPart: (idx) => setState(() => _currentPartIndex = idx),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Icon(
+                    Icons.touch_app_outlined,
+                    size: 15,
+                    color: readingTheme.paperMuted,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.readerTapWordHint,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: readingTheme.paperMuted,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _HighlightedBodyText(
+                body: activeBody,
+                pack: pack,
+                highlightMode: _highlightMode,
+                fontScale: prefs.fontScale,
+                onWordTap: (word) => showWiktionaryDefinitionSheet(
+                  context,
+                  word: word,
+                  textLanguageCode: entry.languageCode,
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Divider(),
+              const SizedBox(height: 8),
+              SourceAttributionFooter(
+                sourceName: entry.sourceName,
+                license: entry.license,
+                sourceUrl: entry.sourceUrl,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showTypographySheet(BuildContext context, AppPreferencesState prefs) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) {
+        return Consumer(
+          builder: (ctx, ref, _) {
+            final current = ref.watch(appPreferencesProvider);
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.readerTypography,
+                    style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(l10n.readerTheme, style: Theme.of(ctx).textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                  SegmentedButton<ReadingThemeMode>(
+                    segments: [
+                      ButtonSegment(
+                        value: ReadingThemeMode.system,
+                        label: Text(l10n.readerThemeSystem),
+                      ),
+                      ButtonSegment(
+                        value: ReadingThemeMode.light,
+                        label: Text(l10n.readerThemeLight),
+                      ),
+                      ButtonSegment(
+                        value: ReadingThemeMode.sepia,
+                        label: Text(l10n.readerThemeSepia),
+                      ),
+                      ButtonSegment(
+                        value: ReadingThemeMode.dark,
+                        label: Text(l10n.readerThemeDark),
+                      ),
+                    ],
+                    selected: {current.readingThemeMode},
+                    onSelectionChanged: (v) => ref
+                        .read(appPreferencesProvider.notifier)
+                        .setReadingThemeMode(v.first),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Text(
+                        l10n.readerFontSize,
+                        style: Theme.of(ctx).textTheme.labelLarge,
+                      ),
+                      const Spacer(),
+                      Text('${(current.fontScale * 100).round()}%'),
+                    ],
+                  ),
+                  Slider(
+                    value: current.fontScale,
+                    min: 0.85,
+                    max: 1.4,
+                    divisions: 11,
+                    onChanged: (v) => ref
+                        .read(appPreferencesProvider.notifier)
+                        .setFontScale(v),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showExercisePickerSheet(
+    BuildContext context,
+    TextEntry entry,
+    LanguagePack pack, {
+    required String partText,
+    required int partIndex,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => _ExercisePickerSheet(
+        entry: entry,
+        pack: pack,
+        partText: partText,
+        partIndex: partIndex,
+      ),
+    );
+  }
+}
+
+class _PartNavigationBar extends StatelessWidget {
+  const _PartNavigationBar({
+    required this.currentPartIndex,
+    required this.totalParts,
+    required this.label,
+    required this.onSelectPart,
+  });
+
+  final int currentPartIndex;
+  final int totalParts;
+  final String label;
+  final ValueChanged<int> onSelectPart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const Spacer(),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.chevron_left),
+              onPressed: currentPartIndex > 0
+                  ? () => onSelectPart(currentPartIndex - 1)
+                  : null,
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.chevron_right),
+              onPressed: currentPartIndex + 1 < totalParts
+                  ? () => onSelectPart(currentPartIndex + 1)
+                  : null,
+            ),
+          ],
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: List.generate(totalParts, (idx) {
+              return Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  label: Text('${idx + 1}'),
+                  selected: idx == currentPartIndex,
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (_) => onSelectPart(idx),
+                ),
+              );
+            }),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HighlightedBodyText extends StatelessWidget {
+  const _HighlightedBodyText({
+    required this.body,
+    required this.pack,
+    required this.highlightMode,
+    required this.fontScale,
+    required this.onWordTap,
+  });
+
+  final String body;
+  final LanguagePack? pack;
+  final _StudyHighlightMode highlightMode;
+  final double fontScale;
+  final ValueChanged<String> onWordTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final readingTheme = context.readingTheme;
+    final baseStyle = TextStyle(
+      fontSize: 17 * fontScale,
+      height: 1.65,
+      color: readingTheme.paperText,
+    );
+
+    if (highlightMode == _StudyHighlightMode.off || pack == null) {
+      return InteractiveReaderText(
+        body: body,
+        baseStyle: baseStyle,
+        onWordTap: onWordTap,
+      );
+    }
+
+    final key = highlightMode == _StudyHighlightMode.articles
+        ? 'articles'
+        : 'prepositions';
+    final wordlist = pack!.wordlistFor(key);
+    final highlightColor = highlightMode == _StudyHighlightMode.articles
+        ? readingTheme.highlightArticleBg
+        : readingTheme.highlightPrepositionBg;
+
+    return InteractiveReaderText(
+      body: body,
+      baseStyle: baseStyle,
+      highlightedWords: wordlist,
+      highlightColor: highlightColor,
+      onWordTap: onWordTap,
+    );
+  }
+}
+
+class _ExercisePickerSheet extends StatefulWidget {
+  const _ExercisePickerSheet({
+    required this.entry,
+    required this.pack,
+    required this.partText,
+    required this.partIndex,
+  });
+
+  final TextEntry entry;
+  final LanguagePack pack;
+  final String partText;
+  final int partIndex;
+
+  @override
+  State<_ExercisePickerSheet> createState() => _ExercisePickerSheetState();
+}
+
+class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
+  ExerciseType _selectedType = ExerciseType.articles;
+  ClozeInputMode _inputMode = ClozeInputMode.multipleChoice;
+  GapDensity _density = GapDensity.standard;
+  bool _instantFeedback = true;
+  bool _caseSensitive = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final type in ExerciseType.values) {
+      final count = ExerciseGenerator.previewItemCount(
+        text: widget.partText,
+        pack: widget.pack,
+        type: type,
+        density: _density,
+      );
+      if (count > 0) {
+        _selectedType = type;
+        break;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    final selectedCount = ExerciseGenerator.previewItemCount(
+      text: widget.partText,
+      pack: widget.pack,
+      type: _selectedType,
+      density: _density,
+    );
+
+    return SafeArea(
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.78,
+        maxChildSize: 0.92,
+        minChildSize: 0.5,
+        builder: (context, scrollController) {
+          return ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.outlineVariant,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.pickerTitle,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              RadioGroup<ExerciseType>(
+                groupValue: _selectedType,
+                onChanged: (v) {
+                  if (v != null) setState(() => _selectedType = v);
+                },
+                child: Column(
+                  children: ExerciseType.values.map((type) {
+                    final count = ExerciseGenerator.previewItemCount(
+                      text: widget.partText,
+                      pack: widget.pack,
+                      type: type,
+                      density: _density,
+                    );
+                    final enabled = count > 0;
+                    final isSelected = _selectedType == type;
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Card(
+                        color: isSelected
+                            ? theme.colorScheme.primaryContainer
+                                .withValues(alpha: 0.45)
+                            : null,
+                        child: ListTile(
+                          enabled: enabled,
+                          leading: Icon(_iconForType(type)),
+                          title: Text(_titleForType(l10n, type)),
+                          subtitle: Text(
+                            enabled
+                                ? '${_descForType(l10n, type)} · ${l10n.pickerItemsCount(count)}'
+                                : (type == ExerciseType.paragraphOrder
+                                    ? l10n.pickerNeedsMoreParagraphs
+                                    : l10n.pickerNotEnoughItems),
+                          ),
+                          trailing: Radio<ExerciseType>(
+                            value: type,
+                            enabled: enabled,
+                          ),
+                          onTap: enabled
+                              ? () => setState(() => _selectedType = type)
+                              : null,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              if (_selectedType.supportsInputModes) ...[
+                const SizedBox(height: 12),
+                Text(l10n.pickerInputMode, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+                SegmentedButton<ClozeInputMode>(
+                  segments: [
+                    ButtonSegment(
+                      value: ClozeInputMode.multipleChoice,
+                      label: Text(l10n.pickerModeMultipleChoice),
+                    ),
+                    ButtonSegment(
+                      value: ClozeInputMode.wordBank,
+                      label: Text(l10n.pickerModeWordBank),
+                    ),
+                    ButtonSegment(
+                      value: ClozeInputMode.typeIn,
+                      label: Text(l10n.pickerModeTypeIn),
+                    ),
+                  ],
+                  selected: {_inputMode},
+                  onSelectionChanged: (v) =>
+                      setState(() => _inputMode = v.first),
+                ),
+              ],
+              if (_selectedType.isCloze) ...[
+                const SizedBox(height: 14),
+                Text(l10n.pickerDensity, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+                SegmentedButton<GapDensity>(
+                  segments: [
+                    ButtonSegment(
+                      value: GapDensity.light,
+                      label: Text(l10n.pickerDensityLight),
+                    ),
+                    ButtonSegment(
+                      value: GapDensity.standard,
+                      label: Text(l10n.pickerDensityStandard),
+                    ),
+                    ButtonSegment(
+                      value: GapDensity.full,
+                      label: Text(l10n.pickerDensityFull),
+                    ),
+                  ],
+                  selected: {_density},
+                  onSelectionChanged: (v) => setState(() => _density = v.first),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.pickerInstantFeedback),
+                  value: _instantFeedback,
+                  onChanged: (v) => setState(() => _instantFeedback = v),
+                ),
+                if (_selectedType.supportsInputModes &&
+                    _inputMode == ClozeInputMode.typeIn)
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.pickerCaseSensitive),
+                    value: _caseSensitive,
+                    onChanged: (v) => setState(() => _caseSensitive = v),
+                  ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: selectedCount > 0
+                    ? () {
+                        Navigator.pop(context);
+                        context.push(
+                          '/exercise/${widget.entry.id}',
+                          extra: ExerciseConfig(
+                            type: _selectedType,
+                            inputMode: _inputMode,
+                            density: _density,
+                            instantFeedback: _instantFeedback,
+                            caseSensitive: _caseSensitive,
+                            partIndex: widget.partIndex,
+                          ),
+                        );
+                      }
+                    : null,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Text(l10n.pickerStartExercise),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  IconData _iconForType(ExerciseType type) {
+    return switch (type) {
+      ExerciseType.articles => Icons.article_outlined,
+      ExerciseType.prepositions => Icons.alt_route_rounded,
+      ExerciseType.missingWords => Icons.extension_outlined,
+      ExerciseType.paragraphOrder => Icons.reorder_rounded,
+      ExerciseType.wordOrder => Icons.sort_by_alpha_rounded,
+    };
+  }
+
+  String _titleForType(AppLocalizations l10n, ExerciseType type) {
+    return switch (type) {
+      ExerciseType.articles => l10n.pickerExerciseArticles,
+      ExerciseType.prepositions => l10n.pickerExercisePrepositions,
+      ExerciseType.missingWords => l10n.pickerExerciseMissingWords,
+      ExerciseType.paragraphOrder => l10n.pickerExerciseParagraphOrder,
+      ExerciseType.wordOrder => l10n.pickerExerciseWordOrder,
+    };
+  }
+
+  String _descForType(AppLocalizations l10n, ExerciseType type) {
+    return switch (type) {
+      ExerciseType.articles => l10n.pickerExerciseArticlesDesc,
+      ExerciseType.prepositions => l10n.pickerExercisePrepositionsDesc,
+      ExerciseType.missingWords => l10n.pickerExerciseMissingWordsDesc,
+      ExerciseType.paragraphOrder => l10n.pickerExerciseParagraphOrderDesc,
+      ExerciseType.wordOrder => l10n.pickerExerciseWordOrderDesc,
+    };
+  }
+}

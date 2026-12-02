@@ -1,0 +1,182 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/core/database/app_database.dart';
+import 'package:gaplingo/core/database/database_seeder.dart';
+
+class _FileAssetBundle extends AssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final bytes = File(key).readAsBytesSync();
+    return ByteData.sublistView(bytes);
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    return File(key).readAsStringSync();
+  }
+}
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  test('DatabaseSeeder seeds DE & EN starter texts idempotently', () async {
+    final bundle = _FileAssetBundle();
+    await DatabaseSeeder.seedIfNeeded(db, bundle: bundle);
+    await DatabaseSeeder.seedIfNeeded(db, bundle: bundle);
+
+    final deTexts = await db.watchTexts(languageCode: 'de').first;
+    final enTexts = await db.watchTexts(languageCode: 'en').first;
+
+    expect(deTexts.length, 12);
+    expect(enTexts.length, 12);
+    expect(deTexts.map((t) => t.cefrLevel).toSet(),
+        {'a1', 'a2', 'b1', 'b2', 'c1', 'c2'});
+    expect(enTexts.map((t) => t.cefrLevel).toSet(),
+        {'a1', 'a2', 'b1', 'b2', 'c1', 'c2'});
+  });
+
+  test('allows multiple user-pasted texts with null sourceUrl and supports search/filters', () async {
+    await db.upsertLanguage(
+      code: 'de',
+      nativeName: 'Deutsch',
+      englishName: 'German',
+    );
+
+    final id1 = await db.insertUserText(
+      languageCode: 'de',
+      title: 'Mein erster Text',
+      body: 'Der Hund läuft durch den Park am Morgen.',
+      cefrLevel: 'a1',
+      wordCount: 8,
+    );
+    final id2 = await db.insertUserText(
+      languageCode: 'de',
+      title: 'Mein zweiter Text',
+      body: 'Die Katze schläft auf dem warmen Sofa.',
+      cefrLevel: 'a2',
+      wordCount: 7,
+    );
+
+    expect(id1, isPositive);
+    expect(id2, greaterThan(id1));
+
+    await db.toggleFavorite(id2);
+    final favs = await db
+        .watchTexts(languageCode: 'de', favoritesOnly: true)
+        .first;
+    expect(favs.map((t) => t.id), [id2]);
+
+    final searched = await db
+        .watchTexts(languageCode: 'de', searchQuery: 'Katze')
+        .first;
+    expect(searched.map((t) => t.id), [id2]);
+  });
+
+  test('saves completed session, attempt items, and aggregates progress stats', () async {
+    await db.upsertLanguage(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+    );
+    final textId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Test Story',
+      body: 'The dog runs in the park.',
+      cefrLevel: 'a1',
+      wordCount: 6,
+    );
+
+    final sessionId = await db.saveCompletedSession(
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'articles',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a1',
+      totalItems: 2,
+      correctFirstTry: 1,
+      correctFinal: 2,
+      hintsUsed: 0,
+      durationSeconds: 18,
+      snapshotJson: jsonEncode({'kind': 'cloze'}),
+      attempts: [
+        AttemptItemsCompanion.insert(
+          sessionId: 0,
+          itemIndex: 0,
+          expectedAnswer: 'The',
+          userAnswer: 'The',
+          isCorrect: true,
+        ),
+        AttemptItemsCompanion.insert(
+          sessionId: 0,
+          itemIndex: 1,
+          expectedAnswer: 'the',
+          userAnswer: 'the',
+          isCorrect: true,
+          attemptsCount: const Value(2),
+        ),
+      ],
+    );
+
+    final items = await db.getAttemptItemsForSession(sessionId);
+    expect(items.length, 2);
+
+    final stats = await db.watchProgressStats('en').first;
+    expect(stats.completedCount, 1);
+    expect(stats.avgAccuracyPercent, closeTo(50.0, 0.01));
+    expect(stats.streakDays, 1);
+    expect(stats.textsPracticedCount, 1);
+  });
+
+  test('saveRemoteText deduplicates by (languageCode, sourceUrl) and updates watchSavedSourceUrls',
+      () async {
+    await db.upsertLanguage(
+      code: 'de',
+      nativeName: 'Deutsch',
+      englishName: 'German',
+    );
+
+    final id1 = await db.saveRemoteText(
+      languageCode: 'de',
+      title: 'Sonne',
+      body: 'Die Sonne ist ein Stern im Zentrum unseres Sonnensystems.',
+      cefrLevel: 'a2',
+      wordCount: 10,
+      sourceId: 'klexikon',
+      sourceName: 'Klexikon',
+      sourceUrl: 'https://klexikon.zum.de/wiki/Sonne',
+      license: 'CC BY-SA 4.0',
+      author: 'Klexikon Contributors',
+    );
+
+    final id2 = await db.saveRemoteText(
+      languageCode: 'de',
+      title: 'Sonne',
+      body: 'Duplicate save should return existing id.',
+      cefrLevel: 'a2',
+      wordCount: 6,
+      sourceId: 'klexikon',
+      sourceName: 'Klexikon',
+      sourceUrl: 'https://klexikon.zum.de/wiki/Sonne',
+      license: 'CC BY-SA 4.0',
+    );
+
+    expect(id2, equals(id1));
+
+    final savedMap = await db.watchSavedSourceUrls('de').first;
+    expect(savedMap['https://klexikon.zum.de/wiki/Sonne'], equals(id1));
+  });
+}

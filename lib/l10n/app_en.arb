@@ -1,0 +1,345 @@
+{
+  "@@locale": "en",
+  "appTitle": "GapLingo",
+  "navLibrary": "Library",
+  "navDiscover": "Discover",
+  "navProgress": "Progress",
+  "navSettings": "Settings",
+
+  "onboardingTitle": "Learn from real texts",
+  "onboardingSubtitle": "Turn articles, stories, and fables into interactive exercises—completely offline.",
+  "onboardingUiLanguage": "App interface language",
+  "onboardingTargetLanguage": "Language you want to practice",
+  "onboardingCefrLevel": "Your current level",
+  "onboardingGetStarted": "Start Learning",
+
+  "cefrAll": "All",
+  "cefrA1": "A1",
+  "cefrA2": "A2",
+  "cefrB1": "B1",
+  "cefrB2": "B2",
+  "cefrC1": "C1",
+  "cefrC2": "C2",
+
+  "librarySearchHint": "Search titles or text...",
+  "libraryFavoritesOnly": "Favorites",
+  "libraryEmptyTitle": "No texts match your filter",
+  "libraryEmptyBody": "Try another CEFR level, clear your search, or paste your own text.",
+  "libraryAddText": "Paste Text",
+  "libraryWordCount": "{count} words",
+  "@libraryWordCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "libraryReadMinutes": "{minutes} min read",
+  "@libraryReadMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "libraryBestScore": "Best {percent}%",
+  "@libraryBestScore": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+
+  "importTitle": "Paste Your Own Text",
+  "importTitleField": "Title",
+  "importTitleRequired": "Please enter a title",
+  "importBodyField": "Text content",
+  "importBodyHint": "Paste or write a text in {language} (at least 40 characters)...",
+  "@importBodyHint": {
+    "placeholders": {
+      "language": { "type": "String" }
+    }
+  },
+  "importBodyTooShort": "Please enter at least 40 characters",
+  "importSourceField": "Source (optional)",
+  "importUrlField": "Source URL (optional)",
+  "importEstimatedLevel": "Estimated CEFR level",
+  "importSaveButton": "Save to Library",
+  "importSavedSuccess": "Text saved to library",
+
+  "readerPracticeButton": "Practice This Text",
+  "readerTypography": "Reading Style",
+  "readerFontSize": "Text size",
+  "readerTheme": "Theme",
+  "readerThemeSystem": "System",
+  "readerThemeLight": "Light",
+  "readerThemeSepia": "Sepia",
+  "readerThemeDark": "Dark",
+  "readerHighlightLabel": "Study Highlight:",
+  "readerHighlightOff": "Off",
+  "readerHighlightArticles": "Articles",
+  "readerHighlightPrepositions": "Prepositions",
+  "readerTestHighlighted": "Test Highlighted Words",
+  "readerSourceAttribution": "Source: {source} ({license})",
+  "@readerSourceAttribution": {
+    "placeholders": {
+      "source": { "type": "String" },
+      "license": { "type": "String" }
+    }
+  },
+
+  "pickerTitle": "Choose Exercise",
+  "pickerExerciseArticles": "Article Gap Fill",
+  "pickerExerciseArticlesDesc": "Fill in missing articles in context",
+  "pickerExercisePrepositions": "Preposition Gap Fill",
+  "pickerExercisePrepositionsDesc": "Practice prepositions in real sentences",
+  "pickerExerciseMissingWords": "Missing Words",
+  "pickerExerciseMissingWordsDesc": "Place key vocabulary back into the text",
+  "pickerExerciseParagraphOrder": "Paragraph Sequence",
+  "pickerExerciseParagraphOrderDesc": "Arrange shuffled paragraphs in order",
+  "pickerExerciseWordOrder": "Word Order",
+  "pickerExerciseWordOrderDesc": "Rebuild each sentence word by word",
+  "pickerItemsCount": "{count} items",
+  "@pickerItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "pickerNeedsMoreParagraphs": "Needs at least 2 paragraphs",
+  "pickerNotEnoughItems": "Not enough matching items in this text",
+  "pickerInputMode": "Input Mode",
+  "pickerModeMultipleChoice": "Easy (Choice)",
+  "pickerModeWordBank": "Medium (Bank)",
+  "pickerModeTypeIn": "Hard (Type)",
+  "pickerDensity": "Gap Density",
+  "pickerDensityLight": "Light",
+  "pickerDensityStandard": "Standard",
+  "pickerDensityFull": "Full",
+  "pickerInstantFeedback": "Instant feedback",
+  "pickerCaseSensitive": "Case-sensitive typing",
+  "pickerStartExercise": "Start Exercise",
+
+  "exerciseProgress": "{done} / {total}",
+  "@exerciseProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "exerciseShowOriginal": "Original",
+  "exerciseShowTest": "Exercise",
+  "exerciseHint": "Hint",
+  "exerciseCheck": "Check",
+  "exerciseFinish": "Finish",
+  "exerciseNext": "Next",
+  "exercisePrev": "Prev",
+  "exerciseTypeAnswerHint": "Type missing word...",
+  "exerciseTapBlankHint": "Tap any blank to start",
+  "exerciseWordBankEmpty": "All words placed!",
+  "exerciseParagraphInstruction": "Drag paragraphs or use arrows to put the text in the right order.",
+  "exerciseParagraphPerfect": "All paragraphs are in the correct order!",
+  "exerciseParagraphWrongCount": "{wrong} of {total} paragraphs are out of place.",
+  "@exerciseParagraphWrongCount": {
+    "placeholders": {
+      "wrong": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "exerciseSentenceProgress": "Sentence {current} of {total}",
+  "@exerciseSentenceProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "exerciseSentenceInstruction": "Tap words below to assemble the sentence:",
+  "exerciseExitTitle": "Leave exercise?",
+  "exerciseExitBody": "Your current progress will be saved so you can review or retry later.",
+  "exerciseExitLeave": "Leave",
+  "exerciseExitStay": "Keep practicing",
+
+  "resultsTitle": "Exercise Results",
+  "resultsFirstTry": "First-Try Accuracy",
+  "resultsFinalScore": "Final Score",
+  "resultsDuration": "Time",
+  "resultsHintsUsed": "Hints Used",
+  "resultsMistakesTitle": "Review Mistakes",
+  "resultsNoMistakes": "Flawless! No mistakes on this run.",
+  "resultsYourAnswer": "Your answer: {answer}",
+  "@resultsYourAnswer": {
+    "placeholders": {
+      "answer": { "type": "String" }
+    }
+  },
+  "resultsCorrectAnswer": "Correct: {answer}",
+  "@resultsCorrectAnswer": {
+    "placeholders": {
+      "answer": { "type": "String" }
+    }
+  },
+  "resultsEmptyAnswer": "(empty)",
+  "resultsRetry": "Retry Exercise",
+  "resultsTryAnother": "Another Exercise",
+  "resultsBackToLibrary": "Back to Library",
+  "resultsContinuePart": "Continue to Part {next} of {total}",
+  "@resultsContinuePart": {
+    "placeholders": {
+      "next": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "resultsReadNextPart": "Read Part {next}",
+  "@resultsReadNextPart": {
+    "placeholders": {
+      "next": { "type": "int" }
+    }
+  },
+  "partIndicator": "Part {current} of {total}",
+  "@partIndicator": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "discoverPartsSummary": "{paragraphs} paragraphs · {parts} parts",
+  "@discoverPartsSummary": {
+    "placeholders": {
+      "paragraphs": { "type": "int" },
+      "parts": { "type": "int" }
+    }
+  },
+
+  "discoverTitle": "Discover Open Texts",
+  "discoverSubtitle": "Browse open-licensed articles in {language} and save them for offline practice.",
+  "@discoverSubtitle": {
+    "placeholders": {
+      "language": { "type": "String" }
+    }
+  },
+  "discoverSearchHint": "Search {source}...",
+  "@discoverSearchHint": {
+    "placeholders": {
+      "source": { "type": "String" }
+    }
+  },
+  "discoverRefresh": "Load fresh articles",
+  "discoverSavedBadge": "Saved",
+  "discoverOpenInReader": "Open in Reader",
+  "discoverEmptyTitle": "No matching articles found",
+  "discoverEmptyBody": "Try a different search term or tap refresh for random articles.",
+  "discoverErrorBody": "Could not load articles right now. Check your internet connection and try again.",
+  "discoverRetry": "Retry",
+  "discoverLoadingArticle": "Loading article...",
+  "discoverExcerptLabel": "Excerpt ({words}w)",
+  "@discoverExcerptLabel": {
+    "placeholders": {
+      "words": { "type": "int" }
+    }
+  },
+  "discoverFullTextLabel": "Full ({words}w)",
+  "@discoverFullTextLabel": {
+    "placeholders": {
+      "words": { "type": "int" }
+    }
+  },
+  "discoverSaveOffline": "Save Offline",
+  "discoverSaveAndRead": "Save & Read",
+  "discoverSavedSnackbar": "Saved to your offline library",
+  "discoverPasteCta": "Paste Text",
+
+  "progressTitle": "Your Progress",
+  "progressTestsCompleted": "Tests Completed",
+  "progressAvgAccuracy": "Avg Accuracy",
+  "progressStreakDays": "Day Streak",
+  "progressTextsPracticed": "Texts Practiced",
+  "progressByExercise": "Accuracy by Exercise Type",
+  "progressByLevel": "Accuracy by CEFR Level",
+  "progressRecentSessions": "Recent Sessions",
+  "progressEmpty": "Complete your first exercise to see statistics and history here.",
+
+  "settingsTitle": "Settings",
+  "settingsUiLanguage": "Interface Language",
+  "settingsTargetLanguage": "Default Learning Language",
+  "settingsCefrLevel": "Default CEFR Level",
+  "settingsParagraphsPerPart": "Paragraphs per Part",
+  "settingsParagraphsAll": "All (no split)",
+  "settingsReadingTheme": "Reading Theme",
+  "settingsFontSize": "Default Font Size",
+  "settingsLanguagePacks": "Installed Language Packs",
+  "settingsLanguagePacksSubtitle": "{count} packs loaded ({codes})",
+  "@settingsLanguagePacksSubtitle": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "codes": { "type": "String" }
+    }
+  },
+  "settingsAbout": "About & Open-Source Licenses",
+  "settingsVersion": "GapLingo v1.0.0 (MIT License)",
+
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "readerTapWordHint": "Tap any word for its Wiktionary definition",
+  "dictionaryLoading": "Looking up definition…",
+  "dictionaryNotFound": "No Wiktionary definition found for \"{word}\".",
+  "@dictionaryNotFound": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "dictionaryError": "Could not load definition from Wiktionary.",
+  "dictionaryRetry": "Retry",
+  "dictionaryBack": "Back",
+  "dictionaryOpenWiktionary": "Open on Wiktionary",
+  "dictionaryAttribution": "Definitions from Wiktionary (CC BY-SA 4.0)",
+  "sourceOpenLink": "Open source link",
+  "sourceCopyLink": "Copy source link",
+  "sourceLinkCopied": "Source link copied to clipboard",
+  "readerEditText": "Edit text",
+  "editTextTitle": "Edit Text",
+  "editTextSaveButton": "Save Changes",
+  "editTextSaved": "Text updated",
+  "editTextRecalculateLevel": "Auto-estimate CEFR",
+  "editTextDuplicateUrl": "Another text in this language already uses this URL.",
+  "importFromUrlTitle": "Import from URL",
+  "importFromUrlHint": "https://en.wikipedia.org/wiki/...",
+  "importFetchButton": "Fetch",
+  "importFetching": "Fetching article…",
+  "importFetchSuccess": "Article fetched into form",
+  "importFetchError": "Could not fetch an article from that URL.",
+  "importInvalidUrl": "Enter a valid http:// or https:// URL.",
+  "settingsBackupSection": "Backup & Restore",
+  "settingsExportBackup": "Export Backup (.json)",
+  "settingsExportSubtitle": "Save texts, settings, and exercise history",
+  "settingsImportBackup": "Import Backup (.json)",
+  "settingsImportSubtitle": "Restore or merge from a backup file",
+  "backupExportSuccess": "Backup exported ({texts} texts, {sessions} sessions)",
+  "@backupExportSuccess": {
+    "placeholders": {
+      "texts": { "type": "int" },
+      "sessions": { "type": "int" }
+    }
+  },
+  "backupExportedToPath": "Backup saved to {path}",
+  "@backupExportedToPath": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "backupImportTitle": "Import Backup",
+  "backupImportSummary": "Backup from {date}: {texts} texts and {sessions} completed sessions.",
+  "@backupImportSummary": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "texts": { "type": "int" },
+      "sessions": { "type": "int" }
+    }
+  },
+  "backupImportMerge": "Merge",
+  "backupImportReplace": "Replace All",
+  "backupImportSuccess": "Restored {texts} texts and {sessions} sessions",
+  "@backupImportSuccess": {
+    "placeholders": {
+      "texts": { "type": "int" },
+      "sessions": { "type": "int" }
+    }
+  },
+  "backupImportInvalid": "Invalid or unsupported GapLingo backup file.",
+  "deleteTextTitle": "Delete text?",
+  "deleteTextBody": "This removes the text and its saved exercise history from your device."
+}
