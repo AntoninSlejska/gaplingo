@@ -517,6 +517,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsVersion => 'GapLingo v1.0.0 (MIT-Lizenz)';
 
   @override
+  String get settingsRepository => 'Quellcode (GitHub)';
+
+  @override
+  String get settingsRepositorySubtitle => 'github.com/AntoninSlejska/gaplingo';
+
+  @override
+  String get settingsReportIssue =>
+      'Problem melden oder Verbesserung vorschlagen';
+
+  @override
+  String get settingsReportIssueSubtitle =>
+      'GitHub Issues für Fehlermeldungen und Ideen öffnen';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

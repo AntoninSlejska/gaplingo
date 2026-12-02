@@ -162,6 +162,10 @@
   "settingsLanguagePacksSubtitle": "{count} Pakete geladen ({codes})",
   "settingsAbout": "Über GapLingo & Open-Source-Lizenzen",
   "settingsVersion": "GapLingo v1.0.0 (MIT-Lizenz)",
+  "settingsRepository": "Quellcode (GitHub)",
+  "settingsRepositorySubtitle": "github.com/AntoninSlejska/gaplingo",
+  "settingsReportIssue": "Problem melden oder Verbesserung vorschlagen",
+  "settingsReportIssueSubtitle": "GitHub Issues für Fehlermeldungen und Ideen öffnen",
 
   "cancel": "Abbrechen",
   "save": "Speichern",

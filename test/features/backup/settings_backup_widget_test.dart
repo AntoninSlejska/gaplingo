@@ -110,4 +110,59 @@ void main() {
     await tester.pumpAndSettle();
     await db.close();
   });
+
+  testWidgets('SettingsScreen opens GitHub repository and issues URLs',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'has_completed_onboarding': true,
+      'ui_locale_code': 'en',
+      'target_language_code': 'en',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+    final launchedUris = <Uri>[];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
+          languagePacksProvider.overrideWith((ref) async => const {}),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: SettingsScreen(
+            onLaunchUrl: (uri) async {
+              launchedUris.add(uri);
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Source Code (GitHub)'), 200);
+    await tester.tap(find.text('Source Code (GitHub)'));
+    await tester.pump();
+
+    await tester.scrollUntilVisible(
+      find.text('Report a Problem or Suggest an Improvement'),
+      200,
+    );
+    await tester.tap(find.text('Report a Problem or Suggest an Improvement'));
+    await tester.pump();
+
+    expect(launchedUris, [
+      SettingsScreen.repositoryUri,
+      SettingsScreen.issuesUri,
+    ]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await db.close();
+  });
 }

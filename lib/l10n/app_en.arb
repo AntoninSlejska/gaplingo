@@ -270,6 +270,10 @@
   },
   "settingsAbout": "About & Open-Source Licenses",
   "settingsVersion": "GapLingo v1.0.0 (MIT License)",
+  "settingsRepository": "Source Code (GitHub)",
+  "settingsRepositorySubtitle": "github.com/AntoninSlejska/gaplingo",
+  "settingsReportIssue": "Report a Problem or Suggest an Improvement",
+  "settingsReportIssueSubtitle": "Open GitHub Issues for bug reports and ideas",
 
   "cancel": "Cancel",
   "save": "Save",

@@ -1004,6 +1004,30 @@ abstract class AppLocalizations {
   /// **'GapLingo v1.0.0 (MIT License)'**
   String get settingsVersion;
 
+  /// No description provided for @settingsRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Code (GitHub)'**
+  String get settingsRepository;
+
+  /// No description provided for @settingsRepositorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'github.com/AntoninSlejska/gaplingo'**
+  String get settingsRepositorySubtitle;
+
+  /// No description provided for @settingsReportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a Problem or Suggest an Improvement'**
+  String get settingsReportIssue;
+
+  /// No description provided for @settingsReportIssueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub Issues for bug reports and ideas'**
+  String get settingsReportIssueSubtitle;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

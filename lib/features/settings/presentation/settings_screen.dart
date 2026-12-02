@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
@@ -11,7 +12,25 @@ import '../../backup/data/backup_models.dart';
 import '../../backup/data/backup_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.onLaunchUrl});
+
+  static final Uri repositoryUri =
+      Uri.parse('https://github.com/AntoninSlejska/gaplingo');
+  static final Uri issuesUri =
+      Uri.parse('https://github.com/AntoninSlejska/gaplingo/issues');
+
+  /// Optional override for external URL launches, primarily for testing.
+  final Future<bool> Function(Uri uri)? onLaunchUrl;
+
+  Future<void> _openExternal(Uri uri) async {
+    final launcher = onLaunchUrl ??
+        (u) => launchUrl(
+              u,
+              mode: LaunchMode.externalApplication,
+              webOnlyWindowName: '_blank',
+            );
+    await launcher(uri);
+  }
 
   Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -293,6 +312,22 @@ class SettingsScreen extends ConsumerWidget {
                       packs.keys.map((e) => e.toUpperCase()).join(', '),
                     ),
                   ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.code_rounded),
+                  title: Text(l10n.settingsRepository),
+                  subtitle: Text(l10n.settingsRepositorySubtitle),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => _openExternal(repositoryUri),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.bug_report_outlined),
+                  title: Text(l10n.settingsReportIssue),
+                  subtitle: Text(l10n.settingsReportIssueSubtitle),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => _openExternal(issuesUri),
                 ),
                 const Divider(height: 1),
                 ListTile(
