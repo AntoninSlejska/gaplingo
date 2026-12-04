@@ -7,7 +7,7 @@
 
 ## Try & Download (Web, Android, iOS)
 
-- **Web App (PWA — Android, iPhone & Desktop)**: https://antoninslejska.github.io/gaplingo/ *(Open in Chrome or Safari → **Share / Menu → Add to Home Screen**)*
+- **Web App (PWA — Android, iPhone & Desktop)**: https://lebenslauf.slejska.eu/gaplingo/ *(Open in Chrome or Safari → **Share / Menu → Add to Home Screen**)*
 - **Android APK (`v1.0.0-alpha.1`)**: [gaplingo-v1.0.0-alpha.1-android.apk](https://github.com/AntoninSlejska/gaplingo/releases/download/v1.0.0-alpha.1/gaplingo-v1.0.0-alpha.1-android.apk)
 - **All Releases (Android APK, iOS Unsigned IPA, Web Bundle)**: [GitHub Releases](https://github.com/AntoninSlejska/gaplingo/releases)
 

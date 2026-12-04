@@ -205,6 +205,8 @@ jobs:
   deploy-web:
     needs: [build-web]
     runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -251,6 +253,12 @@ jobs:
           IPA_SHA="$(cut -d' ' -f1 "release-assets/${IPA_NAME}.sha256")"
           WEB_SHA="$(cut -d' ' -f1 "release-assets/${WEB_ZIP}.sha256")"
 
+          RAW_PAGE_URL="${{ needs.deploy-web.outputs.page_url }}"
+          WEB_URL="${RAW_PAGE_URL/http:\/\//https:\/\/}"
+          if [[ -z "${WEB_URL}" ]]; then
+            WEB_URL="https://lebenslauf.slejska.eu/gaplingo/"
+          fi
+
           PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${VERSION_TAG}^" 2>/dev/null || true)"
           if [[ -n "${PREV_TAG}" ]]; then
             COMMITS="$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:"- %s (\`%h\`)")"
@@ -272,7 +280,7 @@ jobs:
             echo "### Highlights & Installation"
             echo "- **Version**: \`${VERSION_TAG}\` (build \`${VERSION_NAME}\`)"
             echo "- **Channel**: ${CHANNEL_LABEL}"
-            echo "- **Web App (PWA — Android, iPhone & Desktop)**: Open https://antoninslejska.github.io/gaplingo/ (or tap **Share → Add to Home Screen** on iPhone Safari)."
+            echo "- **Web App (PWA — Android, iPhone & Desktop)**: Open ${WEB_URL} (or tap **Share → Add to Home Screen** on iPhone Safari)."
             echo "- **Android APK**: Download \`${APK_NAME}\` below, allow installing unknown apps if prompted, and tap **Install**."
             echo "- **iOS Unsigned IPA**: Download \`${IPA_NAME}\` below and sideload onto iPhone using AltStore or Sideloadly (unsigned builds require local signing with your Apple ID)."
             echo ""
