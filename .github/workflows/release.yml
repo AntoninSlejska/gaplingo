@@ -1,0 +1,314 @@
+name: Build & Release (Android, iOS, Web)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-release
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version metadata
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            VERSION_TAG="${GITHUB_REF_NAME}"
+            VERSION_NAME="${VERSION_TAG#v}"
+            IS_TAG="true"
+          else
+            VERSION_TAG="dev-${GITHUB_SHA::7}"
+            VERSION_NAME="1.0.0"
+            IS_TAG="false"
+          fi
+          APK_NAME="gaplingo-${VERSION_TAG}-android.apk"
+          echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+          echo "APK_NAME=${APK_NAME}" >> "$GITHUB_ENV"
+          echo "IS_TAG=${IS_TAG}" >> "$GITHUB_ENV"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Install SQLite dev libraries for tests
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Install dependencies and generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Analyze and run tests
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build Android release APK
+        run: |
+          if [[ "${IS_TAG}" == "true" && "${VERSION_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-].+)?$ ]]; then
+            flutter build apk --release --build-name="${VERSION_NAME}"
+          else
+            flutter build apk --release
+          fi
+
+      - name: Prepare versioned APK artifact
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk "${APK_NAME}"
+          sha256sum "${APK_NAME}" > "${APK_NAME}.sha256"
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: |
+            ${{ env.APK_NAME }}
+            ${{ env.APK_NAME }}.sha256
+
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version metadata
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            VERSION_TAG="${GITHUB_REF_NAME}"
+            RAW_VERSION="${VERSION_TAG#v}"
+            IOS_BUILD_NAME="${RAW_VERSION%%[-+]*}"
+            IS_TAG="true"
+          else
+            VERSION_TAG="dev-${GITHUB_SHA::7}"
+            IOS_BUILD_NAME="1.0.0"
+            IS_TAG="false"
+          fi
+          if [[ ! "${IOS_BUILD_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            IOS_BUILD_NAME="1.0.0"
+          fi
+          IPA_NAME="gaplingo-${VERSION_TAG}-ios-unsigned.ipa"
+          echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
+          echo "IOS_BUILD_NAME=${IOS_BUILD_NAME}" >> "$GITHUB_ENV"
+          echo "IPA_NAME=${IPA_NAME}" >> "$GITHUB_ENV"
+          echo "IS_TAG=${IS_TAG}" >> "$GITHUB_ENV"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build unsigned iOS app
+        run: flutter build ios --release --no-codesign --build-name="${IOS_BUILD_NAME}"
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr "${IPA_NAME}" Payload
+          rm -rf Payload
+          shasum -a 256 "${IPA_NAME}" > "${IPA_NAME}.sha256"
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release
+          path: |
+            ${{ env.IPA_NAME }}
+            ${{ env.IPA_NAME }}.sha256
+
+  build-web:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version metadata
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            VERSION_TAG="${GITHUB_REF_NAME}"
+          else
+            VERSION_TAG="dev-${GITHUB_SHA::7}"
+          fi
+          WEB_ZIP="gaplingo-${VERSION_TAG}-web.zip"
+          echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
+          echo "WEB_ZIP=${WEB_ZIP}" >> "$GITHUB_ENV"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies and generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build Web PWA
+        run: flutter build web --release --no-wasm-dry-run --base-href="/gaplingo/"
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - name: Package versioned Web bundle
+        run: |
+          (cd build/web && zip -qr "../../${WEB_ZIP}" .)
+          sha256sum "${WEB_ZIP}" > "${WEB_ZIP}.sha256"
+
+      - name: Upload Web release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-release
+          path: |
+            ${{ env.WEB_ZIP }}
+            ${{ env.WEB_ZIP }}.sha256
+
+  deploy-web:
+    needs: [build-web]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build-android, build-ios, build-web, deploy-web]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate release notes
+        run: |
+          VERSION_TAG="${GITHUB_REF_NAME}"
+          VERSION_NAME="${VERSION_TAG#v}"
+          if [[ "${VERSION_TAG}" == *-* ]]; then
+            IS_PRERELEASE="true"
+            CHANNEL_LABEL="Pre-release (Alpha/Beta)"
+          else
+            IS_PRERELEASE="false"
+            CHANNEL_LABEL="Stable"
+          fi
+
+          APK_NAME="gaplingo-${VERSION_TAG}-android.apk"
+          IPA_NAME="gaplingo-${VERSION_TAG}-ios-unsigned.ipa"
+          WEB_ZIP="gaplingo-${VERSION_TAG}-web.zip"
+
+          APK_SHA="$(cut -d' ' -f1 "release-assets/${APK_NAME}.sha256")"
+          IPA_SHA="$(cut -d' ' -f1 "release-assets/${IPA_NAME}.sha256")"
+          WEB_SHA="$(cut -d' ' -f1 "release-assets/${WEB_ZIP}.sha256")"
+
+          PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${VERSION_TAG}^" 2>/dev/null || true)"
+          if [[ -n "${PREV_TAG}" ]]; then
+            COMMITS="$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:"- %s (\`%h\`)")"
+            COMPARE_LINE="**Full Changelog**: https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${VERSION_TAG}"
+          else
+            COMMITS="$(git log HEAD --no-merges --pretty=format:"- %s (\`%h\`)")"
+            COMPARE_LINE="**Release Commit**: \`${GITHUB_SHA::7}\`"
+          fi
+
+          if [[ -z "${COMMITS}" ]]; then
+            COMMITS="- No direct code commits since ${PREV_TAG:-initial commit}."
+          fi
+
+          {
+            echo "## GapLingo ${VERSION_TAG}"
+            echo ""
+            echo "Offline-first Flutter language-learning app turning open-licensed texts into interactive exercises."
+            echo ""
+            echo "### Highlights & Installation"
+            echo "- **Version**: \`${VERSION_TAG}\` (build \`${VERSION_NAME}\`)"
+            echo "- **Channel**: ${CHANNEL_LABEL}"
+            echo "- **Web App (PWA — Android, iPhone & Desktop)**: Open https://antoninslejska.github.io/gaplingo/ (or tap **Share → Add to Home Screen** on iPhone Safari)."
+            echo "- **Android APK**: Download \`${APK_NAME}\` below, allow installing unknown apps if prompted, and tap **Install**."
+            echo "- **iOS Unsigned IPA**: Download \`${IPA_NAME}\` below and sideload onto iPhone using AltStore or Sideloadly (unsigned builds require local signing with your Apple ID)."
+            echo ""
+            echo "### Verification & Checksums"
+            echo "- Verified via \`flutter analyze\`, \`flutter test\`, \`flutter build apk --release\`, \`flutter build ios --release --no-codesign\`, and \`flutter build web --release\`."
+            echo "- \`${APK_NAME}\` SHA-256: \`${APK_SHA}\`"
+            echo "- \`${IPA_NAME}\` SHA-256: \`${IPA_SHA}\`"
+            echo "- \`${WEB_ZIP}\` SHA-256: \`${WEB_SHA}\`"
+            echo ""
+            echo "### Commits"
+            echo "${COMMITS}"
+            echo ""
+            echo "${COMPARE_LINE}"
+          } > release_notes.md
+
+          echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
+          echo "IS_PRERELEASE=${IS_PRERELEASE}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE_FLAG=()
+          if [[ "${IS_PRERELEASE}" == "true" ]]; then
+            PRERELEASE_FLAG=(--prerelease)
+          fi
+
+          if gh release view "${VERSION_TAG}" >/dev/null 2>&1; then
+            gh release edit "${VERSION_TAG}" \
+              --title "GapLingo ${VERSION_TAG}" \
+              --prerelease="${IS_PRERELEASE}" \
+              --notes-file release_notes.md
+            gh release upload "${VERSION_TAG}" release-assets/* --clobber
+          else
+            gh release create "${VERSION_TAG}" release-assets/* \
+              --title "GapLingo ${VERSION_TAG}" \
+              "${PRERELEASE_FLAG[@]}" \
+              --notes-file release_notes.md
+          fi

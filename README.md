@@ -5,13 +5,15 @@
 
 **GapLingo** is an offline-first Flutter language-learning app for Android and iOS that turns open-licensed texts into interactive language exercises. It is the modern mobile successor to [text2test](https://github.com/AntoninSlejska/text2test).
 
-## Download (Android Alpha)
+## Try & Download (Web, Android, iOS)
 
-- **Latest Pre-release**: [v1.0.0-alpha.1](https://github.com/AntoninSlejska/gaplingo/releases/tag/v1.0.0-alpha.1)
-- **Direct APK**: [gaplingo-v1.0.0-alpha.1-android.apk](https://github.com/AntoninSlejska/gaplingo/releases/download/v1.0.0-alpha.1/gaplingo-v1.0.0-alpha.1-android.apk)
-- **All Releases**: [GitHub Releases](https://github.com/AntoninSlejska/gaplingo/releases)
+- **Web App (PWA — Android, iPhone & Desktop)**: https://antoninslejska.github.io/gaplingo/ *(Open in Chrome or Safari → **Share / Menu → Add to Home Screen**)*
+- **Android APK (`v1.0.0-alpha.1`)**: [gaplingo-v1.0.0-alpha.1-android.apk](https://github.com/AntoninSlejska/gaplingo/releases/download/v1.0.0-alpha.1/gaplingo-v1.0.0-alpha.1-android.apk)
+- **All Releases (Android APK, iOS Unsigned IPA, Web Bundle)**: [GitHub Releases](https://github.com/AntoninSlejska/gaplingo/releases)
 
-To install on Android, download the `.apk` above, open it from your browser or **Files** app, allow **Install unknown apps** if prompted, and tap **Install**.
+### Install Notes
+- **Android**: Download the `.apk`, open it from Chrome or **Files**, allow **Install unknown apps** if prompted, and tap **Install**.
+- **iPhone (iOS)**: Either install the **Web App (PWA)** from Safari (**Share → Add to Home Screen**), or download the unsigned `.ipa` from a release and sideload it via [AltStore](https://altstore.io/) or [Sideloadly](https://sideloadly.io/) using your Apple ID.
 
 ## Features (Phase 1 — Offline Self-Study MVP)
 
