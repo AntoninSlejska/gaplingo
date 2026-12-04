@@ -15,26 +15,21 @@
 - **Android**: Download the `.apk`, open it from Chrome or **Files**, allow **Install unknown apps** if prompted, and tap **Install**.
 - **iPhone (iOS)**: Either install the **Web App (PWA)** from Safari (**Share → Add to Home Screen**), or download the unsigned `.ipa` from a release and sideload it via [AltStore](https://altstore.io/) or [Sideloadly](https://sideloadly.io/) using your Apple ID.
 
-## Features (Phase 1 — Offline Self-Study MVP)
+## What You Can Do
 
-- **Local-First Library**: Texts, resumable test sessions, and granular attempt history stored locally in SQLite via [Drift](https://drift.simonbinder.eu/).
-- **German (`de`) & English (`en`) Out of the Box**: Decoupled UI localization (`en`, `de`) and modular JSON language packs (`assets/language_packs/*.json`), making new languages easy to add.
-- **5 Classic Exercise Types + Beginner Modes**:
-  - **Article Gap Fill** (`Multiple Choice`, `Word Bank`, or `Type-in`)
-  - **Preposition Gap Fill** (`Multiple Choice`, `Word Bank`, or `Type-in`)
-  - **Missing Words** (Word bank with tap-to-place & drag-and-drop)
-  - **Paragraph Sequence** (Reorderable paragraph cards)
-  - **Word Order** (Sentence-by-sentence word assembly)
-  - **Reader Grammar Highlighting** (Study articles/prepositions in context before testing)
-  - **Adjustable Gap Density** (`Light`, `Standard`, `Full`)
-- **Automated CEFR Estimation**: Flesch-Kincaid (EN), Amstad Flesch-DE (DE), and LIX fallback.
-- **Material 3 Reading UI**: Light, Dark, and Sepia reading themes with adjustable font scale and clickable Wiktionary word lookup.
+- **Practice German and English** (with a German or English app interface) using built-in texts from **A1 to C2**.
+- **Discover & save** free articles from Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, and Global Voices — or paste your own text / fetch from a URL and edit saved texts anytime.
+- **Tap any word** while reading or during an exercise to see its **Wiktionary definition** (and click linked words inside definitions to keep exploring).
+- **Practice with 5 exercises**: Articles, Prepositions, Missing Words, Paragraph Order, and Sentence Word Order — with beginner-friendly Multiple Choice, Word Bank, Type-in, and Hints.
+- **Read comfortably**: Light, Sepia, and Dark themes, adjustable font size, automatic splitting of long texts into parts, offline storage, progress tracking, and JSON backup/restore.
 
-## Features (Phase 2 & 3 — Discovery, Editing & Backup)
+## How to Use It
 
-- **Live Open-Source Discovery**: Curated feeds and search across Simple English Wikipedia, Wikipedia, Klexikon, Global Voices, and Wikisource with Excerpt/Full preview.
-- **Edit Saved Texts & Import from URL**: Edit titles, bodies, CEFR levels, and source attribution of saved texts, or fetch open-licensed articles directly from a URL.
-- **Local Backup & Restore**: Export and import full JSON backups (Merge or Replace) covering saved texts, favorites, preferences, and completed session history.
+1. **Set up once**: Choose your app language, the language you want to practice, and your current CEFR level (`A1`–`C2`).
+2. **Pick or add a text**: Open a text from **Library**, browse **Discover** to save new articles offline, or tap **Paste Text** (or fetch an article by URL).
+3. **Read and explore**: Read in manageable parts, highlight articles or prepositions to study first, edit the text if needed, and tap any unfamiliar word for its Wiktionary definition.
+4. **Practice**: Tap **Practice This Text**, choose an exercise type and difficulty, and use **Hint** or **Original** whenever you get stuck. Long texts let you continue directly to the next part after each test.
+5. **Track & back up**: Check your accuracy and streak in **Progress**, and export/import a `.json` backup anytime in **Settings**.
 
 ## Adding a New Language Pack
 
