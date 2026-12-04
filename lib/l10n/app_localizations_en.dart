@@ -665,9 +665,176 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invalid or unsupported GapLingo backup file.';
 
   @override
+  String get collectionsSectionTitle => 'Collections';
+
+  @override
+  String get collectionNewButton => 'New Collection';
+
+  @override
+  String get collectionCreateTitle => 'Create Collection';
+
+  @override
+  String get collectionEditTitle => 'Edit Collection';
+
+  @override
+  String get collectionNameField => 'Collection title';
+
+  @override
+  String get collectionDescriptionField => 'Description (optional)';
+
+  @override
+  String get collectionCreated => 'Collection created';
+
+  @override
+  String get collectionUpdated => 'Collection updated';
+
+  @override
+  String get collectionDeleteTitle => 'Delete collection?';
+
+  @override
+  String get collectionDeleteBody =>
+      'This removes the collection along with its downloaded chapters and exercise history.';
+
+  @override
+  String collectionChapterCount(int count) {
+    return '$count chapters';
+  }
+
+  @override
+  String collectionProgressSummary(int downloaded, int total, int practiced) {
+    return '$downloaded of $total downloaded · $practiced practiced';
+  }
+
+  @override
+  String collectionBookDetected(int count) {
+    return 'Book / Collection · $count chapters';
+  }
+
+  @override
+  String get collectionSaveButton => 'Save as Collection';
+
+  @override
+  String get collectionSavedSnackbar => 'Collection saved';
+
+  @override
+  String collectionChaptersTab(int count) {
+    return 'Chapters ($count)';
+  }
+
+  @override
+  String get collectionOverviewTab => 'Overview';
+
+  @override
+  String get collectionDownloadAll => 'Download All';
+
+  @override
+  String collectionDownloadingProgress(int done, int total) {
+    return 'Downloading $done / $total…';
+  }
+
+  @override
+  String get collectionDownloadChapter => 'Tap to download';
+
+  @override
+  String get collectionDownloadError => 'Could not download chapter.';
+
+  @override
+  String get collectionAddText => 'Add Text';
+
+  @override
+  String get collectionAddExistingText => 'Add Existing Text';
+
+  @override
+  String get collectionNoStandaloneTexts =>
+      'No other standalone texts for this language in Library.';
+
+  @override
+  String get collectionEmptyChapters =>
+      'No chapters yet. Add existing texts or create a new chapter below.';
+
+  @override
+  String get collectionRemoveChapter => 'Remove from collection';
+
+  @override
+  String collectionBreadcrumb(String title, int current, int total) {
+    return '$title · Chapter $current of $total';
+  }
+
+  @override
+  String collectionNextChapter(String title) {
+    return 'Next Chapter: $title';
+  }
+
+  @override
+  String get collectionPrevChapter => 'Previous Chapter';
+
+  @override
+  String importAsCollectionButton(int count) {
+    return 'Import as Collection ($count chapters)';
+  }
+
+  @override
   String get deleteTextTitle => 'Delete text?';
 
   @override
   String get deleteTextBody =>
       'This removes the text and its saved exercise history from your device.';
+
+  @override
+  String get discoverCollectionBadge => 'Collection';
+
+  @override
+  String discoverCollectionChaptersBadge(int count) {
+    return 'Collection · $count chapters';
+  }
+
+  @override
+  String get discoverLoadMore => 'Load More Texts';
+
+  @override
+  String get discoverLoadingMore => 'Loading more…';
+
+  @override
+  String get discoverNoMoreTexts => 'No more texts available';
+
+  @override
+  String get collectionSettingsTitle => 'Exercise Settings';
+
+  @override
+  String get collectionSettingsButton => 'Exercise Settings';
+
+  @override
+  String get collectionSettingsSummaryDefault =>
+      'Using app default exercise settings';
+
+  @override
+  String get collectionSettingsSaved => 'Collection settings saved';
+
+  @override
+  String get collectionSettingsReset => 'Reset to defaults';
+
+  @override
+  String get collectionSettingsExerciseType => 'Default exercise type';
+
+  @override
+  String get collectionSettingsAutoType => 'Auto (first available)';
+
+  @override
+  String collectionSettingsUseAppDefault(String value) {
+    return 'App default ($value)';
+  }
+
+  @override
+  String get textSettingsSaved => 'Text settings saved';
+
+  @override
+  String textSettingsUseCollectionDefault(String value) {
+    return 'Collection default ($value)';
+  }
+
+  @override
+  String get textSettingsCustomBadge => 'Custom settings';
+
+  @override
+  String get collectionStartExercise => 'Start Exercise';
 }

@@ -31,6 +31,24 @@ final libraryTextsProvider = StreamProvider<List<TextEntry>>((ref) {
     cefrLevel: level,
     favoritesOnly: favOnly,
     searchQuery: query,
+    excludeCollectionItems: query.trim().isEmpty,
+  );
+});
+
+final libraryCollectionsProvider = StreamProvider<List<CollectionSummary>>((
+  ref,
+) {
+  final db = ref.watch(appDatabaseProvider);
+  final lang = ref.watch(
+    appPreferencesProvider.select((s) => s.targetLanguageCode),
+  );
+  final favOnly = ref.watch(_favoritesOnlyProvider);
+  final query = ref.watch(_searchQueryProvider);
+
+  return db.watchCollections(
+    languageCode: lang,
+    favoritesOnly: favOnly,
+    searchQuery: query,
   );
 });
 
@@ -134,6 +152,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               ),
             ),
           IconButton(
+            icon: const Icon(Icons.create_new_folder_outlined),
+            tooltip: AppLocalizations.of(context).collectionNewButton,
+            onPressed: () => _showCreateCollectionDialog(context, ref),
+          ),
+          IconButton(
             icon: Icon(_searching ? Icons.close : Icons.search),
             onPressed: () {
               setState(() {
@@ -198,53 +221,101 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, _) => Center(child: Text('$err')),
               data: (items) {
-                if (items.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.library_books_outlined,
-                            size: 56,
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            l10n.libraryEmptyTitle,
-                            style: Theme.of(context).textTheme.titleMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.libraryEmptyBody,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
+                return Consumer(
+                  builder: (context, ref, _) {
+                    final collectionsAsync =
+                        ref.watch(libraryCollectionsProvider);
+                    final collections = collectionsAsync.value ??
+                        const <CollectionSummary>[];
 
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    return _TextLibraryCard(
-                      entry: item,
-                      bestScorePercent: scores[item.id],
-                      onTap: () => context.push('/reader/${item.id}'),
-                      onToggleFavorite: () => ref
-                          .read(appDatabaseProvider)
-                          .toggleFavorite(item.id),
+                    if (collections.isEmpty && items.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.library_books_outlined,
+                                size: 56,
+                                color: Theme.of(context).colorScheme.outline,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                l10n.libraryEmptyTitle,
+                                style: Theme.of(context).textTheme.titleMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.libraryEmptyBody,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                      children: [
+                        if (collections.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              l10n.collectionsSectionTitle,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                          ...collections.map(
+                            (summary) => Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _CollectionLibraryCard(
+                                summary: summary,
+                                onTap: () => context.push(
+                                  '/collection/${summary.collection.id}',
+                                ),
+                                onToggleFavorite: () => ref
+                                    .read(appDatabaseProvider)
+                                    .toggleCollectionFavorite(
+                                      summary.collection.id,
+                                    ),
+                              ),
+                            ),
+                          ),
+                          if (items.isNotEmpty) const SizedBox(height: 8),
+                        ],
+                        ...items.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _TextLibraryCard(
+                              entry: item,
+                              bestScorePercent: scores[item.id],
+                              onTap: () => context.push('/reader/${item.id}'),
+                              onToggleFavorite: () => ref
+                                  .read(appDatabaseProvider)
+                                  .toggleFavorite(item.id),
+                            ),
+                          ),
+                        ),
+                      ],
                     );
                   },
                 );
@@ -419,6 +490,194 @@ class _MetaPill extends StatelessWidget {
                 ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+Future<void> _showCreateCollectionDialog(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final nameCtrl = TextEditingController();
+  final descCtrl = TextEditingController();
+  try {
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.collectionCreateTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              autofocus: true,
+              decoration: InputDecoration(labelText: l10n.collectionNameField),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: descCtrl,
+              maxLines: 2,
+              decoration: InputDecoration(
+                labelText: l10n.collectionDescriptionField,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (nameCtrl.text.trim().isEmpty) return;
+              Navigator.pop(ctx, true);
+            },
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    if (created != true || nameCtrl.text.trim().isEmpty) return;
+    final lang = ref.read(appPreferencesProvider).targetLanguageCode;
+    final id = await ref.read(appDatabaseProvider).createUserCollection(
+          languageCode: lang,
+          title: nameCtrl.text.trim(),
+          description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+        );
+    if (context.mounted) {
+      context.push('/collection/$id');
+    }
+  } finally {
+    nameCtrl.dispose();
+    descCtrl.dispose();
+  }
+}
+
+class _CollectionLibraryCard extends StatelessWidget {
+  const _CollectionLibraryCard({
+    required this.summary,
+    required this.onTap,
+    required this.onToggleFavorite,
+  });
+
+  final CollectionSummary summary;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final col = summary.collection;
+    final subtitle = (col.description != null && col.description!.trim().isNotEmpty)
+        ? col.description!.trim()
+        : (col.author != null && col.author!.trim().isNotEmpty)
+            ? col.author!.trim()
+            : col.sourceName;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: theme.colorScheme.secondary.withValues(alpha: 0.45),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.collections_bookmark_outlined,
+                          size: 13,
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.collectionChapterCount(summary.totalChapters),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      col.sourceName,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.outline,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      col.isFavorite ? Icons.star : Icons.star_border,
+                      color: col.isFavorite ? Colors.amber.shade700 : null,
+                      size: 20,
+                    ),
+                    onPressed: onToggleFavorite,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                col.title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (subtitle != col.sourceName) ...[
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 10),
+              _MetaPill(
+                icon: Icons.download_done_rounded,
+                label: l10n.collectionProgressSummary(
+                  summary.downloadedCount,
+                  summary.totalChapters,
+                  summary.practicedCount,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

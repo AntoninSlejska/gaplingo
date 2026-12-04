@@ -344,6 +344,113 @@
     }
   },
   "backupImportInvalid": "Invalid or unsupported GapLingo backup file.",
+  "collectionsSectionTitle": "Collections",
+  "collectionNewButton": "New Collection",
+  "collectionCreateTitle": "Create Collection",
+  "collectionEditTitle": "Edit Collection",
+  "collectionNameField": "Collection title",
+  "collectionDescriptionField": "Description (optional)",
+  "collectionCreated": "Collection created",
+  "collectionUpdated": "Collection updated",
+  "collectionDeleteTitle": "Delete collection?",
+  "collectionDeleteBody": "This removes the collection along with its downloaded chapters and exercise history.",
+  "collectionChapterCount": "{count} chapters",
+  "@collectionChapterCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "collectionProgressSummary": "{downloaded} of {total} downloaded · {practiced} practiced",
+  "@collectionProgressSummary": {
+    "placeholders": {
+      "downloaded": { "type": "int" },
+      "total": { "type": "int" },
+      "practiced": { "type": "int" }
+    }
+  },
+  "collectionBookDetected": "Book / Collection · {count} chapters",
+  "@collectionBookDetected": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "collectionSaveButton": "Save as Collection",
+  "collectionSavedSnackbar": "Collection saved",
+  "collectionChaptersTab": "Chapters ({count})",
+  "@collectionChaptersTab": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "collectionOverviewTab": "Overview",
+  "collectionDownloadAll": "Download All",
+  "collectionDownloadingProgress": "Downloading {done} / {total}…",
+  "@collectionDownloadingProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "collectionDownloadChapter": "Tap to download",
+  "collectionDownloadError": "Could not download chapter.",
+  "collectionAddText": "Add Text",
+  "collectionAddExistingText": "Add Existing Text",
+  "collectionNoStandaloneTexts": "No other standalone texts for this language in Library.",
+  "collectionEmptyChapters": "No chapters yet. Add existing texts or create a new chapter below.",
+  "collectionRemoveChapter": "Remove from collection",
+  "collectionBreadcrumb": "{title} · Chapter {current} of {total}",
+  "@collectionBreadcrumb": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "collectionNextChapter": "Next Chapter: {title}",
+  "@collectionNextChapter": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "collectionPrevChapter": "Previous Chapter",
+  "importAsCollectionButton": "Import as Collection ({count} chapters)",
+  "@importAsCollectionButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "deleteTextTitle": "Delete text?",
-  "deleteTextBody": "This removes the text and its saved exercise history from your device."
+  "deleteTextBody": "This removes the text and its saved exercise history from your device.",
+  "discoverCollectionBadge": "Collection",
+  "discoverCollectionChaptersBadge": "Collection · {count} chapters",
+  "@discoverCollectionChaptersBadge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "discoverLoadMore": "Load More Texts",
+  "discoverLoadingMore": "Loading more…",
+  "discoverNoMoreTexts": "No more texts available",
+  "collectionSettingsTitle": "Exercise Settings",
+  "collectionSettingsButton": "Exercise Settings",
+  "collectionSettingsSummaryDefault": "Using app default exercise settings",
+  "collectionSettingsSaved": "Collection settings saved",
+  "collectionSettingsReset": "Reset to defaults",
+  "collectionSettingsExerciseType": "Default exercise type",
+  "collectionSettingsAutoType": "Auto (first available)",
+  "collectionSettingsUseAppDefault": "App default ({value})",
+  "@collectionSettingsUseAppDefault": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "textSettingsSaved": "Text settings saved",
+  "textSettingsUseCollectionDefault": "Collection default ({value})",
+  "@textSettingsUseCollectionDefault": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "textSettingsCustomBadge": "Custom settings",
+  "collectionStartExercise": "Start Exercise"
 }

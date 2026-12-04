@@ -39,8 +39,60 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
   Future<List<RemoteTextPreview>> fetchLatest({
     required String languageCode,
     int limit = 20,
+    int page = 1,
   }) async {
     final safeLimit = limit.clamp(1, 20);
+    if (config.preferHtmlParse) {
+      final rawLimit = (safeLimit * 2).clamp(safeLimit, 35);
+      final category = config.featuredCategory;
+      if (category != null && category.isNotEmpty) {
+        final letter = _alphabet[_random.nextInt(_alphabet.length)];
+        var items = await _fetchCategory(
+          category: category,
+          languageCode: languageCode,
+          limit: rawLimit,
+          targetCount: safeLimit,
+          startPrefix: letter,
+        );
+        if (items.length < 5) {
+          items = await _fetchCategory(
+            category: category,
+            languageCode: languageCode,
+            limit: rawLimit,
+            targetCount: safeLimit,
+          );
+        }
+        final shuffled = List<RemoteTextPreview>.from(items)..shuffle(_random);
+        return shuffled;
+      }
+
+      final response = await dio.get<Map<String, dynamic>>(
+        _endpoint,
+        queryParameters: {
+          'action': 'query',
+          'generator': 'random',
+          'grnnamespace': '0',
+          'grnlimit': '$safeLimit',
+          'prop': 'extracts|info|pageprops|links',
+          'ppprop': 'disambiguation',
+          'exintro': '1',
+          'exlimit': 'max',
+          'exchars': '500',
+          'explaintext': '1',
+          'inprop': 'url',
+          'plnamespace': '0',
+          'pllimit': 'max',
+          'format': 'json',
+          'origin': '*',
+        },
+      );
+      return _parseFeedPages(
+        response.data,
+        languageCode: languageCode,
+        limit: safeLimit,
+      );
+    }
+
     final category = config.featuredCategory;
     if (category != null && category.isNotEmpty) {
       final letter = _alphabet[_random.nextInt(_alphabet.length)];
@@ -48,6 +100,7 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         category: category,
         languageCode: languageCode,
         limit: safeLimit,
+        targetCount: safeLimit,
         startPrefix: letter,
       );
       if (items.length < 5) {
@@ -55,6 +108,7 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
           category: category,
           languageCode: languageCode,
           limit: safeLimit,
+          targetCount: safeLimit,
         );
       }
       final shuffled = List<RemoteTextPreview>.from(items)..shuffle(_random);
@@ -86,29 +140,39 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     required String category,
     required String languageCode,
     required int limit,
+    required int targetCount,
     String? startPrefix,
   }) async {
+    final queryParameters = <String, dynamic>{
+      'action': 'query',
+      'generator': 'categorymembers',
+      'gcmtitle': category,
+      'gcmnamespace': '0',
+      'gcmlimit': '$limit',
+      'gcmstartsortkeyprefix': ?startPrefix,
+      'prop': config.preferHtmlParse
+          ? 'extracts|info|pageprops|links'
+          : 'extracts|info|pageprops',
+      'ppprop': 'disambiguation',
+      'exintro': '1',
+      'exlimit': config.preferHtmlParse ? 'max' : '$limit',
+      'exchars': '500',
+      'explaintext': '1',
+      'inprop': 'url',
+      if (config.preferHtmlParse) 'plnamespace': '0',
+      if (config.preferHtmlParse) 'pllimit': 'max',
+      'format': 'json',
+      'origin': '*',
+    };
     final response = await dio.get<Map<String, dynamic>>(
       _endpoint,
-      queryParameters: {
-        'action': 'query',
-        'generator': 'categorymembers',
-        'gcmtitle': category,
-        'gcmnamespace': '0',
-        'gcmlimit': '$limit',
-        'gcmstartsortkeyprefix': ?startPrefix,
-        'prop': 'extracts|info|pageprops',
-        'ppprop': 'disambiguation',
-        'exintro': '1',
-        'exlimit': '$limit',
-        'exchars': '500',
-        'explaintext': '1',
-        'inprop': 'url',
-        'format': 'json',
-        'origin': '*',
-      },
+      queryParameters: queryParameters,
     );
-    return _parsePages(response.data, languageCode: languageCode);
+    return _parseFeedPages(
+      response.data,
+      languageCode: languageCode,
+      limit: targetCount,
+    );
   }
 
   @override
@@ -116,13 +180,17 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     required String languageCode,
     required String query,
     int limit = 20,
+    int page = 1,
   }) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
-      return fetchLatest(languageCode: languageCode, limit: limit);
+      return fetchLatest(languageCode: languageCode, limit: limit, page: page);
     }
 
     final safeLimit = limit.clamp(1, 20);
+    final fetchLimit =
+        config.preferHtmlParse ? (safeLimit * 2).clamp(safeLimit, 35) : safeLimit;
+    final offset = page > 1 ? (page - 1) * fetchLimit : 0;
     final response = await dio.get<Map<String, dynamic>>(
       _endpoint,
       queryParameters: {
@@ -130,35 +198,45 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         'generator': 'search',
         'gsrsearch': trimmed,
         'gsrnamespace': '0',
-        'gsrlimit': '$safeLimit',
-        'prop': 'extracts|info|pageprops',
+        'gsrlimit': '$fetchLimit',
+        if (offset > 0) 'gsroffset': '$offset',
+        'prop': config.preferHtmlParse
+            ? 'extracts|info|pageprops|links'
+            : 'extracts|info|pageprops',
         'ppprop': 'disambiguation',
         'exintro': '1',
-        'exlimit': '$safeLimit',
+        'exlimit': config.preferHtmlParse ? 'max' : '$fetchLimit',
         'exchars': '500',
         'explaintext': '1',
         'inprop': 'url',
+        if (config.preferHtmlParse) 'plnamespace': '0',
+        if (config.preferHtmlParse) 'pllimit': 'max',
         'format': 'json',
         'origin': '*',
       },
     );
-    return _parsePages(response.data, languageCode: languageCode);
+    return _parseFeedPages(
+      response.data,
+      languageCode: languageCode,
+      limit: safeLimit,
+    );
   }
 
   @override
   Future<RemoteTextFull> fetchFull(RemoteTextPreview preview) async {
     if (config.preferHtmlParse) {
       final parsed = await _fetchViaParseApi(preview);
-      if (parsed.length >= 40) {
+      if (parsed.body.length >= 40 || parsed.chapters.length >= 2) {
         return RemoteTextFull(
           sourceId: id,
           sourceName: displayName,
           sourceUrl: preview.sourceUrl,
           languageCode: preview.languageCode,
           title: preview.title,
-          body: parsed,
+          body: parsed.body,
           license: licenseName,
           author: '$displayName Contributors',
+          chapters: parsed.chapters,
         );
       }
     }
@@ -191,13 +269,18 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     }
 
     final page = pagesMap.values.first as Map<String, dynamic>;
+    final resolvedTitle = (page['title'] as String?) ?? preview.title;
     final rawExtract = page['extract'] as String? ?? '';
     var cleaned = TextCleaner.cleanMediaWikiPlainText(rawExtract);
+    var chapters = const <RemoteChapterRef>[];
 
     if (cleaned.length < 80) {
-      final parsed = await _fetchViaParseApi(preview);
-      if (parsed.length >= 80) {
-        cleaned = parsed;
+      final parsed = await _fetchViaParseApi(preview, overrideTitle: resolvedTitle);
+      if (parsed.body.length >= 80 || parsed.chapters.length >= 2) {
+        if (parsed.body.isNotEmpty) {
+          cleaned = parsed.body;
+        }
+        chapters = parsed.chapters;
       }
     }
 
@@ -208,14 +291,18 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
       sourceName: displayName,
       sourceUrl: (page['fullurl'] as String?) ?? preview.sourceUrl,
       languageCode: preview.languageCode,
-      title: (page['title'] as String?) ?? preview.title,
+      title: resolvedTitle,
       body: body,
       license: licenseName,
       author: '$displayName Contributors',
+      chapters: chapters,
     );
   }
 
-  Future<String> _fetchViaParseApi(RemoteTextPreview preview) async {
+  Future<({String body, List<RemoteChapterRef> chapters})> _fetchViaParseApi(
+    RemoteTextPreview preview, {
+    String? overrideTitle,
+  }) async {
     final params = <String, dynamic>{
       'action': 'parse',
       'prop': 'text',
@@ -226,7 +313,7 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     if (preview.remoteId != null && preview.remoteId!.isNotEmpty) {
       params['pageid'] = preview.remoteId;
     } else {
-      params['page'] = preview.title;
+      params['page'] = overrideTitle ?? preview.title;
     }
 
     final response = await dio.get<Map<String, dynamic>>(
@@ -236,8 +323,19 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     final parseMap = response.data?['parse'] as Map<String, dynamic>?;
     final textMap = parseMap?['text'] as Map<String, dynamic>?;
     final html = textMap?['*'] as String? ?? '';
-    if (html.isEmpty) return '';
-    return TextCleaner.cleanMediaWikiHtml(html);
+    if (html.isEmpty) {
+      return (body: '', chapters: const <RemoteChapterRef>[]);
+    }
+    final resolvedTitle =
+        (parseMap?['title'] as String?) ?? overrideTitle ?? preview.title;
+    final body = TextCleaner.cleanMediaWikiHtml(html);
+    final chapters = TextCleaner.extractWikisourceChapters(
+      html,
+      pageTitle: resolvedTitle,
+      baseUrl: config.baseUrl,
+      cleanedProseBody: body,
+    );
+    return (body: body, chapters: chapters);
   }
 
   @override
@@ -247,9 +345,14 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
   }) async {
     final uri = Uri.tryParse(sourceUrl);
     final segments = uri?.pathSegments ?? const <String>[];
-    final title = segments.isNotEmpty
-        ? Uri.decodeComponent(segments.last).replaceAll('_', ' ')
-        : '';
+    final wikiIdx = segments.indexOf('wiki');
+    final titleSegments = wikiIdx >= 0 && wikiIdx + 1 < segments.length
+        ? segments.sublist(wikiIdx + 1)
+        : segments;
+    final title = titleSegments
+        .where((s) => s.isNotEmpty)
+        .map((s) => Uri.decodeComponent(s).replaceAll('_', ' '))
+        .join('/');
     if (title.isEmpty) {
       throw ArgumentError('Cannot determine article title from $sourceUrl');
     }
@@ -263,6 +366,295 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         excerpt: '',
         license: licenseName,
       ),
+    );
+  }
+
+  Future<List<RemoteTextPreview>> _parseFeedPages(
+    Map<String, dynamic>? data, {
+    required String languageCode,
+    required int limit,
+  }) async {
+    if (!config.preferHtmlParse) {
+      return _parsePages(data, languageCode: languageCode);
+    }
+
+    final query = data?['query'] as Map<String, dynamic>?;
+    final pagesMap = query?['pages'] as Map<String, dynamic>?;
+    if (pagesMap == null || pagesMap.isEmpty) {
+      return const [];
+    }
+
+    final continueMap = data?['continue'] as Map<String, dynamic>?;
+    final hasPlContinue = continueMap?.containsKey('plcontinue') ?? false;
+
+    final pages = pagesMap.values.cast<Map<String, dynamic>>().toList()
+      ..sort((a, b) {
+        final idxA = a['index'] as int? ?? 9999;
+        final idxB = b['index'] as int? ?? 9999;
+        return idxA.compareTo(idxB);
+      });
+
+    // Keep track of slots in original feed order (key = lowercased title).
+    final slotOrder = <String>[];
+    final seenSlots = <String>{};
+    final rootPreviews = <String, RemoteTextPreview>{};
+    final parentTitlesToResolve = <String, String>{}; // lower -> display title
+    final truncatedRootTitles = <String, String>{}; // lower -> display title
+
+    for (final page in pages) {
+      if (page.containsKey('missing')) continue;
+      final pageProps = page['pageprops'] as Map<String, dynamic>?;
+      if (pageProps != null && pageProps.containsKey('disambiguation')) {
+        continue;
+      }
+
+      final title = (page['title'] as String? ?? '').trim();
+      if (title.isEmpty || _isUnwantedPage(title)) continue;
+
+      final rawExtract = page['extract'] as String? ?? '';
+      final cleaned = TextCleaner.cleanMediaWikiPlainText(rawExtract);
+      if (_isUnwantedExtract(cleaned)) continue;
+
+      if (title.contains('/')) {
+        final slashIdx = title.lastIndexOf('/');
+        final parentTitle = title.substring(0, slashIdx).trim();
+        if (parentTitle.isEmpty || _isUnwantedPage(parentTitle)) continue;
+        final lowerParent = parentTitle.toLowerCase();
+        parentTitlesToResolve.putIfAbsent(lowerParent, () => parentTitle);
+        if (seenSlots.add(lowerParent)) {
+          slotOrder.add(lowerParent);
+        }
+        continue;
+      }
+
+      if (cleaned.length < 80 && !config.allowEmptyPreviewExtract) continue;
+
+      final analysis = _analyzeCollectionLinks(title: title, cleaned: cleaned, page: page);
+      final lowerTitle = title.toLowerCase();
+
+      if (!analysis.isCollection &&
+          cleaned.length < 80 &&
+          page['links'] == null &&
+          hasPlContinue) {
+        truncatedRootTitles[lowerTitle] = title;
+      }
+
+      rootPreviews[lowerTitle] = _buildPreviewFromPage(
+        page,
+        title: title,
+        cleaned: cleaned,
+        languageCode: languageCode,
+        isCollection: analysis.isCollection,
+        estimatedChapterCount: analysis.estimatedChapters,
+      );
+      if (seenSlots.add(lowerTitle)) {
+        slotOrder.add(lowerTitle);
+      }
+    }
+
+    final titlesToQuery = <String>[];
+    final requestedLowerParents = <String>{};
+    for (final entry in parentTitlesToResolve.entries) {
+      if (!rootPreviews.containsKey(entry.key)) {
+        titlesToQuery.add(entry.value);
+        requestedLowerParents.add(entry.key);
+      }
+    }
+    for (final entry in truncatedRootTitles.entries) {
+      if (!parentTitlesToResolve.containsKey(entry.key)) {
+        titlesToQuery.add(entry.value);
+      }
+    }
+
+    final resolvedParents = <String, RemoteTextPreview>{};
+    if (titlesToQuery.isNotEmpty) {
+      final chunks = <List<String>>[];
+      for (var i = 0; i < titlesToQuery.length; i += 5) {
+        chunks.add(
+          titlesToQuery.sublist(
+            i,
+            i + 5 > titlesToQuery.length ? titlesToQuery.length : i + 5,
+          ),
+        );
+      }
+
+      final responses = await Future.wait(
+        chunks.map((chunk) async {
+          try {
+            return await dio.get<Map<String, dynamic>>(
+              _endpoint,
+              queryParameters: {
+                'action': 'query',
+                'titles': chunk.join('|'),
+                'redirects': '1',
+                'prop': 'extracts|info|pageprops|links',
+                'ppprop': 'disambiguation',
+                'exintro': '1',
+                'exlimit': 'max',
+                'exchars': '500',
+                'explaintext': '1',
+                'inprop': 'url',
+                'plnamespace': '0',
+                'pllimit': 'max',
+                'format': 'json',
+                'origin': '*',
+              },
+            );
+          } catch (_) {
+            return null;
+          }
+        }),
+      );
+
+      for (final resp in responses) {
+        final rQuery = resp?.data?['query'] as Map<String, dynamic>?;
+        final rPages = rQuery?['pages'] as Map<String, dynamic>?;
+        if (rPages == null) continue;
+
+        final redirectAliases = <String, List<String>>{};
+        final redirectsList = rQuery?['redirects'] as List<dynamic>?;
+        if (redirectsList != null) {
+          for (final r in redirectsList) {
+            if (r is Map<String, dynamic>) {
+              final from = (r['from'] as String? ?? '').trim().toLowerCase();
+              final to = (r['to'] as String? ?? '').trim().toLowerCase();
+              if (from.isNotEmpty && to.isNotEmpty) {
+                redirectAliases.putIfAbsent(to, () => []).add(from);
+              }
+            }
+          }
+        }
+
+        for (final rawPage in rPages.values) {
+          if (rawPage is! Map<String, dynamic>) continue;
+          if (rawPage.containsKey('missing')) continue;
+          final pageProps = rawPage['pageprops'] as Map<String, dynamic>?;
+          if (pageProps != null && pageProps.containsKey('disambiguation')) {
+            continue;
+          }
+
+          final title = (rawPage['title'] as String? ?? '').trim();
+          if (title.isEmpty || _isUnwantedPage(title)) continue;
+          final rawExtract = rawPage['extract'] as String? ?? '';
+          final cleaned = TextCleaner.cleanMediaWikiPlainText(rawExtract);
+          if (_isUnwantedExtract(cleaned)) continue;
+
+          final analysis = _analyzeCollectionLinks(
+            title: title,
+            cleaned: cleaned,
+            page: rawPage,
+          );
+          final lowerTitle = title.toLowerCase();
+
+          if (truncatedRootTitles.containsKey(lowerTitle)) {
+            if (analysis.isCollection) {
+              rootPreviews[lowerTitle] = _buildPreviewFromPage(
+                rawPage,
+                title: title,
+                cleaned: cleaned,
+                languageCode: languageCode,
+                isCollection: true,
+                estimatedChapterCount: analysis.estimatedChapters,
+              );
+            }
+            continue;
+          }
+
+          // Only promote parents that genuinely represent collections/books.
+          if (!analysis.isCollection) continue;
+
+          final preview = _buildPreviewFromPage(
+            rawPage,
+            title: title,
+            cleaned: cleaned,
+            languageCode: languageCode,
+            isCollection: true,
+            estimatedChapterCount: analysis.estimatedChapters,
+          );
+          if (requestedLowerParents.contains(lowerTitle)) {
+            resolvedParents[lowerTitle] = preview;
+          }
+          for (final alias in redirectAliases[lowerTitle] ?? const <String>[]) {
+            if (requestedLowerParents.contains(alias)) {
+              resolvedParents[alias] = preview;
+            }
+          }
+        }
+      }
+    }
+
+    final results = <RemoteTextPreview>[];
+    final seenUrls = <String>{};
+    final seenTitles = <String>{};
+    for (final slotKey in slotOrder) {
+      final preview = rootPreviews[slotKey] ?? resolvedParents[slotKey];
+      if (preview == null) continue;
+      final lowerTitle = preview.title.toLowerCase();
+      if (!seenUrls.add(preview.sourceUrl) || !seenTitles.add(lowerTitle)) {
+        continue;
+      }
+      results.add(preview);
+      if (results.length >= limit) break;
+    }
+    return results;
+  }
+
+  ({bool isCollection, int? estimatedChapters}) _analyzeCollectionLinks({
+    required String title,
+    required String cleaned,
+    required Map<String, dynamic> page,
+  }) {
+    final links = page['links'] as List<dynamic>?;
+    if (links == null || links.isEmpty) {
+      return (isCollection: false, estimatedChapters: null);
+    }
+
+    final subpagePrefix = '${title.toLowerCase()}/';
+    var subpageCount = 0;
+    var totalLinks = 0;
+    for (final link in links) {
+      if (link is! Map<String, dynamic>) continue;
+      final ns = link['ns'] as int? ?? 0;
+      if (ns != 0) continue;
+      final linkTitle = (link['title'] as String? ?? '').trim();
+      if (linkTitle.isEmpty) continue;
+      totalLinks++;
+      if (linkTitle.toLowerCase().startsWith(subpagePrefix)) {
+        subpageCount++;
+      }
+    }
+
+    final isCollection =
+        subpageCount >= 2 || (cleaned.isEmpty && totalLinks >= 10);
+    final estimatedChapters =
+        subpageCount >= 2 ? subpageCount : (isCollection ? totalLinks : null);
+    return (isCollection: isCollection, estimatedChapters: estimatedChapters);
+  }
+
+  RemoteTextPreview _buildPreviewFromPage(
+    Map<String, dynamic> page, {
+    required String title,
+    required String cleaned,
+    required String languageCode,
+    bool isCollection = false,
+    int? estimatedChapterCount,
+  }) {
+    final excerpt = cleaned.isNotEmpty ? cleaned : config.description;
+    final url = (page['fullurl'] as String?) ??
+        '${config.baseUrl}/wiki/${Uri.encodeComponent(title.replaceAll(' ', '_'))}';
+
+    return RemoteTextPreview(
+      sourceId: id,
+      sourceName: displayName,
+      sourceUrl: url,
+      languageCode: languageCode,
+      title: title,
+      excerpt: excerpt,
+      license: licenseName,
+      author: '$displayName Contributors',
+      remoteId: page['pageid']?.toString(),
+      isCollection: isCollection,
+      estimatedChapterCount: estimatedChapterCount,
     );
   }
 

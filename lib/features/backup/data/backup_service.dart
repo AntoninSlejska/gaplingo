@@ -16,7 +16,7 @@ class BackupService {
   });
 
   static const String appIdentifier = 'GapLingo';
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
 
   final AppDatabase db;
   final AppPreferencesState prefsState;
@@ -24,7 +24,9 @@ class BackupService {
 
   Future<({String json, int textsCount, int sessionsCount})> exportBackupJson() async {
     final languages = await db.getAllLanguages();
+    final collections = await db.getAllCollections();
     final texts = await db.getAllTexts();
+    final collectionChapters = await db.getAllCollectionChapters();
     final sessions = await db.getAllSessions();
     final attempts = await db.getAllAttemptItems();
 
@@ -55,6 +57,30 @@ class BackupService {
             },
           )
           .toList(),
+      'collections': collections
+          .map(
+            (c) => {
+              'id': c.id,
+              'languageCode': c.languageCode,
+              'title': c.title,
+              'description': c.description,
+              'sourceType': c.sourceType,
+              'sourceName': c.sourceName,
+              'sourceUrl': c.sourceUrl,
+              'author': c.author,
+              'license': c.license,
+              'isFavorite': c.isFavorite,
+              'defaultExerciseType': c.defaultExerciseType,
+              'defaultInputMode': c.defaultInputMode,
+              'defaultDensity': c.defaultDensity,
+              'defaultParagraphsPerPart': c.defaultParagraphsPerPart,
+              'defaultInstantFeedback': c.defaultInstantFeedback,
+              'defaultCaseSensitive': c.defaultCaseSensitive,
+              'createdAt': c.createdAt.toUtc().toIso8601String(),
+              'lastPracticedAt': c.lastPracticedAt?.toUtc().toIso8601String(),
+            },
+          )
+          .toList(),
       'texts': texts
           .map(
             (t) => {
@@ -69,9 +95,29 @@ class BackupService {
               'sourceUrl': t.sourceUrl,
               'author': t.author,
               'license': t.license,
+              'collectionId': t.collectionId,
+              'chapterOrder': t.chapterOrder,
               'isFavorite': t.isFavorite,
+              'defaultExerciseType': t.defaultExerciseType,
+              'defaultInputMode': t.defaultInputMode,
+              'defaultDensity': t.defaultDensity,
+              'defaultParagraphsPerPart': t.defaultParagraphsPerPart,
+              'defaultInstantFeedback': t.defaultInstantFeedback,
+              'defaultCaseSensitive': t.defaultCaseSensitive,
               'createdAt': t.createdAt.toUtc().toIso8601String(),
               'lastPracticedAt': t.lastPracticedAt?.toUtc().toIso8601String(),
+            },
+          )
+          .toList(),
+      'collectionChapters': collectionChapters
+          .map(
+            (ch) => {
+              'id': ch.id,
+              'collectionId': ch.collectionId,
+              'chapterOrder': ch.chapterOrder,
+              'title': ch.title,
+              'sourceUrl': ch.sourceUrl,
+              'textId': ch.textId,
             },
           )
           .toList(),
@@ -115,7 +161,8 @@ class BackupService {
     if (decoded['app'] != appIdentifier) {
       throw const FormatException('Not a GapLingo backup file.');
     }
-    if (decoded['schemaVersion'] != currentSchemaVersion) {
+    final version = decoded['schemaVersion'];
+    if (version != 1 && version != currentSchemaVersion) {
       throw const FormatException('Unsupported backup schema version.');
     }
     final texts = decoded['texts'];
@@ -138,7 +185,9 @@ class BackupService {
   }) async {
     final raw = preview.rawJson;
     final rawLanguages = raw['languages'] as List<dynamic>? ?? const [];
+    final rawCollections = raw['collections'] as List<dynamic>? ?? const [];
     final rawTexts = raw['texts'] as List<dynamic>;
+    final rawChapters = raw['collectionChapters'] as List<dynamic>? ?? const [];
     final rawSessions = raw['sessions'] as List<dynamic>;
 
     var textsImported = 0;
@@ -148,7 +197,9 @@ class BackupService {
       if (mode == BackupImportMode.replace) {
         await db.delete(db.attemptItems).go();
         await db.delete(db.testSessions).go();
+        await db.delete(db.collectionChapters).go();
         await db.delete(db.texts).go();
+        await db.delete(db.collections).go();
       }
 
       for (final item in rawLanguages) {
@@ -165,6 +216,81 @@ class BackupService {
         );
       }
 
+      final existingCollections =
+          List<CollectionEntry>.from(await db.getAllCollections());
+      final backupCollectionIdToLocalId = <int, int>{};
+
+      for (final item in rawCollections) {
+        if (item is! Map) continue;
+        final backupColId = (item['id'] as num?)?.toInt();
+        final languageCode = (item['languageCode'] ?? '').toString().trim();
+        final title = (item['title'] ?? '').toString().trim();
+        if (languageCode.isEmpty || title.isEmpty) continue;
+
+        final rawUrl = item['sourceUrl'] as String?;
+        final cleanUrl =
+            (rawUrl != null && rawUrl.trim().isNotEmpty) ? rawUrl.trim() : null;
+
+        CollectionEntry? existing;
+        for (final candidate in existingCollections) {
+          if (candidate.languageCode != languageCode) continue;
+          if (cleanUrl != null && candidate.sourceUrl == cleanUrl) {
+            existing = candidate;
+            break;
+          }
+          if (cleanUrl == null &&
+              candidate.sourceUrl == null &&
+              candidate.title == title) {
+            existing = candidate;
+            break;
+          }
+        }
+
+        if (existing != null) {
+          if (backupColId != null) {
+            backupCollectionIdToLocalId[backupColId] = existing.id;
+          }
+          continue;
+        }
+
+        final createdAt = _parseDateTime(item['createdAt']) ?? DateTime.now();
+        final lastPracticedAt = _parseDateTime(item['lastPracticedAt']);
+
+        final insertedColId = await db.into(db.collections).insert(
+              CollectionsCompanion.insert(
+                languageCode: languageCode,
+                title: title,
+                description: Value(item['description'] as String?),
+                sourceType: (item['sourceType'] ?? 'user').toString(),
+                sourceName:
+                    (item['sourceName'] ?? 'Custom Collection').toString(),
+                sourceUrl: Value(cleanUrl),
+                author: Value(item['author'] as String?),
+                license: (item['license'] ?? 'Private / Local').toString(),
+                isFavorite: Value(item['isFavorite'] as bool? ?? false),
+                defaultExerciseType: Value(item['defaultExerciseType'] as String?),
+                defaultInputMode: Value(item['defaultInputMode'] as String?),
+                defaultDensity: Value(item['defaultDensity'] as String?),
+                defaultParagraphsPerPart:
+                    Value((item['defaultParagraphsPerPart'] as num?)?.toInt()),
+                defaultInstantFeedback:
+                    Value(item['defaultInstantFeedback'] as bool?),
+                defaultCaseSensitive:
+                    Value(item['defaultCaseSensitive'] as bool?),
+                createdAt: Value(createdAt),
+                lastPracticedAt: Value(lastPracticedAt),
+              ),
+            );
+
+        if (backupColId != null) {
+          backupCollectionIdToLocalId[backupColId] = insertedColId;
+        }
+        final insertedCol = await db.getCollectionById(insertedColId);
+        if (insertedCol != null) {
+          existingCollections.add(insertedCol);
+        }
+      }
+
       final existingTexts = List<TextEntry>.from(await db.getAllTexts());
       final backupIdToLocalId = <int, int>{};
 
@@ -179,6 +305,11 @@ class BackupService {
         final rawUrl = item['sourceUrl'] as String?;
         final cleanUrl =
             (rawUrl != null && rawUrl.trim().isNotEmpty) ? rawUrl.trim() : null;
+        final backupTextColId = (item['collectionId'] as num?)?.toInt();
+        final localCollectionId = backupTextColId != null
+            ? backupCollectionIdToLocalId[backupTextColId]
+            : null;
+        final chapterOrder = (item['chapterOrder'] as num?)?.toInt();
 
         TextEntry? existing;
         for (final candidate in existingTexts) {
@@ -218,7 +349,18 @@ class BackupService {
                 sourceUrl: Value(cleanUrl),
                 author: Value(item['author'] as String?),
                 license: (item['license'] ?? 'Private / Local').toString(),
+                collectionId: Value(localCollectionId),
+                chapterOrder: Value(chapterOrder),
                 isFavorite: Value(item['isFavorite'] as bool? ?? false),
+                defaultExerciseType: Value(item['defaultExerciseType'] as String?),
+                defaultInputMode: Value(item['defaultInputMode'] as String?),
+                defaultDensity: Value(item['defaultDensity'] as String?),
+                defaultParagraphsPerPart:
+                    Value((item['defaultParagraphsPerPart'] as num?)?.toInt()),
+                defaultInstantFeedback:
+                    Value(item['defaultInstantFeedback'] as bool?),
+                defaultCaseSensitive:
+                    Value(item['defaultCaseSensitive'] as bool?),
                 createdAt: Value(createdAt),
                 lastPracticedAt: Value(lastPracticedAt),
               ),
@@ -232,6 +374,56 @@ class BackupService {
         if (insertedRow != null) {
           existingTexts.add(insertedRow);
         }
+      }
+
+      final existingChapters =
+          List<CollectionChapter>.from(await db.getAllCollectionChapters());
+      for (final item in rawChapters) {
+        if (item is! Map) continue;
+        final backupColId = (item['collectionId'] as num?)?.toInt();
+        final localCollectionId = backupColId != null
+            ? backupCollectionIdToLocalId[backupColId]
+            : null;
+        if (localCollectionId == null) continue;
+
+        final chapterOrder = (item['chapterOrder'] as num?)?.toInt() ?? 0;
+        final title = (item['title'] ?? '').toString().trim();
+        if (title.isEmpty) continue;
+
+        final rawUrl = item['sourceUrl'] as String?;
+        final cleanUrl =
+            (rawUrl != null && rawUrl.trim().isNotEmpty) ? rawUrl.trim() : null;
+        final backupTextId = (item['textId'] as num?)?.toInt();
+        final localTextId =
+            backupTextId != null ? backupIdToLocalId[backupTextId] : null;
+
+        final isDup = existingChapters.any(
+          (ch) =>
+              ch.collectionId == localCollectionId &&
+              ch.chapterOrder == chapterOrder &&
+              ch.title == title,
+        );
+        if (isDup) continue;
+
+        final insertedChapterId = await db.into(db.collectionChapters).insert(
+              CollectionChaptersCompanion.insert(
+                collectionId: localCollectionId,
+                chapterOrder: chapterOrder,
+                title: title,
+                sourceUrl: Value(cleanUrl),
+                textId: Value(localTextId),
+              ),
+            );
+        existingChapters.add(
+          CollectionChapter(
+            id: insertedChapterId,
+            collectionId: localCollectionId,
+            chapterOrder: chapterOrder,
+            title: title,
+            sourceUrl: cleanUrl,
+            textId: localTextId,
+          ),
+        );
       }
 
       final existingSessions = List<TestSession>.from(await db.getAllSessions());

@@ -1,4 +1,5 @@
 import '../../../domain/nlp/unicode_tokenizer.dart';
+import '../domain/text_source_adapter.dart';
 
 class TextCleaner {
   static final RegExp _trailingSectionRegex = RegExp(
@@ -147,7 +148,10 @@ class TextCleaner {
     return stripLeadingMetadata(text);
   }
 
-  static String _stripSkippedHtmlElements(String html) {
+  static String _stripSkippedHtmlElements(
+    String html, {
+    bool keepTables = false,
+  }) {
     final cleanHtml = html
         .replaceAll('\r\n', '\n')
         .replaceAll('\r', '\n')
@@ -178,7 +182,7 @@ class TextCleaner {
         continue;
       }
 
-      if (!isClosing && _shouldSkipTag(tagName, attrs)) {
+      if (!isClosing && _shouldSkipTag(tagName, attrs, keepTables: keepTables)) {
         if (!isSelfClosing) {
           skipDepth = 1;
         }
@@ -194,8 +198,14 @@ class TextCleaner {
     return out.toString();
   }
 
-  static bool _shouldSkipTag(String tagName, String attrs) {
-    if (_skipTags.contains(tagName)) return true;
+  static bool _shouldSkipTag(
+    String tagName,
+    String attrs, {
+    bool keepTables = false,
+  }) {
+    if (_skipTags.contains(tagName) && !(keepTables && tagName == 'table')) {
+      return true;
+    }
 
     final classMatch = _classAttrRegex.firstMatch(attrs);
     if (classMatch != null) {
@@ -216,6 +226,132 @@ class TextCleaner {
     }
 
     return false;
+  }
+
+  static final RegExp _anchorTagRegex = RegExp(
+    r'<a\b([^>]*)>([\s\S]*?)</a>',
+    caseSensitive: false,
+  );
+  static final RegExp _hrefAttrRegex = RegExp(
+    r'''href\s*=\s*(?:"([^"]*)"|'([^']*)')''',
+    caseSensitive: false,
+  );
+  static final RegExp _redlinkClassRegex = RegExp(r'(?:^|\s)new(?:\s|$)');
+  static final RegExp _digitsOnlyRegex = RegExp(r'^\d+$');
+
+  /// Extracts ordered chapter/story links from a Wikisource book or anthology
+  /// HTML page, preserving HTML Table of Contents order while filtering out
+  /// navigation, author/category namespaces, self-links, and redlinks.
+  static List<RemoteChapterRef> extractWikisourceChapters(
+    String html, {
+    required String pageTitle,
+    required String baseUrl,
+    String? cleanedProseBody,
+  }) {
+    if (html.isEmpty) return const [];
+
+    final filteredHtml = _stripSkippedHtmlElements(html, keepTables: true);
+    final normalizedBase =
+        baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
+    final normalizedPageTitle = pageTitle.replaceAll('_', ' ').trim();
+    final subpagePrefix = '${normalizedPageTitle.toLowerCase()}/';
+
+    final subpageCandidates = <({String title, String url})>[];
+    final allCandidates = <({String title, String url})>[];
+    final seenNormalizedTitles = <String>{};
+
+    for (final match in _anchorTagRegex.allMatches(filteredHtml)) {
+      final attrs = match.group(1) ?? '';
+      final classMatch = _classAttrRegex.firstMatch(attrs);
+      final classVal = classMatch?.group(1) ?? '';
+      if (_redlinkClassRegex.hasMatch(classVal.toLowerCase())) continue;
+
+      final hrefMatch = _hrefAttrRegex.firstMatch(attrs);
+      var href = (hrefMatch?.group(1) ?? hrefMatch?.group(2) ?? '').trim();
+      if (href.isEmpty) continue;
+      href = _decodeHtmlEntities(href);
+
+      String pathAndFragment;
+      if (href.startsWith('/wiki/')) {
+        pathAndFragment = href.substring('/wiki/'.length);
+      } else if (href.startsWith('./')) {
+        pathAndFragment = href.substring('./'.length);
+      } else {
+        continue;
+      }
+
+      final hashIdx = pathAndFragment.indexOf('#');
+      final rawPage =
+          (hashIdx >= 0 ? pathAndFragment.substring(0, hashIdx) : pathAndFragment)
+              .split('?')
+              .first;
+      if (rawPage.isEmpty) continue;
+
+      final rawSegments = rawPage.split('/').where((s) => s.isNotEmpty).toList();
+      if (rawSegments.isEmpty) continue;
+
+      final decodedSegments = rawSegments.map(_safeDecodeComponent).toList();
+      final decodedTitle = decodedSegments.join('/').replaceAll('_', ' ').trim();
+      if (decodedTitle.isEmpty || decodedTitle.contains(':')) continue;
+
+      final lowerTitle = decodedTitle.toLowerCase();
+      if (lowerTitle == normalizedPageTitle.toLowerCase()) continue;
+      if (!seenNormalizedTitles.add(lowerTitle)) continue;
+
+      final encodedPath = decodedSegments
+          .map((s) => Uri.encodeComponent(s.replaceAll(' ', '_')))
+          .join('/');
+      final fullUrl = '$normalizedBase/wiki/$encodedPath';
+
+      var label = cleanHtmlToPlainText(match.group(2) ?? '').trim();
+      if (label.isEmpty || _digitsOnlyRegex.hasMatch(label)) {
+        final slashIdx = decodedTitle.lastIndexOf('/');
+        label = slashIdx >= 0 && slashIdx + 1 < decodedTitle.length
+            ? decodedTitle.substring(slashIdx + 1).trim()
+            : decodedTitle;
+      }
+      if (label.length <= 1) continue;
+
+      final entry = (title: label, url: fullUrl);
+      allCandidates.add(entry);
+      if (lowerTitle.startsWith(subpagePrefix)) {
+        subpageCandidates.add(entry);
+      }
+    }
+
+    if (subpageCandidates.length >= 2) {
+      return List.generate(
+        subpageCandidates.length,
+        (i) => RemoteChapterRef(
+          order: i,
+          title: subpageCandidates[i].title,
+          sourceUrl: subpageCandidates[i].url,
+        ),
+      );
+    }
+
+    final prose = cleanedProseBody ?? cleanMediaWikiHtml(html);
+    if (UnicodeTokenizer.countWords(prose) < 60 && allCandidates.length >= 2) {
+      final capped = allCandidates.take(100).toList();
+      return List.generate(
+        capped.length,
+        (i) => RemoteChapterRef(
+          order: i,
+          title: capped[i].title,
+          sourceUrl: capped[i].url,
+        ),
+      );
+    }
+
+    return const [];
+  }
+
+  static String _safeDecodeComponent(String value) {
+    try {
+      return Uri.decodeComponent(value);
+    } on ArgumentError {
+      return value;
+    }
   }
 
   static String stripLeadingMetadata(String text) {

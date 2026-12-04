@@ -670,9 +670,176 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ungültige oder nicht unterstützte GapLingo-Backupdatei.';
 
   @override
+  String get collectionsSectionTitle => 'Sammlungen';
+
+  @override
+  String get collectionNewButton => 'Neue Sammlung';
+
+  @override
+  String get collectionCreateTitle => 'Sammlung erstellen';
+
+  @override
+  String get collectionEditTitle => 'Sammlung bearbeiten';
+
+  @override
+  String get collectionNameField => 'Name der Sammlung';
+
+  @override
+  String get collectionDescriptionField => 'Beschreibung (optional)';
+
+  @override
+  String get collectionCreated => 'Sammlung erstellt';
+
+  @override
+  String get collectionUpdated => 'Sammlung aktualisiert';
+
+  @override
+  String get collectionDeleteTitle => 'Sammlung löschen?';
+
+  @override
+  String get collectionDeleteBody =>
+      'Dadurch werden die Sammlung sowie alle darin enthaltenen heruntergeladenen Kapitel und Übungshistorien entfernt.';
+
+  @override
+  String collectionChapterCount(int count) {
+    return '$count Kapitel';
+  }
+
+  @override
+  String collectionProgressSummary(int downloaded, int total, int practiced) {
+    return '$downloaded von $total geladen · $practiced geübt';
+  }
+
+  @override
+  String collectionBookDetected(int count) {
+    return 'Buch / Sammlung · $count Kapitel';
+  }
+
+  @override
+  String get collectionSaveButton => 'Als Sammlung speichern';
+
+  @override
+  String get collectionSavedSnackbar => 'Sammlung gespeichert';
+
+  @override
+  String collectionChaptersTab(int count) {
+    return 'Kapitel ($count)';
+  }
+
+  @override
+  String get collectionOverviewTab => 'Übersicht';
+
+  @override
+  String get collectionDownloadAll => 'Alle laden';
+
+  @override
+  String collectionDownloadingProgress(int done, int total) {
+    return 'Lade $done / $total…';
+  }
+
+  @override
+  String get collectionDownloadChapter => 'Zum Laden tippen';
+
+  @override
+  String get collectionDownloadError => 'Kapitel konnte nicht geladen werden.';
+
+  @override
+  String get collectionAddText => 'Text hinzufügen';
+
+  @override
+  String get collectionAddExistingText => 'Vorhandenen Text hinzufügen';
+
+  @override
+  String get collectionNoStandaloneTexts =>
+      'Keine weiteren freien Texte für diese Sprache in der Bibliothek.';
+
+  @override
+  String get collectionEmptyChapters =>
+      'Noch keine Kapitel vorhanden. Füge unten vorhandene Texte oder neue Kapitel hinzu.';
+
+  @override
+  String get collectionRemoveChapter => 'Aus Sammlung entfernen';
+
+  @override
+  String collectionBreadcrumb(String title, int current, int total) {
+    return '$title · Kapitel $current von $total';
+  }
+
+  @override
+  String collectionNextChapter(String title) {
+    return 'Nächstes Kapitel: $title';
+  }
+
+  @override
+  String get collectionPrevChapter => 'Vorheriges Kapitel';
+
+  @override
+  String importAsCollectionButton(int count) {
+    return 'Als Sammlung importieren ($count Kapitel)';
+  }
+
+  @override
   String get deleteTextTitle => 'Text löschen?';
 
   @override
   String get deleteTextBody =>
       'Dadurch werden der Text und die zugehörige Übungshistorie vom Gerät entfernt.';
+
+  @override
+  String get discoverCollectionBadge => 'Sammlung';
+
+  @override
+  String discoverCollectionChaptersBadge(int count) {
+    return 'Sammlung · $count Kapitel';
+  }
+
+  @override
+  String get discoverLoadMore => 'Mehr Texte laden';
+
+  @override
+  String get discoverLoadingMore => 'Weitere Texte werden geladen…';
+
+  @override
+  String get discoverNoMoreTexts => 'Keine weiteren Texte verfügbar';
+
+  @override
+  String get collectionSettingsTitle => 'Übungseinstellungen';
+
+  @override
+  String get collectionSettingsButton => 'Übungseinstellungen';
+
+  @override
+  String get collectionSettingsSummaryDefault =>
+      'Standard-Übungseinstellungen der App';
+
+  @override
+  String get collectionSettingsSaved => 'Sammlungseinstellungen gespeichert';
+
+  @override
+  String get collectionSettingsReset => 'Zurücksetzen';
+
+  @override
+  String get collectionSettingsExerciseType => 'Standard-Übungstyp';
+
+  @override
+  String get collectionSettingsAutoType => 'Automatisch (erster verfügbarer)';
+
+  @override
+  String collectionSettingsUseAppDefault(String value) {
+    return 'App-Standard ($value)';
+  }
+
+  @override
+  String get textSettingsSaved => 'Texteinstellungen gespeichert';
+
+  @override
+  String textSettingsUseCollectionDefault(String value) {
+    return 'Sammlungs-Standard ($value)';
+  }
+
+  @override
+  String get textSettingsCustomBadge => 'Eigene Einstellungen';
+
+  @override
+  String get collectionStartExercise => 'Übung starten';
 }

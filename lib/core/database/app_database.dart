@@ -51,13 +51,74 @@ class ProgressStats {
   final List<AccuracyBucket> byCefrLevel;
 }
 
-@DriftDatabase(tables: [Languages, Texts, TestSessions, AttemptItems])
+class CollectionSummary {
+  const CollectionSummary({
+    required this.collection,
+    required this.totalChapters,
+    required this.downloadedCount,
+    required this.practicedCount,
+  });
+
+  final CollectionEntry collection;
+  final int totalChapters;
+  final int downloadedCount;
+  final int practicedCount;
+}
+
+class CollectionChapterWithText {
+  const CollectionChapterWithText({
+    required this.chapter,
+    this.textEntry,
+  });
+
+  final CollectionChapter chapter;
+  final TextEntry? textEntry;
+
+  bool get isDownloaded => textEntry != null;
+}
+
+class CollectionDetail {
+  const CollectionDetail({
+    required this.collection,
+    required this.chapters,
+  });
+
+  final CollectionEntry collection;
+  final List<CollectionChapterWithText> chapters;
+}
+
+class ChapterNavigationContext {
+  const ChapterNavigationContext({
+    required this.collection,
+    required this.currentIndex,
+    required this.totalCount,
+    this.previous,
+    this.next,
+  });
+
+  final CollectionEntry collection;
+  final int currentIndex;
+  final int totalCount;
+  final CollectionChapterWithText? previous;
+  final CollectionChapterWithText? next;
+}
+
+@DriftDatabase(
+  tables: [
+    Languages,
+    Texts,
+    Collections,
+    CollectionChapters,
+    TestSessions,
+    AttemptItems,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? openDefaultConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,6 +130,42 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_sessions_lang_status ON test_sessions (language_code, status);',
           );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_collections_lang ON collections (language_code);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_collection_chapters_order ON collection_chapters (collection_id, chapter_order);',
+          );
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(collections);
+            await m.createTable(collectionChapters);
+            await m.addColumn(texts, texts.collectionId);
+            await m.addColumn(texts, texts.chapterOrder);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_collections_lang ON collections (language_code);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_collection_chapters_order ON collection_chapters (collection_id, chapter_order);',
+            );
+          }
+          if (from < 3) {
+            await m.addColumn(collections, collections.defaultExerciseType);
+            await m.addColumn(collections, collections.defaultInputMode);
+            await m.addColumn(collections, collections.defaultDensity);
+            await m.addColumn(collections, collections.defaultParagraphsPerPart);
+            await m.addColumn(collections, collections.defaultInstantFeedback);
+            await m.addColumn(collections, collections.defaultCaseSensitive);
+          }
+          if (from < 4) {
+            await m.addColumn(texts, texts.defaultExerciseType);
+            await m.addColumn(texts, texts.defaultInputMode);
+            await m.addColumn(texts, texts.defaultDensity);
+            await m.addColumn(texts, texts.defaultParagraphsPerPart);
+            await m.addColumn(texts, texts.defaultInstantFeedback);
+            await m.addColumn(texts, texts.defaultCaseSensitive);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON;');
@@ -107,17 +204,22 @@ class AppDatabase extends _$AppDatabase {
     String? cefrLevel,
     String? searchQuery,
     bool favoritesOnly = false,
+    bool excludeCollectionItems = false,
   }) {
+    final hasSearch = searchQuery != null && searchQuery.trim().isNotEmpty;
     final query = select(texts)
       ..where((t) {
         Expression<bool> predicate = t.languageCode.equals(languageCode);
+        if (excludeCollectionItems && !hasSearch) {
+          predicate = predicate & t.collectionId.isNull();
+        }
         if (cefrLevel != null && cefrLevel.isNotEmpty) {
           predicate = predicate & t.cefrLevel.equals(cefrLevel);
         }
         if (favoritesOnly) {
           predicate = predicate & t.isFavorite.equals(true);
         }
-        if (searchQuery != null && searchQuery.trim().isNotEmpty) {
+        if (hasSearch) {
           final pattern = '%${searchQuery.trim().toLowerCase()}%';
           predicate = predicate &
               (t.title.lower().like(pattern) | t.body.lower().like(pattern));
@@ -254,6 +356,485 @@ class AppDatabase extends _$AppDatabase {
 
   Future<List<TextEntry>> getAllTexts() => select(texts).get();
 
+  Future<List<CollectionEntry>> getAllCollections() => select(collections).get();
+
+  Future<List<CollectionChapter>> getAllCollectionChapters() =>
+      select(collectionChapters).get();
+
+  Future<List<CollectionChapter>> getChaptersForCollection(int collectionId) {
+    return (select(collectionChapters)
+          ..where((c) => c.collectionId.equals(collectionId))
+          ..orderBy([(c) => OrderingTerm.asc(c.chapterOrder)]))
+        .get();
+  }
+
+  Future<CollectionEntry?> getCollectionById(int id) {
+    return (select(collections)..where((c) => c.id.equals(id))).getSingleOrNull();
+  }
+
+  Stream<CollectionEntry?> watchCollectionById(int id) {
+    return (select(collections)..where((c) => c.id.equals(id)))
+        .watchSingleOrNull();
+  }
+
+  Stream<Map<String, int>> watchSavedCollectionSourceUrls(String languageCode) {
+    final query = select(collections)
+      ..where((c) => c.languageCode.equals(languageCode) & c.sourceUrl.isNotNull());
+    return query.watch().map((rows) {
+      final map = <String, int>{};
+      for (final row in rows) {
+        final url = row.sourceUrl;
+        if (url != null && url.isNotEmpty) {
+          map[url] = row.id;
+        }
+      }
+      return map;
+    });
+  }
+
+  Stream<List<CollectionSummary>> watchCollections({
+    required String languageCode,
+    bool favoritesOnly = false,
+    String? searchQuery,
+  }) {
+    final query = select(collections).join([
+      leftOuterJoin(
+        collectionChapters,
+        collectionChapters.collectionId.equalsExp(collections.id),
+      ),
+      leftOuterJoin(
+        texts,
+        texts.id.equalsExp(collectionChapters.textId),
+      ),
+    ])
+      ..where(() {
+        Expression<bool> pred = collections.languageCode.equals(languageCode);
+        if (favoritesOnly) {
+          pred = pred & collections.isFavorite.equals(true);
+        }
+        if (searchQuery != null && searchQuery.trim().isNotEmpty) {
+          final pattern = '%${searchQuery.trim().toLowerCase()}%';
+          pred = pred &
+              (collections.title.lower().like(pattern) |
+                  collections.author.lower().like(pattern) |
+                  collectionChapters.title.lower().like(pattern));
+        }
+        return pred;
+      }());
+
+    return query.watch().map((rows) {
+      final grouped = <int, _CollectionAccumulator>{};
+      for (final row in rows) {
+        final col = row.readTable(collections);
+        final acc = grouped.putIfAbsent(col.id, () => _CollectionAccumulator(col));
+        final chapter = row.readTableOrNull(collectionChapters);
+        if (chapter != null && acc.seenChapterIds.add(chapter.id)) {
+          acc.totalChapters++;
+          final textEntry = row.readTableOrNull(texts);
+          if (textEntry != null) {
+            acc.downloadedCount++;
+            if (textEntry.lastPracticedAt != null) {
+              acc.practicedCount++;
+            }
+          }
+        }
+      }
+
+      final result = grouped.values
+          .map(
+            (a) => CollectionSummary(
+              collection: a.collection,
+              totalChapters: a.totalChapters,
+              downloadedCount: a.downloadedCount,
+              practicedCount: a.practicedCount,
+            ),
+          )
+          .toList()
+        ..sort((a, b) {
+          if (a.collection.isFavorite != b.collection.isFavorite) {
+            return b.collection.isFavorite ? 1 : -1;
+          }
+          final aPracticed = a.collection.lastPracticedAt;
+          final bPracticed = b.collection.lastPracticedAt;
+          if (aPracticed != null && bPracticed != null) {
+            final cmp = bPracticed.compareTo(aPracticed);
+            if (cmp != 0) return cmp;
+          } else if (aPracticed != null || bPracticed != null) {
+            return bPracticed != null ? 1 : -1;
+          }
+          return b.collection.id.compareTo(a.collection.id);
+        });
+      return result;
+    });
+  }
+
+  Stream<CollectionDetail?> watchCollectionDetail(int collectionId) {
+    final query = select(collections).join([
+      leftOuterJoin(
+        collectionChapters,
+        collectionChapters.collectionId.equalsExp(collections.id),
+      ),
+      leftOuterJoin(
+        texts,
+        texts.id.equalsExp(collectionChapters.textId),
+      ),
+    ])
+      ..where(collections.id.equals(collectionId))
+      ..orderBy([OrderingTerm.asc(collectionChapters.chapterOrder)]);
+
+    return query.watch().map((rows) {
+      if (rows.isEmpty) return null;
+      final collection = rows.first.readTable(collections);
+      final chapters = <CollectionChapterWithText>[];
+      for (final row in rows) {
+        final chapter = row.readTableOrNull(collectionChapters);
+        if (chapter != null) {
+          chapters.add(
+            CollectionChapterWithText(
+              chapter: chapter,
+              textEntry: row.readTableOrNull(texts),
+            ),
+          );
+        }
+      }
+      return CollectionDetail(collection: collection, chapters: chapters);
+    });
+  }
+
+  Future<int> createUserCollection({
+    required String languageCode,
+    required String title,
+    String? description,
+  }) {
+    final cleanDesc =
+        (description != null && description.trim().isNotEmpty) ? description.trim() : null;
+    return into(collections).insert(
+      CollectionsCompanion.insert(
+        languageCode: languageCode,
+        title: title.trim(),
+        description: Value(cleanDesc),
+        sourceType: 'user',
+        sourceName: 'Custom Collection',
+        license: 'Private / Local',
+      ),
+    );
+  }
+
+  Future<int> saveRemoteCollection({
+    required String languageCode,
+    required String title,
+    String? description,
+    required String sourceId,
+    required String sourceName,
+    required String sourceUrl,
+    required String license,
+    String? author,
+    required List<({int order, String title, String sourceUrl})> chapters,
+  }) {
+    return transaction(() async {
+      final cleanUrl = sourceUrl.trim();
+      final existing = await (select(collections)
+            ..where(
+              (c) =>
+                  c.languageCode.equals(languageCode) &
+                  c.sourceUrl.equals(cleanUrl),
+            ))
+          .getSingleOrNull();
+      if (existing != null) {
+        return existing.id;
+      }
+
+      final cleanDesc = (description != null && description.trim().isNotEmpty)
+          ? description.trim()
+          : null;
+      final collectionId = await into(collections).insert(
+        CollectionsCompanion.insert(
+          languageCode: languageCode,
+          title: title.trim(),
+          description: Value(cleanDesc),
+          sourceType: sourceId,
+          sourceName: sourceName,
+          sourceUrl: Value(cleanUrl),
+          author: Value(author),
+          license: license,
+        ),
+      );
+
+      for (final ch in chapters) {
+        await into(collectionChapters).insert(
+          CollectionChaptersCompanion.insert(
+            collectionId: collectionId,
+            chapterOrder: ch.order,
+            title: ch.title.trim(),
+            sourceUrl: Value(ch.sourceUrl.trim()),
+          ),
+        );
+      }
+
+      return collectionId;
+    });
+  }
+
+  Future<int> saveDownloadedChapterText({
+    required int collectionId,
+    required int chapterId,
+    required int chapterOrder,
+    required String languageCode,
+    required String title,
+    required String body,
+    required String cefrLevel,
+    required int wordCount,
+    required String sourceId,
+    required String sourceName,
+    required String sourceUrl,
+    required String license,
+    String? author,
+  }) {
+    return transaction(() async {
+      final cleanUrl = sourceUrl.trim();
+      final existing = await (select(texts)
+            ..where(
+              (t) =>
+                  t.languageCode.equals(languageCode) &
+                  t.sourceUrl.equals(cleanUrl),
+            ))
+          .getSingleOrNull();
+
+      final int textId;
+      if (existing != null) {
+        textId = existing.id;
+        await (update(texts)..where((t) => t.id.equals(textId))).write(
+          TextsCompanion(
+            title: Value(title.trim()),
+            body: Value(body.trim()),
+            cefrLevel: Value(cefrLevel.toLowerCase()),
+            wordCount: Value(wordCount),
+            collectionId: Value(collectionId),
+            chapterOrder: Value(chapterOrder),
+          ),
+        );
+      } else {
+        textId = await into(texts).insert(
+          TextsCompanion.insert(
+            languageCode: languageCode,
+            title: title.trim(),
+            body: body.trim(),
+            cefrLevel: cefrLevel.toLowerCase(),
+            wordCount: wordCount,
+            sourceType: sourceId,
+            sourceName: sourceName,
+            sourceUrl: Value(cleanUrl),
+            author: Value(author),
+            license: license,
+            collectionId: Value(collectionId),
+            chapterOrder: Value(chapterOrder),
+          ),
+        );
+      }
+
+      await (update(collectionChapters)..where((c) => c.id.equals(chapterId)))
+          .write(
+        CollectionChaptersCompanion(
+          textId: Value(textId),
+          title: Value(title.trim()),
+        ),
+      );
+
+      return textId;
+    });
+  }
+
+  Future<void> addExistingTextToCollection({
+    required int collectionId,
+    required int textId,
+  }) async {
+    await transaction(() async {
+      final text = await getTextById(textId);
+      if (text == null) return;
+      final existingChapters = await (select(collectionChapters)
+            ..where((c) => c.collectionId.equals(collectionId))
+            ..orderBy([(c) => OrderingTerm.desc(c.chapterOrder)]))
+          .get();
+      final nextOrder = existingChapters.isEmpty
+          ? 0
+          : existingChapters.first.chapterOrder + 1;
+
+      await (update(texts)..where((t) => t.id.equals(textId))).write(
+        TextsCompanion(
+          collectionId: Value(collectionId),
+          chapterOrder: Value(nextOrder),
+        ),
+      );
+
+      final existingLink = await (select(collectionChapters)
+            ..where(
+              (c) =>
+                  c.collectionId.equals(collectionId) & c.textId.equals(textId),
+            ))
+          .getSingleOrNull();
+      if (existingLink == null) {
+        await into(collectionChapters).insert(
+          CollectionChaptersCompanion.insert(
+            collectionId: collectionId,
+            chapterOrder: nextOrder,
+            title: text.title,
+            sourceUrl: Value(text.sourceUrl),
+            textId: Value(textId),
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> removeChapterFromCollection({
+    required int chapterId,
+    bool deleteText = false,
+  }) async {
+    await transaction(() async {
+      final chapter = await (select(collectionChapters)
+            ..where((c) => c.id.equals(chapterId)))
+          .getSingleOrNull();
+      if (chapter == null) return;
+
+      final linkedTextId = chapter.textId;
+      await (delete(collectionChapters)..where((c) => c.id.equals(chapterId)))
+          .go();
+      if (linkedTextId != null) {
+        if (deleteText) {
+          await (delete(texts)..where((t) => t.id.equals(linkedTextId))).go();
+        } else {
+          await (update(texts)..where((t) => t.id.equals(linkedTextId))).write(
+            const TextsCompanion(
+              collectionId: Value(null),
+              chapterOrder: Value(null),
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  Future<void> updateCollection({
+    required int collectionId,
+    required String title,
+    String? description,
+  }) {
+    final cleanDesc =
+        (description != null && description.trim().isNotEmpty) ? description.trim() : null;
+    return (update(collections)..where((c) => c.id.equals(collectionId))).write(
+      CollectionsCompanion(
+        title: Value(title.trim()),
+        description: Value(cleanDesc),
+      ),
+    );
+  }
+
+  Future<void> updateCollectionSettings({
+    required int collectionId,
+    String? defaultExerciseType,
+    String? defaultInputMode,
+    String? defaultDensity,
+    int? defaultParagraphsPerPart,
+    bool? defaultInstantFeedback,
+    bool? defaultCaseSensitive,
+  }) {
+    return (update(collections)..where((c) => c.id.equals(collectionId))).write(
+      CollectionsCompanion(
+        defaultExerciseType: Value(defaultExerciseType),
+        defaultInputMode: Value(defaultInputMode),
+        defaultDensity: Value(defaultDensity),
+        defaultParagraphsPerPart: Value(defaultParagraphsPerPart),
+        defaultInstantFeedback: Value(defaultInstantFeedback),
+        defaultCaseSensitive: Value(defaultCaseSensitive),
+      ),
+    );
+  }
+
+  Future<void> updateTextSettings({
+    required int textId,
+    String? defaultExerciseType,
+    String? defaultInputMode,
+    String? defaultDensity,
+    int? defaultParagraphsPerPart,
+    bool? defaultInstantFeedback,
+    bool? defaultCaseSensitive,
+  }) {
+    return (update(texts)..where((t) => t.id.equals(textId))).write(
+      TextsCompanion(
+        defaultExerciseType: Value(defaultExerciseType),
+        defaultInputMode: Value(defaultInputMode),
+        defaultDensity: Value(defaultDensity),
+        defaultParagraphsPerPart: Value(defaultParagraphsPerPart),
+        defaultInstantFeedback: Value(defaultInstantFeedback),
+        defaultCaseSensitive: Value(defaultCaseSensitive),
+      ),
+    );
+  }
+
+  Future<void> toggleCollectionFavorite(int collectionId) async {
+    final entry = await getCollectionById(collectionId);
+    if (entry == null) return;
+    await (update(collections)..where((c) => c.id.equals(collectionId))).write(
+      CollectionsCompanion(isFavorite: Value(!entry.isFavorite)),
+    );
+  }
+
+  Future<int> deleteCollection(int collectionId) {
+    return transaction(() async {
+      await (delete(collectionChapters)
+            ..where((c) => c.collectionId.equals(collectionId)))
+          .go();
+      await (delete(texts)..where((t) => t.collectionId.equals(collectionId)))
+          .go();
+      return (delete(collections)..where((c) => c.id.equals(collectionId))).go();
+    });
+  }
+
+  Future<List<TextEntry>> getStandaloneTextsForLanguage(String languageCode) {
+    return (select(texts)
+          ..where(
+            (t) => t.languageCode.equals(languageCode) & t.collectionId.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.title)]))
+        .get();
+  }
+
+  Future<ChapterNavigationContext?> getChapterNavigationForText(int textId) async {
+    final entry = await getTextById(textId);
+    final collectionId = entry?.collectionId;
+    if (entry == null || collectionId == null) return null;
+
+    final collection = await getCollectionById(collectionId);
+    if (collection == null) return null;
+
+    final query = select(collectionChapters).join([
+      leftOuterJoin(texts, texts.id.equalsExp(collectionChapters.textId)),
+    ])
+      ..where(collectionChapters.collectionId.equals(collectionId))
+      ..orderBy([OrderingTerm.asc(collectionChapters.chapterOrder)]);
+
+    final rows = await query.get();
+    final chapters = rows
+        .map(
+          (row) => CollectionChapterWithText(
+            chapter: row.readTable(collectionChapters),
+            textEntry: row.readTableOrNull(texts),
+          ),
+        )
+        .toList();
+
+    final idx = chapters.indexWhere((c) => c.chapter.textId == textId);
+    if (idx < 0) return null;
+
+    return ChapterNavigationContext(
+      collection: collection,
+      currentIndex: idx,
+      totalCount: chapters.length,
+      previous: idx > 0 ? chapters[idx - 1] : null,
+      next: idx + 1 < chapters.length ? chapters[idx + 1] : null,
+    );
+  }
+
   Future<List<TestSession>> getAllSessions() => select(testSessions).get();
 
   Future<List<AttemptItem>> getAllAttemptItems() => select(attemptItems).get();
@@ -360,9 +941,15 @@ class AppDatabase extends _$AppDatabase {
         );
       }
 
+      final text = await getTextById(textId);
       await (update(texts)..where((t) => t.id.equals(textId))).write(
         TextsCompanion(lastPracticedAt: Value(now)),
       );
+      if (text?.collectionId != null) {
+        await (update(collections)
+              ..where((c) => c.id.equals(text!.collectionId!)))
+            .write(CollectionsCompanion(lastPracticedAt: Value(now)));
+      }
 
       return sessionId;
     });
@@ -496,4 +1083,14 @@ class AppDatabase extends _$AppDatabase {
     }
     return streak;
   }
+}
+
+class _CollectionAccumulator {
+  _CollectionAccumulator(this.collection);
+
+  final CollectionEntry collection;
+  final Set<int> seenChapterIds = {};
+  int totalChapters = 0;
+  int downloadedCount = 0;
+  int practicedCount = 0;
 }

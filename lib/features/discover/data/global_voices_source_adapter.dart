@@ -33,15 +33,24 @@ class GlobalVoicesSourceAdapter implements TextSourceAdapter {
   Future<List<RemoteTextPreview>> fetchLatest({
     required String languageCode,
     int limit = 20,
+    int page = 1,
   }) async {
-    final response = await dio.get<List<dynamic>>(
-      _endpoint,
-      queryParameters: {
-        'per_page': '${limit.clamp(1, 20)}',
-        '_fields': 'id,link,title,excerpt,content',
-      },
-    );
-    return _parsePosts(response.data, languageCode: languageCode);
+    try {
+      final response = await dio.get<List<dynamic>>(
+        _endpoint,
+        queryParameters: {
+          'per_page': '${limit.clamp(1, 20)}',
+          if (page > 1) 'page': '$page',
+          '_fields': 'id,link,title,excerpt,content',
+        },
+      );
+      return _parsePosts(response.data, languageCode: languageCode);
+    } on DioException catch (e) {
+      if (page > 1 && e.response?.statusCode == 400) {
+        return const [];
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -49,21 +58,30 @@ class GlobalVoicesSourceAdapter implements TextSourceAdapter {
     required String languageCode,
     required String query,
     int limit = 20,
+    int page = 1,
   }) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
-      return fetchLatest(languageCode: languageCode, limit: limit);
+      return fetchLatest(languageCode: languageCode, limit: limit, page: page);
     }
 
-    final response = await dio.get<List<dynamic>>(
-      _endpoint,
-      queryParameters: {
-        'search': trimmed,
-        'per_page': '${limit.clamp(1, 20)}',
-        '_fields': 'id,link,title,excerpt,content',
-      },
-    );
-    return _parsePosts(response.data, languageCode: languageCode);
+    try {
+      final response = await dio.get<List<dynamic>>(
+        _endpoint,
+        queryParameters: {
+          'search': trimmed,
+          'per_page': '${limit.clamp(1, 20)}',
+          if (page > 1) 'page': '$page',
+          '_fields': 'id,link,title,excerpt,content',
+        },
+      );
+      return _parsePosts(response.data, languageCode: languageCode);
+    } on DioException catch (e) {
+      if (page > 1 && e.response?.statusCode == 400) {
+        return const [];
+      }
+      rethrow;
+    }
   }
 
   @override

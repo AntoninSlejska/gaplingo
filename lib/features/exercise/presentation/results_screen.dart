@@ -35,13 +35,17 @@ class ResultsScreen extends ConsumerWidget {
       appPreferencesProvider.select((s) => s.paragraphsPerPart),
     );
 
-    return FutureBuilder<(TestSession?, List<AttemptItem>, TextEntry?)>(
+    return FutureBuilder<
+        (TestSession?, List<AttemptItem>, TextEntry?, ChapterNavigationContext?)>(
       future: () async {
         final session = await db.getSessionById(sessionId);
         final items = await db.getAttemptItemsForSession(sessionId);
         final text =
             session != null ? await db.getTextById(session.textId) : null;
-        return (session, items, text);
+        final chapterNav = text?.collectionId != null
+            ? await db.getChapterNavigationForText(text!.id)
+            : null;
+        return (session, items, text, chapterNav);
       }(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -53,6 +57,7 @@ class ResultsScreen extends ConsumerWidget {
         final session = data?.$1;
         final items = data?.$2 ?? const [];
         final textEntry = data?.$3;
+        final chapterNav = data?.$4;
 
         if (session == null) {
           return Scaffold(
@@ -71,10 +76,13 @@ class ResultsScreen extends ConsumerWidget {
             items.where((i) => !i.isCorrect || i.attemptsCount > 1).toList();
 
         final partIndex = _parsePartIndex(session.snapshotJson);
+        final effectiveParagraphsPerPart = textEntry?.defaultParagraphsPerPart ??
+            chapterNav?.collection.defaultParagraphsPerPart ??
+            paragraphsPerPart;
         final parts = textEntry != null
             ? TextChunker.splitIntoParts(
                 textEntry.body,
-                paragraphsPerPart: paragraphsPerPart,
+                paragraphsPerPart: effectiveParagraphsPerPart,
               )
             : const <String>[];
         final hasNextPart = textEntry != null && partIndex + 1 < parts.length;
@@ -190,6 +198,12 @@ class ResultsScreen extends ConsumerWidget {
                         type: ExerciseType.fromName(session.exerciseType),
                         inputMode: ClozeInputMode.fromName(session.inputMode),
                         density: GapDensity.fromName(session.density),
+                        instantFeedback: textEntry.defaultInstantFeedback ??
+                            chapterNav?.collection.defaultInstantFeedback ??
+                            true,
+                        caseSensitive: textEntry.defaultCaseSensitive ??
+                            chapterNav?.collection.defaultCaseSensitive ??
+                            false,
                         partIndex: partIndex + 1,
                       ),
                     );
@@ -227,24 +241,75 @@ class ResultsScreen extends ConsumerWidget {
                   label: Text(l10n.resultsReadNextPart(partIndex + 2)),
                 ),
               ] else ...[
-                FilledButton.icon(
-                  onPressed: () {
-                    context.pushReplacement(
-                      '/exercise/${session.textId}',
-                      extra: ExerciseConfig(
-                        type: ExerciseType.fromName(session.exerciseType),
-                        inputMode: ClozeInputMode.fromName(session.inputMode),
-                        density: GapDensity.fromName(session.density),
-                        partIndex: partIndex,
+                if (chapterNav != null && chapterNav.next != null) ...[
+                  FilledButton.icon(
+                    onPressed: () {
+                      final next = chapterNav.next!;
+                      if (next.isDownloaded) {
+                        context.pushReplacement('/reader/${next.textEntry!.id}');
+                      } else {
+                        context.pushReplacement(
+                          '/collection/${chapterNav.collection.id}',
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.skip_next_rounded),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        l10n.collectionNextChapter(
+                          chapterNav.next!.chapter.title,
+                        ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.replay_rounded),
-                  label: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(l10n.resultsRetry),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      context.pushReplacement(
+                        '/exercise/${session.textId}',
+                        extra: ExerciseConfig(
+                          type: ExerciseType.fromName(session.exerciseType),
+                          inputMode: ClozeInputMode.fromName(session.inputMode),
+                          density: GapDensity.fromName(session.density),
+                          instantFeedback: textEntry?.defaultInstantFeedback ??
+                              chapterNav.collection.defaultInstantFeedback ??
+                              true,
+                          caseSensitive: textEntry?.defaultCaseSensitive ??
+                              chapterNav.collection.defaultCaseSensitive ??
+                              false,
+                          partIndex: partIndex,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.replay_rounded),
+                    label: Text(l10n.resultsRetry),
+                  ),
+                ] else
+                  FilledButton.icon(
+                    onPressed: () {
+                      context.pushReplacement(
+                        '/exercise/${session.textId}',
+                        extra: ExerciseConfig(
+                          type: ExerciseType.fromName(session.exerciseType),
+                          inputMode: ClozeInputMode.fromName(session.inputMode),
+                          density: GapDensity.fromName(session.density),
+                          instantFeedback: textEntry?.defaultInstantFeedback ??
+                              chapterNav?.collection.defaultInstantFeedback ??
+                              true,
+                          caseSensitive: textEntry?.defaultCaseSensitive ??
+                              chapterNav?.collection.defaultCaseSensitive ??
+                              false,
+                          partIndex: partIndex,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.replay_rounded),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(l10n.resultsRetry),
+                    ),
+                  ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () =>

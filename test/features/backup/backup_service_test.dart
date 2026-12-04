@@ -159,4 +159,172 @@ void main() {
     await sourceDb.close();
     await targetDb.close();
   });
+
+  test('BackupService exports/restores v2 collections and chapters, and remains compatible with v1 backups',
+      () async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final sourcePrefs = await SharedPreferences.getInstance();
+    final sourceDb = AppDatabase(NativeDatabase.memory());
+    await sourceDb.upsertLanguage(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+    );
+
+    final colId = await sourceDb.saveRemoteCollection(
+      languageCode: 'en',
+      title: 'Tales (Poe)',
+      description: 'Short stories collection',
+      sourceId: 'wikisource_en',
+      sourceName: 'Wikisource (EN)',
+      sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)',
+      license: 'Public Domain',
+      chapters: const [
+        (
+          order: 0,
+          title: 'The Gold-Bug',
+          sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)/The_Gold-Bug',
+        ),
+        (
+          order: 1,
+          title: 'The Black Cat',
+          sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)/The_Black_Cat',
+        ),
+      ],
+    );
+    await sourceDb.toggleCollectionFavorite(colId);
+    await sourceDb.updateCollectionSettings(
+      collectionId: colId,
+      defaultExerciseType: 'prepositions',
+      defaultInputMode: 'wordBank',
+      defaultDensity: 'light',
+      defaultParagraphsPerPart: 2,
+      defaultInstantFeedback: false,
+      defaultCaseSensitive: true,
+    );
+    final colDetail = await sourceDb.watchCollectionDetail(colId).first;
+    final chTextId = await sourceDb.saveDownloadedChapterText(
+      collectionId: colId,
+      chapterId: colDetail!.chapters[0].chapter.id,
+      chapterOrder: 0,
+      languageCode: 'en',
+      title: 'The Gold-Bug',
+      body: 'Many years ago I contracted an intimacy with William Legrand.',
+      cefrLevel: 'b2',
+      wordCount: 11,
+      sourceId: 'wikisource_en',
+      sourceName: 'Wikisource (EN)',
+      sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)/The_Gold-Bug',
+      license: 'Public Domain',
+    );
+    await sourceDb.updateTextSettings(
+      textId: chTextId,
+      defaultExerciseType: 'articles',
+      defaultInputMode: 'typeIn',
+      defaultDensity: 'full',
+      defaultParagraphsPerPart: 1,
+      defaultInstantFeedback: false,
+      defaultCaseSensitive: true,
+    );
+
+    final sourceContainer = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sourcePrefs),
+        appDatabaseProvider.overrideWithValue(sourceDb),
+      ],
+    );
+    final exported =
+        await sourceContainer.read(backupServiceProvider).exportBackupJson();
+    final decoded = jsonDecode(exported.json) as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 2);
+    expect((decoded['collections'] as List).length, 1);
+    expect((decoded['collectionChapters'] as List).length, 2);
+
+    // Restore v2 backup into fresh DB.
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final targetPrefs = await SharedPreferences.getInstance();
+    final targetDb = AppDatabase(NativeDatabase.memory());
+    final targetContainer = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(targetPrefs),
+        appDatabaseProvider.overrideWithValue(targetDb),
+      ],
+    );
+    final targetService = targetContainer.read(backupServiceProvider);
+    final v2Preview = targetService.parseAndValidate(exported.json);
+    await targetService.restoreBackup(
+      preview: v2Preview,
+      mode: BackupImportMode.replace,
+    );
+
+    final restoredCols = await targetDb.getAllCollections();
+    expect(restoredCols.length, 1);
+    expect(restoredCols.single.title, 'Tales (Poe)');
+    expect(restoredCols.single.isFavorite, isTrue);
+    expect(restoredCols.single.defaultExerciseType, 'prepositions');
+    expect(restoredCols.single.defaultInputMode, 'wordBank');
+    expect(restoredCols.single.defaultDensity, 'light');
+    expect(restoredCols.single.defaultParagraphsPerPart, 2);
+    expect(restoredCols.single.defaultInstantFeedback, isFalse);
+    expect(restoredCols.single.defaultCaseSensitive, isTrue);
+
+    final restoredDetail =
+        await targetDb.watchCollectionDetail(restoredCols.single.id).first;
+    expect(restoredDetail!.chapters.length, 2);
+    expect(restoredDetail.chapters[0].isDownloaded, isTrue);
+    final restoredCh1 = restoredDetail.chapters[0].textEntry!;
+    expect(restoredCh1.title, 'The Gold-Bug');
+    expect(restoredCh1.defaultExerciseType, 'articles');
+    expect(restoredCh1.defaultInputMode, 'typeIn');
+    expect(restoredCh1.defaultDensity, 'full');
+    expect(restoredCh1.defaultParagraphsPerPart, 1);
+    expect(restoredCh1.defaultInstantFeedback, isFalse);
+    expect(restoredCh1.defaultCaseSensitive, isTrue);
+    expect(restoredDetail.chapters[1].isDownloaded, isFalse);
+
+    // Verify backwards-compatibility with legacy schemaVersion: 1 JSON.
+    final v1Json = jsonEncode({
+      'app': 'GapLingo',
+      'schemaVersion': 1,
+      'exportedAt': DateTime.utc(2026, 1, 1).toIso8601String(),
+      'languages': [
+        {
+          'code': 'en',
+          'nativeName': 'English',
+          'englishName': 'English',
+          'isEnabled': true,
+        },
+      ],
+      'texts': [
+        {
+          'id': 42,
+          'languageCode': 'en',
+          'title': 'Legacy v1 Text',
+          'body': 'A legacy text saved before collections existed.',
+          'cefrLevel': 'b1',
+          'wordCount': 8,
+          'sourceType': 'user',
+          'sourceName': 'Personal Text',
+          'license': 'Private / Local',
+          'isFavorite': false,
+          'createdAt': DateTime.utc(2026, 1, 1).toIso8601String(),
+        },
+      ],
+      'sessions': [],
+    });
+
+    final v1Preview = targetService.parseAndValidate(v1Json);
+    final v1Result = await targetService.restoreBackup(
+      preview: v1Preview,
+      mode: BackupImportMode.merge,
+    );
+    expect(v1Result.textsImported, 1);
+    final allTextsAfterV1 = await targetDb.getAllTexts();
+    expect(allTextsAfterV1.any((t) => t.title == 'Legacy v1 Text'), isTrue);
+
+    sourceContainer.dispose();
+    targetContainer.dispose();
+    await sourceDb.close();
+    await targetDb.close();
+  });
 }

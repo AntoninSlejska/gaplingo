@@ -44,19 +44,47 @@ class _FakeSourceAdapter implements TextSourceAdapter {
   Future<List<RemoteTextPreview>> fetchLatest({
     required String languageCode,
     int limit = 20,
+    int page = 1,
   }) async {
-    return [
-      const RemoteTextPreview(
-        sourceId: 'simple_wikipedia',
-        sourceName: 'Simple English Wikipedia',
-        sourceUrl: 'https://simple.wikipedia.org/wiki/Solar_System',
-        languageCode: 'en',
-        title: 'Solar System',
-        excerpt: 'The Solar System includes the Sun and eight planets orbiting around it.',
-        license: 'CC BY-SA 4.0',
-        remoteId: '99',
-      ),
-    ];
+    if (page == 1) {
+      return [
+        const RemoteTextPreview(
+          sourceId: 'simple_wikipedia',
+          sourceName: 'Simple English Wikipedia',
+          sourceUrl: 'https://simple.wikipedia.org/wiki/Solar_System',
+          languageCode: 'en',
+          title: 'Solar System',
+          excerpt: 'The Solar System includes the Sun and eight planets orbiting around it.',
+          license: 'CC BY-SA 4.0',
+          remoteId: '99',
+        ),
+      ];
+    }
+    if (page == 2) {
+      return const [
+        RemoteTextPreview(
+          sourceId: 'simple_wikipedia',
+          sourceName: 'Simple English Wikipedia',
+          sourceUrl: 'https://simple.wikipedia.org/wiki/Solar_System',
+          languageCode: 'en',
+          title: 'Solar System',
+          excerpt: 'Duplicate item filtered on page 2.',
+          license: 'CC BY-SA 4.0',
+          remoteId: '99',
+        ),
+        RemoteTextPreview(
+          sourceId: 'simple_wikipedia',
+          sourceName: 'Simple English Wikipedia',
+          sourceUrl: 'https://simple.wikipedia.org/wiki/Milky_Way',
+          languageCode: 'en',
+          title: 'Milky Way',
+          excerpt: 'The Milky Way is the galaxy that includes our Solar System.',
+          license: 'CC BY-SA 4.0',
+          remoteId: '100',
+        ),
+      ];
+    }
+    return const [];
   }
 
   @override
@@ -64,8 +92,9 @@ class _FakeSourceAdapter implements TextSourceAdapter {
     required String languageCode,
     required String query,
     int limit = 20,
+    int page = 1,
   }) async {
-    return fetchLatest(languageCode: languageCode, limit: limit);
+    return fetchLatest(languageCode: languageCode, limit: limit, page: page);
   }
 
   @override
@@ -155,6 +184,63 @@ void main() {
         .get();
     final solar = savedTexts.firstWhere((t) => t.title == 'Solar System');
     expect(solar.body, contains('galaxy'));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await db.close();
+  });
+
+  testWidgets('Discover tab shows Load More Texts footer, appends deduplicated page 2 results, and handles end of feed',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'has_completed_onboarding': true,
+      'ui_locale_code': 'en',
+      'target_language_code': 'en',
+      'preferred_cefr_level': 'b1',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+    final bundle = _TestAssetBundle();
+    await DatabaseSeeder.seedIfNeeded(db, bundle: bundle);
+    final packs = await DatabaseSeeder.loadLanguagePacks(bundle);
+    final fakeAdapter = _FakeSourceAdapter();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
+          languagePacksProvider.overrideWith((ref) async => packs),
+          databaseSeedProvider.overrideWith((ref) async {}),
+          sourceAdaptersForActiveLanguageProvider
+              .overrideWith((ref) => [fakeAdapter]),
+        ],
+        child: const GapLingoApp(),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Discover'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Solar System'), findsOneWidget);
+    expect(find.text('Load More Texts'), findsOneWidget);
+
+    // Tap Load More Texts -> appends Milky Way without duplicating Solar System
+    await tester.tap(find.text('Load More Texts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Solar System'), findsOneWidget);
+    expect(find.text('Milky Way'), findsOneWidget);
+    expect(find.text('Load More Texts'), findsOneWidget);
+
+    // Tap Load More Texts on empty page 3 -> shows end-of-feed label
+    await tester.tap(find.text('Load More Texts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No more texts available'), findsOneWidget);
+    expect(find.text('Load More Texts'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

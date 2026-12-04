@@ -9,9 +9,12 @@ import '../../../domain/nlp/readability_estimator.dart';
 import '../../../domain/nlp/unicode_tokenizer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../discover/data/url_import_service.dart';
+import '../../discover/domain/text_source_adapter.dart';
 
 class ImportTextScreen extends ConsumerStatefulWidget {
-  const ImportTextScreen({super.key});
+  const ImportTextScreen({super.key, this.initialCollectionId});
+
+  final int? initialCollectionId;
 
   @override
   ConsumerState<ImportTextScreen> createState() => _ImportTextScreenState();
@@ -30,6 +33,7 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
   bool _fetchingUrl = false;
   bool _saving = false;
   String? _urlFetchError;
+  RemoteTextFull? _fetchedCollection;
 
   @override
   void dispose() {
@@ -72,6 +76,7 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
     setState(() {
       _fetchingUrl = true;
       _urlFetchError = null;
+      _fetchedCollection = null;
     });
 
     final fallbackLang = ref.read(appPreferencesProvider).targetLanguageCode;
@@ -89,7 +94,10 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
       _urlController.text = fetched.sourceUrl;
       _manualOverride = false;
       _updateEstimatedLevel();
-      setState(() => _fetchingUrl = false);
+      setState(() {
+        _fetchingUrl = false;
+        _fetchedCollection = fetched.hasChapters ? fetched : null;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.importFetchSuccess)),
       );
@@ -102,21 +110,103 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
     }
   }
 
+  Future<void> _saveFetchedAsCollection() async {
+    final full = _fetchedCollection;
+    if (full == null || _saving) return;
+
+    setState(() => _saving = true);
+    final db = ref.read(appDatabaseProvider);
+    final service = ref.read(urlImportServiceProvider);
+    final packs = ref.read(languagePacksProvider).valueOrNull;
+    final pack = packs?[full.languageCode];
+
+    final collectionId = await db.saveRemoteCollection(
+      languageCode: full.languageCode,
+      title: full.title,
+      description: full.isCollectionOnly ? null : full.body.trim(),
+      sourceId: full.sourceId,
+      sourceName: full.sourceName,
+      sourceUrl: full.sourceUrl,
+      license: full.license,
+      author: full.author,
+      chapters: full.chapters
+          .map(
+            (c) => (order: c.order, title: c.title, sourceUrl: c.sourceUrl),
+          )
+          .toList(),
+    );
+
+    try {
+      final detail = await db.watchCollectionDetail(collectionId).first;
+      final first = detail?.chapters.firstOrNull;
+      if (first != null &&
+          !first.isDownloaded &&
+          first.chapter.sourceUrl != null &&
+          first.chapter.sourceUrl!.isNotEmpty) {
+        final chapterFull = await service.fetchArticleFromUrl(
+          rawUrl: first.chapter.sourceUrl!,
+          fallbackLanguageCode: full.languageCode,
+        );
+        final body = chapterFull.body.trim();
+        if (body.isNotEmpty) {
+          final level = ReadabilityEstimator.estimateCefr(
+            body,
+            metric: pack?.readabilityMetric ?? 'lix',
+            abbreviations: pack?.abbreviations ?? const [],
+          );
+          await db.saveDownloadedChapterText(
+            collectionId: collectionId,
+            chapterId: first.chapter.id,
+            chapterOrder: first.chapter.chapterOrder,
+            languageCode: full.languageCode,
+            title: first.chapter.title.isNotEmpty
+                ? first.chapter.title
+                : chapterFull.title,
+            body: body,
+            cefrLevel: level.name,
+            wordCount: UnicodeTokenizer.countWords(body),
+            sourceId: chapterFull.sourceId,
+            sourceName: chapterFull.sourceName,
+            sourceUrl: chapterFull.sourceUrl,
+            license: chapterFull.license,
+            author: chapterFull.author,
+          );
+        }
+      }
+    } catch (_) {
+      // Leave Chapter 1 downloadable inside CollectionDetailScreen.
+    }
+
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.collectionSavedSnackbar)),
+    );
+    context.pushReplacement('/collection/$collectionId');
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
 
+    final db = ref.read(appDatabaseProvider);
     final lang = ref.read(appPreferencesProvider).targetLanguageCode;
     final body = _bodyController.text.trim();
-    final id = await ref.read(appDatabaseProvider).insertUserText(
-          languageCode: lang,
-          title: _titleController.text,
-          body: body,
-          cefrLevel: _selectedLevel.name,
-          wordCount: UnicodeTokenizer.countWords(body),
-          sourceName: _sourceController.text,
-          sourceUrl: _urlController.text,
-        );
+    final id = await db.insertUserText(
+      languageCode: lang,
+      title: _titleController.text,
+      body: body,
+      cefrLevel: _selectedLevel.name,
+      wordCount: UnicodeTokenizer.countWords(body),
+      sourceName: _sourceController.text,
+      sourceUrl: _urlController.text,
+    );
+    if (widget.initialCollectionId != null) {
+      await db.addExistingTextToCollection(
+        collectionId: widget.initialCollectionId!,
+        textId: id,
+      );
+    }
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -184,6 +274,21 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
                         ),
                       ],
                     ),
+                    if (_fetchedCollection != null) ...[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: _saving ? null : _saveFetchedAsCollection,
+                          icon: const Icon(Icons.collections_bookmark_outlined),
+                          label: Text(
+                            l10n.importAsCollectionButton(
+                              _fetchedCollection!.chapters.length,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

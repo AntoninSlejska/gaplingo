@@ -10,6 +10,34 @@ class Languages extends Table {
   Set<Column> get primaryKey => {code};
 }
 
+@DataClassName('CollectionEntry')
+class Collections extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get languageCode => text().references(Languages, #code)();
+  TextColumn get title => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get sourceType => text()();
+  TextColumn get sourceName => text()();
+  TextColumn get sourceUrl => text().nullable()();
+  TextColumn get author => text().nullable()();
+  TextColumn get license => text()();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  TextColumn get defaultExerciseType => text().nullable()();
+  TextColumn get defaultInputMode => text().nullable()();
+  TextColumn get defaultDensity => text().nullable()();
+  IntColumn get defaultParagraphsPerPart => integer().nullable()();
+  BoolColumn get defaultInstantFeedback => boolean().nullable()();
+  BoolColumn get defaultCaseSensitive => boolean().nullable()();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get lastPracticedAt => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {languageCode, sourceUrl},
+      ];
+}
+
 @DataClassName('TextEntry')
 class Texts extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -24,6 +52,16 @@ class Texts extends Table {
   TextColumn get author => text().nullable()();
   TextColumn get license => text()();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  IntColumn get collectionId => integer()
+      .nullable()
+      .references(Collections, #id, onDelete: KeyAction.cascade)();
+  IntColumn get chapterOrder => integer().nullable()();
+  TextColumn get defaultExerciseType => text().nullable()();
+  TextColumn get defaultInputMode => text().nullable()();
+  TextColumn get defaultDensity => text().nullable()();
+  IntColumn get defaultParagraphsPerPart => integer().nullable()();
+  BoolColumn get defaultInstantFeedback => boolean().nullable()();
+  BoolColumn get defaultCaseSensitive => boolean().nullable()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get lastPracticedAt => dateTime().nullable()();
@@ -32,6 +70,18 @@ class Texts extends Table {
   List<Set<Column>> get uniqueKeys => [
         {languageCode, sourceUrl},
       ];
+}
+
+@DataClassName('CollectionChapter')
+class CollectionChapters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get collectionId =>
+      integer().references(Collections, #id, onDelete: KeyAction.cascade)();
+  IntColumn get chapterOrder => integer()();
+  TextColumn get title => text()();
+  TextColumn get sourceUrl => text().nullable()();
+  IntColumn get textId =>
+      integer().nullable().references(Texts, #id, onDelete: KeyAction.setNull)();
 }
 
 class TestSessions extends Table {

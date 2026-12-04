@@ -388,5 +388,116 @@ void main() {
         ),
       );
     });
+
+    test('MediaWikiSourceAdapter.search passes gsroffset for page > 1 and GlobalVoices handles page > 1 + 400 end-of-feed', () async {
+      when(
+        () => dio.get<Map<String, dynamic>>(
+          'https://klexikon.zum.de/api.php',
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/api.php'),
+          data: {
+            'query': {
+              'pages': {
+                '2': {
+                  'pageid': 2,
+                  'title': 'Mond',
+                  'fullurl': 'https://klexikon.zum.de/wiki/Mond',
+                  'extract':
+                      'Der Mond ist der einzige natürliche Satellit der Erde und umkreist sie in etwa einem Monat.',
+                },
+              },
+            },
+          },
+        ),
+      );
+
+      const mwConfig = LanguageSourceConfig(
+        id: 'klexikon',
+        name: 'Klexikon',
+        description: 'Kids encyclopedia',
+        license: 'CC BY-SA 4.0',
+        baseUrl: 'https://klexikon.zum.de',
+        adapterType: 'mediawiki',
+        apiPath: '/api.php',
+      );
+      final mwAdapter = MediaWikiSourceAdapter(
+        config: mwConfig,
+        languageCode: 'de',
+        dio: dio,
+      );
+      final mwPage2 = await mwAdapter.search(
+        languageCode: 'de',
+        query: 'Mond',
+        page: 2,
+      );
+      expect(mwPage2.single.title, 'Mond');
+      verify(
+        () => dio.get<Map<String, dynamic>>(
+          'https://klexikon.zum.de/api.php',
+          queryParameters: any(
+            named: 'queryParameters',
+            that: containsPair('gsroffset', '20'),
+          ),
+        ),
+      ).called(1);
+
+      const gvConfig = LanguageSourceConfig(
+        id: 'global_voices',
+        name: 'Global Voices (EN)',
+        description: 'International reporting',
+        license: 'CC BY 3.0',
+        baseUrl: 'https://globalvoices.org',
+        adapterType: 'wordpress',
+        apiPath: '/wp-json/wp/v2/posts',
+      );
+      when(
+        () => dio.get<List<dynamic>>(
+          'https://globalvoices.org/wp-json/wp/v2/posts',
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      ).thenAnswer((invocation) async {
+        final qp =
+            invocation.namedArguments[#queryParameters] as Map<String, dynamic>;
+        if (qp['page'] == '3') {
+          throw DioException(
+            requestOptions: RequestOptions(path: '/wp-json/wp/v2/posts'),
+            response: Response(
+              requestOptions: RequestOptions(path: '/wp-json/wp/v2/posts'),
+              statusCode: 400,
+            ),
+            type: DioExceptionType.badResponse,
+          );
+        }
+        return Response(
+          requestOptions: RequestOptions(path: '/wp-json/wp/v2/posts'),
+          data: [
+            {
+              'id': 43,
+              'link': 'https://globalvoices.org/2026/01/02/page-2/',
+              'title': {'rendered': 'Page Two Story'},
+              'excerpt': {'rendered': '<p>Summary for page two article.</p>'},
+              'content': {
+                'rendered':
+                    '<p>Body text for page two article in Global Voices with enough characters to pass the minimum length filter.</p>',
+              },
+            },
+          ],
+        );
+      });
+
+      final gvAdapter = GlobalVoicesSourceAdapter(
+        config: gvConfig,
+        languageCode: 'en',
+        dio: dio,
+      );
+      final gvPage2 = await gvAdapter.fetchLatest(languageCode: 'en', page: 2);
+      expect(gvPage2.single.title, 'Page Two Story');
+
+      final gvPage3 = await gvAdapter.fetchLatest(languageCode: 'en', page: 3);
+      expect(gvPage3, isEmpty);
+    });
   });
 }

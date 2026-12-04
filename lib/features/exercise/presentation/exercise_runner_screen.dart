@@ -102,7 +102,11 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
         return;
       }
 
-      final paragraphsPerPart =
+      final collection = entry.collectionId != null
+          ? await db.getCollectionById(entry.collectionId!)
+          : null;
+      final paragraphsPerPart = entry.defaultParagraphsPerPart ??
+          collection?.defaultParagraphsPerPart ??
           ref.read(appPreferencesProvider).paragraphsPerPart;
       final parts = TextChunker.splitIntoParts(
         entry.body,

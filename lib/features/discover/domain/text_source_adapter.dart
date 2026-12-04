@@ -1,3 +1,17 @@
+import '../../../domain/nlp/unicode_tokenizer.dart';
+
+class RemoteChapterRef {
+  const RemoteChapterRef({
+    required this.order,
+    required this.title,
+    required this.sourceUrl,
+  });
+
+  final int order;
+  final String title;
+  final String sourceUrl;
+}
+
 class RemoteTextPreview {
   const RemoteTextPreview({
     required this.sourceId,
@@ -10,6 +24,8 @@ class RemoteTextPreview {
     this.author,
     this.remoteId,
     this.preloadedFullBody,
+    this.isCollection = false,
+    this.estimatedChapterCount,
   });
 
   final String sourceId;
@@ -22,6 +38,8 @@ class RemoteTextPreview {
   final String? author;
   final String? remoteId;
   final String? preloadedFullBody;
+  final bool isCollection;
+  final int? estimatedChapterCount;
 }
 
 class RemoteTextFull {
@@ -34,6 +52,7 @@ class RemoteTextFull {
     required this.body,
     required this.license,
     this.author,
+    this.chapters = const [],
   });
 
   final String sourceId;
@@ -44,6 +63,12 @@ class RemoteTextFull {
   final String body;
   final String license;
   final String? author;
+  final List<RemoteChapterRef> chapters;
+
+  bool get hasChapters => chapters.length >= 2;
+
+  bool get isCollectionOnly =>
+      hasChapters && UnicodeTokenizer.countWords(body) < 60;
 }
 
 /// Pluggable interface for live open-licensed text providers
@@ -57,12 +82,14 @@ abstract class TextSourceAdapter {
   Future<List<RemoteTextPreview>> fetchLatest({
     required String languageCode,
     int limit = 20,
+    int page = 1,
   });
 
   Future<List<RemoteTextPreview>> search({
     required String languageCode,
     required String query,
     int limit = 20,
+    int page = 1,
   });
 
   Future<RemoteTextFull> fetchFull(RemoteTextPreview preview);

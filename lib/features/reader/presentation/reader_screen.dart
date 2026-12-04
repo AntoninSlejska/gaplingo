@@ -14,8 +14,19 @@ import '../../../domain/nlp/text_chunker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../dictionary/presentation/interactive_reader_text.dart';
 import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
+import '../../library/presentation/exercise_settings_sheet.dart';
 
 enum _StudyHighlightMode { off, articles, prepositions }
+
+final textByIdProvider =
+    StreamProvider.autoDispose.family<TextEntry?, int>((ref, id) {
+  return ref.watch(appDatabaseProvider).watchTextById(id);
+});
+
+final collectionByIdProvider =
+    StreamProvider.autoDispose.family<CollectionEntry?, int>((ref, id) {
+  return ref.watch(appDatabaseProvider).watchCollectionById(id);
+});
 
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({
@@ -48,16 +59,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final prefs = ref.watch(appPreferencesProvider);
     final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
     final readingTheme = context.readingTheme;
+    final textAsync = ref.watch(textByIdProvider(widget.textId));
 
-    return StreamBuilder<TextEntry?>(
-      stream: db.watchTextById(widget.textId),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final entry = snapshot.data;
+    return textAsync.when(
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (err, _) => Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text('$err')),
+      ),
+      data: (entry) {
         if (entry == null) {
           return Scaffold(
             appBar: AppBar(),
@@ -67,9 +79,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
         final pack = packs[entry.languageCode];
         final cefr = CefrLevel.fromCode(entry.cefrLevel);
+        final collection = entry.collectionId != null
+            ? ref.watch(collectionByIdProvider(entry.collectionId!)).valueOrNull
+            : null;
+        final effectiveParagraphsPerPart = entry.defaultParagraphsPerPart ??
+            collection?.defaultParagraphsPerPart ??
+            prefs.paragraphsPerPart;
         final parts = TextChunker.splitIntoParts(
           entry.body,
-          paragraphsPerPart: prefs.paragraphsPerPart,
+          paragraphsPerPart: effectiveParagraphsPerPart,
         );
         final safeParts = parts.isEmpty ? [entry.body] : parts;
         final activePartIndex =
@@ -97,6 +115,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 icon: const Icon(Icons.text_fields_rounded),
                 tooltip: l10n.readerTypography,
                 onPressed: () => _showTypographySheet(context, prefs),
+              ),
+              IconButton(
+                icon: Icon(
+                  Icons.tune_rounded,
+                  color: hasCustomTextExerciseSettings(entry)
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
+                tooltip: l10n.collectionSettingsTitle,
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => ExerciseSettingsSheet.forText(
+                    textEntry: entry,
+                    parentCollection: collection,
+                  ),
+                ),
               ),
               if (entry.sourceType == 'user')
                 IconButton(
@@ -144,7 +179,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                             '/exercise/${entry.id}',
                             extra: ExerciseConfig(
                               type: type,
-                              inputMode: ClozeInputMode.multipleChoice,
+                              inputMode: ClozeInputMode.fromName(
+                                entry.defaultInputMode ??
+                                    collection?.defaultInputMode,
+                              ),
+                              density: GapDensity.fromName(
+                                entry.defaultDensity ??
+                                    collection?.defaultDensity,
+                              ),
+                              instantFeedback: entry.defaultInstantFeedback ??
+                                  collection?.defaultInstantFeedback ??
+                                  true,
+                              caseSensitive: entry.defaultCaseSensitive ??
+                                  collection?.defaultCaseSensitive ??
+                                  false,
                               partIndex: activePartIndex,
                             ),
                           );
@@ -165,6 +213,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                                 pack,
                                 partText: activeBody,
                                 partIndex: activePartIndex,
+                                collection: collection,
                               ),
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Padding(
@@ -180,6 +229,114 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
+              if (entry.collectionId != null)
+                FutureBuilder<ChapterNavigationContext?>(
+                  key: ValueKey('col-nav-${entry.id}'),
+                  future: db.getChapterNavigationForText(entry.id),
+                  builder: (context, navSnap) {
+                    final nav = navSnap.data;
+                    if (nav == null) return const SizedBox.shrink();
+                    final scheme = Theme.of(context).colorScheme;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Material(
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: 0.55,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(8),
+                                  onTap: () => context.pushReplacement(
+                                    '/collection/${nav.collection.id}',
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.collections_bookmark_outlined,
+                                          size: 16,
+                                          color: scheme.primary,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            l10n.collectionBreadcrumb(
+                                              nav.collection.title,
+                                              nav.currentIndex + 1,
+                                              nav.totalCount,
+                                            ),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(
+                                                  color: scheme.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.chevron_left),
+                                visualDensity: VisualDensity.compact,
+                                tooltip: nav.previous?.chapter.title,
+                                onPressed: nav.previous == null
+                                    ? null
+                                    : () {
+                                        final target = nav.previous!;
+                                        if (target.isDownloaded) {
+                                          context.pushReplacement(
+                                            '/reader/${target.textEntry!.id}',
+                                          );
+                                        } else {
+                                          context.pushReplacement(
+                                            '/collection/${nav.collection.id}',
+                                          );
+                                        }
+                                      },
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.chevron_right),
+                                visualDensity: VisualDensity.compact,
+                                tooltip: nav.next?.chapter.title,
+                                onPressed: nav.next == null
+                                    ? null
+                                    : () {
+                                        final target = nav.next!;
+                                        if (target.isDownloaded) {
+                                          context.pushReplacement(
+                                            '/reader/${target.textEntry!.id}',
+                                          );
+                                        } else {
+                                          context.pushReplacement(
+                                            '/collection/${nav.collection.id}',
+                                          );
+                                        }
+                                      },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               Row(
                 children: [
                   Container(
@@ -399,6 +556,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     LanguagePack pack, {
     required String partText,
     required int partIndex,
+    CollectionEntry? collection,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -408,6 +566,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         pack: pack,
         partText: partText,
         partIndex: partIndex,
+        collection: collection,
       ),
     );
   }
@@ -534,12 +693,14 @@ class _ExercisePickerSheet extends StatefulWidget {
     required this.pack,
     required this.partText,
     required this.partIndex,
+    this.collection,
   });
 
   final TextEntry entry;
   final LanguagePack pack;
   final String partText;
   final int partIndex;
+  final CollectionEntry? collection;
 
   @override
   State<_ExercisePickerSheet> createState() => _ExercisePickerSheetState();
@@ -555,16 +716,43 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
   @override
   void initState() {
     super.initState();
-    for (final type in ExerciseType.values) {
-      final count = ExerciseGenerator.previewItemCount(
+    final t = widget.entry;
+    final col = widget.collection;
+    _inputMode =
+        ClozeInputMode.fromName(t.defaultInputMode ?? col?.defaultInputMode);
+    _density = GapDensity.fromName(t.defaultDensity ?? col?.defaultDensity);
+    _instantFeedback =
+        t.defaultInstantFeedback ?? col?.defaultInstantFeedback ?? true;
+    _caseSensitive =
+        t.defaultCaseSensitive ?? col?.defaultCaseSensitive ?? false;
+
+    final preferredTypeStr = t.defaultExerciseType ?? col?.defaultExerciseType;
+    var picked = false;
+    if (preferredTypeStr != null) {
+      final preferred = ExerciseType.fromName(preferredTypeStr);
+      final preferredCount = ExerciseGenerator.previewItemCount(
         text: widget.partText,
         pack: widget.pack,
-        type: type,
+        type: preferred,
         density: _density,
       );
-      if (count > 0) {
-        _selectedType = type;
-        break;
+      if (preferredCount > 0) {
+        _selectedType = preferred;
+        picked = true;
+      }
+    }
+    if (!picked) {
+      for (final type in ExerciseType.values) {
+        final count = ExerciseGenerator.previewItemCount(
+          text: widget.partText,
+          pack: widget.pack,
+          type: type,
+          density: _density,
+        );
+        if (count > 0) {
+          _selectedType = type;
+          break;
+        }
       }
     }
   }

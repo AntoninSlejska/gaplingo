@@ -1268,6 +1268,186 @@ abstract class AppLocalizations {
   /// **'Invalid or unsupported GapLingo backup file.'**
   String get backupImportInvalid;
 
+  /// No description provided for @collectionsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get collectionsSectionTitle;
+
+  /// No description provided for @collectionNewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New Collection'**
+  String get collectionNewButton;
+
+  /// No description provided for @collectionCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Collection'**
+  String get collectionCreateTitle;
+
+  /// No description provided for @collectionEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Collection'**
+  String get collectionEditTitle;
+
+  /// No description provided for @collectionNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection title'**
+  String get collectionNameField;
+
+  /// No description provided for @collectionDescriptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get collectionDescriptionField;
+
+  /// No description provided for @collectionCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection created'**
+  String get collectionCreated;
+
+  /// No description provided for @collectionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection updated'**
+  String get collectionUpdated;
+
+  /// No description provided for @collectionDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection?'**
+  String get collectionDeleteTitle;
+
+  /// No description provided for @collectionDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the collection along with its downloaded chapters and exercise history.'**
+  String get collectionDeleteBody;
+
+  /// No description provided for @collectionChapterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chapters'**
+  String collectionChapterCount(int count);
+
+  /// No description provided for @collectionProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{downloaded} of {total} downloaded · {practiced} practiced'**
+  String collectionProgressSummary(int downloaded, int total, int practiced);
+
+  /// No description provided for @collectionBookDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Book / Collection · {count} chapters'**
+  String collectionBookDetected(int count);
+
+  /// No description provided for @collectionSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Collection'**
+  String get collectionSaveButton;
+
+  /// No description provided for @collectionSavedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection saved'**
+  String get collectionSavedSnackbar;
+
+  /// No description provided for @collectionChaptersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters ({count})'**
+  String collectionChaptersTab(int count);
+
+  /// No description provided for @collectionOverviewTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get collectionOverviewTab;
+
+  /// No description provided for @collectionDownloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download All'**
+  String get collectionDownloadAll;
+
+  /// No description provided for @collectionDownloadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {done} / {total}…'**
+  String collectionDownloadingProgress(int done, int total);
+
+  /// No description provided for @collectionDownloadChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to download'**
+  String get collectionDownloadChapter;
+
+  /// No description provided for @collectionDownloadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download chapter.'**
+  String get collectionDownloadError;
+
+  /// No description provided for @collectionAddText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Text'**
+  String get collectionAddText;
+
+  /// No description provided for @collectionAddExistingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Existing Text'**
+  String get collectionAddExistingText;
+
+  /// No description provided for @collectionNoStandaloneTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'No other standalone texts for this language in Library.'**
+  String get collectionNoStandaloneTexts;
+
+  /// No description provided for @collectionEmptyChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'No chapters yet. Add existing texts or create a new chapter below.'**
+  String get collectionEmptyChapters;
+
+  /// No description provided for @collectionRemoveChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from collection'**
+  String get collectionRemoveChapter;
+
+  /// No description provided for @collectionBreadcrumb.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · Chapter {current} of {total}'**
+  String collectionBreadcrumb(String title, int current, int total);
+
+  /// No description provided for @collectionNextChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Chapter: {title}'**
+  String collectionNextChapter(String title);
+
+  /// No description provided for @collectionPrevChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Chapter'**
+  String get collectionPrevChapter;
+
+  /// No description provided for @importAsCollectionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import as Collection ({count} chapters)'**
+  String importAsCollectionButton(int count);
+
   /// No description provided for @deleteTextTitle.
   ///
   /// In en, this message translates to:
@@ -1279,6 +1459,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This removes the text and its saved exercise history from your device.'**
   String get deleteTextBody;
+
+  /// No description provided for @discoverCollectionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get discoverCollectionBadge;
+
+  /// No description provided for @discoverCollectionChaptersBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection · {count} chapters'**
+  String discoverCollectionChaptersBadge(int count);
+
+  /// No description provided for @discoverLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load More Texts'**
+  String get discoverLoadMore;
+
+  /// No description provided for @discoverLoadingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more…'**
+  String get discoverLoadingMore;
+
+  /// No description provided for @discoverNoMoreTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'No more texts available'**
+  String get discoverNoMoreTexts;
+
+  /// No description provided for @collectionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Settings'**
+  String get collectionSettingsTitle;
+
+  /// No description provided for @collectionSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Settings'**
+  String get collectionSettingsButton;
+
+  /// No description provided for @collectionSettingsSummaryDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Using app default exercise settings'**
+  String get collectionSettingsSummaryDefault;
+
+  /// No description provided for @collectionSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection settings saved'**
+  String get collectionSettingsSaved;
+
+  /// No description provided for @collectionSettingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get collectionSettingsReset;
+
+  /// No description provided for @collectionSettingsExerciseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Default exercise type'**
+  String get collectionSettingsExerciseType;
+
+  /// No description provided for @collectionSettingsAutoType.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (first available)'**
+  String get collectionSettingsAutoType;
+
+  /// No description provided for @collectionSettingsUseAppDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'App default ({value})'**
+  String collectionSettingsUseAppDefault(String value);
+
+  /// No description provided for @textSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Text settings saved'**
+  String get textSettingsSaved;
+
+  /// No description provided for @textSettingsUseCollectionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection default ({value})'**
+  String textSettingsUseCollectionDefault(String value);
+
+  /// No description provided for @textSettingsCustomBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom settings'**
+  String get textSettingsCustomBadge;
+
+  /// No description provided for @collectionStartExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Exercise'**
+  String get collectionStartExercise;
 }
 
 class _AppLocalizationsDelegate

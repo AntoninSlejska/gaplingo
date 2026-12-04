@@ -16,6 +16,13 @@ final savedSourceUrlsProvider =
   return ref.watch(appDatabaseProvider).watchSavedSourceUrls(languageCode);
 });
 
+final savedCollectionSourceUrlsProvider =
+    StreamProvider.family<Map<String, int>, String>((ref, languageCode) {
+  return ref
+      .watch(appDatabaseProvider)
+      .watchSavedCollectionSourceUrls(languageCode);
+});
+
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -30,6 +37,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   String? _selectedSourceId;
   String _activeQuery = '';
   bool _loading = false;
+  bool _loadingMore = false;
+  bool _hasMore = true;
+  int _currentPage = 1;
+  int _loadGeneration = 0;
   String? _error;
   List<RemoteTextPreview> _articles = const [];
 
@@ -51,8 +62,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     required TextSourceAdapter adapter,
     required String languageCode,
   }) async {
+    final gen = ++_loadGeneration;
     setState(() {
       _loading = true;
+      _loadingMore = false;
+      _hasMore = true;
+      _currentPage = 1;
       _error = null;
     });
 
@@ -63,17 +78,97 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               languageCode: languageCode,
               query: _activeQuery.trim(),
             );
-      if (!mounted) return;
+      if (!mounted || gen != _loadGeneration) return;
       setState(() {
         _articles = results;
+        _hasMore = results.isNotEmpty;
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || gen != _loadGeneration) return;
       setState(() {
         _error = e.toString();
         _loading = false;
       });
+    }
+  }
+
+  List<RemoteTextPreview> _filterUniqueNew(
+    List<RemoteTextPreview> incoming, {
+    required Set<String> seenUrls,
+    required Set<String> seenTitles,
+  }) {
+    final unique = <RemoteTextPreview>[];
+    for (final item in incoming) {
+      final lowerTitle = item.title.toLowerCase();
+      if (!seenUrls.add(item.sourceUrl) || !seenTitles.add(lowerTitle)) {
+        continue;
+      }
+      unique.add(item);
+    }
+    return unique;
+  }
+
+  Future<void> _loadMoreArticles({
+    required TextSourceAdapter adapter,
+    required String languageCode,
+  }) async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    final gen = _loadGeneration;
+    final query = _activeQuery.trim();
+    var targetPage = _currentPage + 1;
+
+    setState(() => _loadingMore = true);
+
+    try {
+      Future<List<RemoteTextPreview>> fetchPage(int page) {
+        return query.isEmpty
+            ? adapter.fetchLatest(languageCode: languageCode, page: page)
+            : adapter.search(
+                languageCode: languageCode,
+                query: query,
+                page: page,
+              );
+      }
+
+      final seenUrls = _articles.map((a) => a.sourceUrl).toSet();
+      final seenTitles = _articles.map((a) => a.title.toLowerCase()).toSet();
+
+      final rawResults = await fetchPage(targetPage);
+      if (!mounted || gen != _loadGeneration) return;
+
+      var uniqueNew = _filterUniqueNew(
+        rawResults,
+        seenUrls: seenUrls,
+        seenTitles: seenTitles,
+      );
+
+      // When browsing random/shuffled feeds, try once more if all items matched duplicates.
+      if (query.isEmpty && rawResults.isNotEmpty && uniqueNew.isEmpty) {
+        targetPage++;
+        final retryResults = await fetchPage(targetPage);
+        if (!mounted || gen != _loadGeneration) return;
+        uniqueNew = _filterUniqueNew(
+          retryResults,
+          seenUrls: seenUrls,
+          seenTitles: seenTitles,
+        );
+      }
+
+      setState(() {
+        _articles = [..._articles, ...uniqueNew];
+        _currentPage = targetPage;
+        _hasMore = uniqueNew.isNotEmpty;
+        _loadingMore = false;
+      });
+    } catch (_) {
+      if (!mounted || gen != _loadGeneration) return;
+      setState(() => _loadingMore = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).discoverErrorBody)),
+        );
     }
   }
 
@@ -106,6 +201,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final adapters = ref.watch(sourceAdaptersForActiveLanguageProvider);
     final savedUrls =
         ref.watch(savedSourceUrlsProvider(lang)).valueOrNull ?? const {};
+    final savedCollectionUrls =
+        ref.watch(savedCollectionSourceUrlsProvider(lang)).valueOrNull ??
+            const {};
 
     _syncLanguageAndLoad(lang, adapters);
     final activeAdapter = _resolveActiveAdapter(adapters);
@@ -234,6 +332,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               pack: pack,
               activeAdapter: activeAdapter,
               savedUrls: savedUrls,
+              savedCollectionUrls: savedCollectionUrls,
             ),
           ),
         ],
@@ -248,6 +347,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     required LanguagePack? pack,
     required TextSourceAdapter? activeAdapter,
     required Map<String, int> savedUrls,
+    required Map<String, int> savedCollectionUrls,
   }) {
     if (activeAdapter == null) {
       return const Center(child: CircularProgressIndicator());
@@ -325,15 +425,60 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           _loadArticles(adapter: activeAdapter, languageCode: lang),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        itemCount: _articles.length,
+        itemCount: _articles.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, idx) {
+          if (idx == _articles.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Center(
+                child: _hasMore
+                    ? FilledButton.tonalIcon(
+                        onPressed: _loadingMore
+                            ? null
+                            : () => _loadMoreArticles(
+                                  adapter: activeAdapter,
+                                  languageCode: lang,
+                                ),
+                        icon: _loadingMore
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.expand_more_rounded),
+                        label: Text(
+                          _loadingMore
+                              ? l10n.discoverLoadingMore
+                              : l10n.discoverLoadMore,
+                        ),
+                      )
+                    : Text(
+                        l10n.discoverNoMoreTexts,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                      ),
+              ),
+            );
+          }
+
           final item = _articles[idx];
           final savedId = savedUrls[item.sourceUrl];
+          final savedCollectionId = savedCollectionUrls[item.sourceUrl];
           return _DiscoverArticleCard(
             preview: item,
-            savedTextId: savedId,
+            savedTextId: savedId ?? savedCollectionId,
+            isCollection: item.isCollection || savedCollectionId != null,
             onTap: () {
+              if (savedCollectionId != null) {
+                context.push('/collection/$savedCollectionId');
+                return;
+              }
               if (savedId != null) {
                 context.push('/reader/$savedId');
                 return;
@@ -360,11 +505,13 @@ class _DiscoverArticleCard extends StatelessWidget {
   const _DiscoverArticleCard({
     required this.preview,
     required this.savedTextId,
+    required this.isCollection,
     required this.onTap,
   });
 
   final RemoteTextPreview preview;
   final int? savedTextId;
+  final bool isCollection;
   final VoidCallback onTap;
 
   @override
@@ -375,6 +522,14 @@ class _DiscoverArticleCard extends StatelessWidget {
     final isSaved = savedTextId != null;
 
     return Card(
+      shape: isCollection
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: theme.colorScheme.secondary.withValues(alpha: 0.45),
+              ),
+            )
+          : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -385,6 +540,14 @@ class _DiscoverArticleCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  if (!isCollection) ...[
+                    Icon(
+                      Icons.article_outlined,
+                      size: 14,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 5),
+                  ],
                   Expanded(
                     child: Text(
                       '${preview.sourceName} · ${preview.license}',
@@ -424,6 +587,12 @@ class _DiscoverArticleCard extends StatelessWidget {
                         ],
                       ),
                     )
+                  else if (isCollection)
+                    Icon(
+                      Icons.collections_bookmark_outlined,
+                      size: 20,
+                      color: theme.colorScheme.secondary,
+                    )
                   else
                     Icon(
                       Icons.download_for_offline_outlined,
@@ -432,6 +601,41 @@ class _DiscoverArticleCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (isCollection) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.collections_bookmark_outlined,
+                        size: 13,
+                        color: theme.colorScheme.onSecondaryContainer,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        preview.estimatedChapterCount != null
+                            ? l10n.discoverCollectionChaptersBadge(
+                                preview.estimatedChapterCount!,
+                              )
+                            : l10n.discoverCollectionBadge,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
                 preview.title,

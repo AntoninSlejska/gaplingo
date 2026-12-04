@@ -474,6 +474,99 @@ class $TextsTable extends Texts with TableInfo<$TextsTable, TextEntry> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<int> collectionId = GeneratedColumn<int>(
+    'collection_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chapterOrderMeta = const VerificationMeta(
+    'chapterOrder',
+  );
+  @override
+  late final GeneratedColumn<int> chapterOrder = GeneratedColumn<int>(
+    'chapter_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultExerciseTypeMeta =
+      const VerificationMeta('defaultExerciseType');
+  @override
+  late final GeneratedColumn<String> defaultExerciseType =
+      GeneratedColumn<String>(
+        'default_exercise_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defaultInputModeMeta = const VerificationMeta(
+    'defaultInputMode',
+  );
+  @override
+  late final GeneratedColumn<String> defaultInputMode = GeneratedColumn<String>(
+    'default_input_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultDensityMeta = const VerificationMeta(
+    'defaultDensity',
+  );
+  @override
+  late final GeneratedColumn<String> defaultDensity = GeneratedColumn<String>(
+    'default_density',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultParagraphsPerPartMeta =
+      const VerificationMeta('defaultParagraphsPerPart');
+  @override
+  late final GeneratedColumn<int> defaultParagraphsPerPart =
+      GeneratedColumn<int>(
+        'default_paragraphs_per_part',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defaultInstantFeedbackMeta =
+      const VerificationMeta('defaultInstantFeedback');
+  @override
+  late final GeneratedColumn<bool> defaultInstantFeedback =
+      GeneratedColumn<bool>(
+        'default_instant_feedback',
+        aliasedName,
+        true,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("default_instant_feedback" IN (0, 1))',
+        ),
+      );
+  static const VerificationMeta _defaultCaseSensitiveMeta =
+      const VerificationMeta('defaultCaseSensitive');
+  @override
+  late final GeneratedColumn<bool> defaultCaseSensitive = GeneratedColumn<bool>(
+    'default_case_sensitive',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("default_case_sensitive" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -512,6 +605,14 @@ class $TextsTable extends Texts with TableInfo<$TextsTable, TextEntry> {
     author,
     license,
     isFavorite,
+    collectionId,
+    chapterOrder,
+    defaultExerciseType,
+    defaultInputMode,
+    defaultDensity,
+    defaultParagraphsPerPart,
+    defaultInstantFeedback,
+    defaultCaseSensitive,
     createdAt,
     lastPracticedAt,
   ];
@@ -615,6 +716,78 @@ class $TextsTable extends Texts with TableInfo<$TextsTable, TextEntry> {
         isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
       );
     }
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('chapter_order')) {
+      context.handle(
+        _chapterOrderMeta,
+        chapterOrder.isAcceptableOrUnknown(
+          data['chapter_order']!,
+          _chapterOrderMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_exercise_type')) {
+      context.handle(
+        _defaultExerciseTypeMeta,
+        defaultExerciseType.isAcceptableOrUnknown(
+          data['default_exercise_type']!,
+          _defaultExerciseTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_input_mode')) {
+      context.handle(
+        _defaultInputModeMeta,
+        defaultInputMode.isAcceptableOrUnknown(
+          data['default_input_mode']!,
+          _defaultInputModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_density')) {
+      context.handle(
+        _defaultDensityMeta,
+        defaultDensity.isAcceptableOrUnknown(
+          data['default_density']!,
+          _defaultDensityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_paragraphs_per_part')) {
+      context.handle(
+        _defaultParagraphsPerPartMeta,
+        defaultParagraphsPerPart.isAcceptableOrUnknown(
+          data['default_paragraphs_per_part']!,
+          _defaultParagraphsPerPartMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_instant_feedback')) {
+      context.handle(
+        _defaultInstantFeedbackMeta,
+        defaultInstantFeedback.isAcceptableOrUnknown(
+          data['default_instant_feedback']!,
+          _defaultInstantFeedbackMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_case_sensitive')) {
+      context.handle(
+        _defaultCaseSensitiveMeta,
+        defaultCaseSensitive.isAcceptableOrUnknown(
+          data['default_case_sensitive']!,
+          _defaultCaseSensitiveMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -691,6 +864,38 @@ class $TextsTable extends Texts with TableInfo<$TextsTable, TextEntry> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_favorite'],
       )!,
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}collection_id'],
+      ),
+      chapterOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter_order'],
+      ),
+      defaultExerciseType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_exercise_type'],
+      ),
+      defaultInputMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_input_mode'],
+      ),
+      defaultDensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_density'],
+      ),
+      defaultParagraphsPerPart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_paragraphs_per_part'],
+      ),
+      defaultInstantFeedback: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}default_instant_feedback'],
+      ),
+      defaultCaseSensitive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}default_case_sensitive'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -721,6 +926,14 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
   final String? author;
   final String license;
   final bool isFavorite;
+  final int? collectionId;
+  final int? chapterOrder;
+  final String? defaultExerciseType;
+  final String? defaultInputMode;
+  final String? defaultDensity;
+  final int? defaultParagraphsPerPart;
+  final bool? defaultInstantFeedback;
+  final bool? defaultCaseSensitive;
   final DateTime createdAt;
   final DateTime? lastPracticedAt;
   const TextEntry({
@@ -736,6 +949,14 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
     this.author,
     required this.license,
     required this.isFavorite,
+    this.collectionId,
+    this.chapterOrder,
+    this.defaultExerciseType,
+    this.defaultInputMode,
+    this.defaultDensity,
+    this.defaultParagraphsPerPart,
+    this.defaultInstantFeedback,
+    this.defaultCaseSensitive,
     required this.createdAt,
     this.lastPracticedAt,
   });
@@ -758,6 +979,32 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
     }
     map['license'] = Variable<String>(license);
     map['is_favorite'] = Variable<bool>(isFavorite);
+    if (!nullToAbsent || collectionId != null) {
+      map['collection_id'] = Variable<int>(collectionId);
+    }
+    if (!nullToAbsent || chapterOrder != null) {
+      map['chapter_order'] = Variable<int>(chapterOrder);
+    }
+    if (!nullToAbsent || defaultExerciseType != null) {
+      map['default_exercise_type'] = Variable<String>(defaultExerciseType);
+    }
+    if (!nullToAbsent || defaultInputMode != null) {
+      map['default_input_mode'] = Variable<String>(defaultInputMode);
+    }
+    if (!nullToAbsent || defaultDensity != null) {
+      map['default_density'] = Variable<String>(defaultDensity);
+    }
+    if (!nullToAbsent || defaultParagraphsPerPart != null) {
+      map['default_paragraphs_per_part'] = Variable<int>(
+        defaultParagraphsPerPart,
+      );
+    }
+    if (!nullToAbsent || defaultInstantFeedback != null) {
+      map['default_instant_feedback'] = Variable<bool>(defaultInstantFeedback);
+    }
+    if (!nullToAbsent || defaultCaseSensitive != null) {
+      map['default_case_sensitive'] = Variable<bool>(defaultCaseSensitive);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || lastPracticedAt != null) {
       map['last_practiced_at'] = Variable<DateTime>(lastPracticedAt);
@@ -783,6 +1030,30 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
           : Value(author),
       license: Value(license),
       isFavorite: Value(isFavorite),
+      collectionId: collectionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(collectionId),
+      chapterOrder: chapterOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterOrder),
+      defaultExerciseType: defaultExerciseType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultExerciseType),
+      defaultInputMode: defaultInputMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultInputMode),
+      defaultDensity: defaultDensity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultDensity),
+      defaultParagraphsPerPart: defaultParagraphsPerPart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultParagraphsPerPart),
+      defaultInstantFeedback: defaultInstantFeedback == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultInstantFeedback),
+      defaultCaseSensitive: defaultCaseSensitive == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultCaseSensitive),
       createdAt: Value(createdAt),
       lastPracticedAt: lastPracticedAt == null && nullToAbsent
           ? const Value.absent()
@@ -808,6 +1079,22 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
       author: serializer.fromJson<String?>(json['author']),
       license: serializer.fromJson<String>(json['license']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      collectionId: serializer.fromJson<int?>(json['collectionId']),
+      chapterOrder: serializer.fromJson<int?>(json['chapterOrder']),
+      defaultExerciseType: serializer.fromJson<String?>(
+        json['defaultExerciseType'],
+      ),
+      defaultInputMode: serializer.fromJson<String?>(json['defaultInputMode']),
+      defaultDensity: serializer.fromJson<String?>(json['defaultDensity']),
+      defaultParagraphsPerPart: serializer.fromJson<int?>(
+        json['defaultParagraphsPerPart'],
+      ),
+      defaultInstantFeedback: serializer.fromJson<bool?>(
+        json['defaultInstantFeedback'],
+      ),
+      defaultCaseSensitive: serializer.fromJson<bool?>(
+        json['defaultCaseSensitive'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       lastPracticedAt: serializer.fromJson<DateTime?>(json['lastPracticedAt']),
     );
@@ -828,6 +1115,18 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
       'author': serializer.toJson<String?>(author),
       'license': serializer.toJson<String>(license),
       'isFavorite': serializer.toJson<bool>(isFavorite),
+      'collectionId': serializer.toJson<int?>(collectionId),
+      'chapterOrder': serializer.toJson<int?>(chapterOrder),
+      'defaultExerciseType': serializer.toJson<String?>(defaultExerciseType),
+      'defaultInputMode': serializer.toJson<String?>(defaultInputMode),
+      'defaultDensity': serializer.toJson<String?>(defaultDensity),
+      'defaultParagraphsPerPart': serializer.toJson<int?>(
+        defaultParagraphsPerPart,
+      ),
+      'defaultInstantFeedback': serializer.toJson<bool?>(
+        defaultInstantFeedback,
+      ),
+      'defaultCaseSensitive': serializer.toJson<bool?>(defaultCaseSensitive),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'lastPracticedAt': serializer.toJson<DateTime?>(lastPracticedAt),
     };
@@ -846,6 +1145,14 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
     Value<String?> author = const Value.absent(),
     String? license,
     bool? isFavorite,
+    Value<int?> collectionId = const Value.absent(),
+    Value<int?> chapterOrder = const Value.absent(),
+    Value<String?> defaultExerciseType = const Value.absent(),
+    Value<String?> defaultInputMode = const Value.absent(),
+    Value<String?> defaultDensity = const Value.absent(),
+    Value<int?> defaultParagraphsPerPart = const Value.absent(),
+    Value<bool?> defaultInstantFeedback = const Value.absent(),
+    Value<bool?> defaultCaseSensitive = const Value.absent(),
     DateTime? createdAt,
     Value<DateTime?> lastPracticedAt = const Value.absent(),
   }) => TextEntry(
@@ -861,6 +1168,26 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
     author: author.present ? author.value : this.author,
     license: license ?? this.license,
     isFavorite: isFavorite ?? this.isFavorite,
+    collectionId: collectionId.present ? collectionId.value : this.collectionId,
+    chapterOrder: chapterOrder.present ? chapterOrder.value : this.chapterOrder,
+    defaultExerciseType: defaultExerciseType.present
+        ? defaultExerciseType.value
+        : this.defaultExerciseType,
+    defaultInputMode: defaultInputMode.present
+        ? defaultInputMode.value
+        : this.defaultInputMode,
+    defaultDensity: defaultDensity.present
+        ? defaultDensity.value
+        : this.defaultDensity,
+    defaultParagraphsPerPart: defaultParagraphsPerPart.present
+        ? defaultParagraphsPerPart.value
+        : this.defaultParagraphsPerPart,
+    defaultInstantFeedback: defaultInstantFeedback.present
+        ? defaultInstantFeedback.value
+        : this.defaultInstantFeedback,
+    defaultCaseSensitive: defaultCaseSensitive.present
+        ? defaultCaseSensitive.value
+        : this.defaultCaseSensitive,
     createdAt: createdAt ?? this.createdAt,
     lastPracticedAt: lastPracticedAt.present
         ? lastPracticedAt.value
@@ -888,6 +1215,30 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
       isFavorite: data.isFavorite.present
           ? data.isFavorite.value
           : this.isFavorite,
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      chapterOrder: data.chapterOrder.present
+          ? data.chapterOrder.value
+          : this.chapterOrder,
+      defaultExerciseType: data.defaultExerciseType.present
+          ? data.defaultExerciseType.value
+          : this.defaultExerciseType,
+      defaultInputMode: data.defaultInputMode.present
+          ? data.defaultInputMode.value
+          : this.defaultInputMode,
+      defaultDensity: data.defaultDensity.present
+          ? data.defaultDensity.value
+          : this.defaultDensity,
+      defaultParagraphsPerPart: data.defaultParagraphsPerPart.present
+          ? data.defaultParagraphsPerPart.value
+          : this.defaultParagraphsPerPart,
+      defaultInstantFeedback: data.defaultInstantFeedback.present
+          ? data.defaultInstantFeedback.value
+          : this.defaultInstantFeedback,
+      defaultCaseSensitive: data.defaultCaseSensitive.present
+          ? data.defaultCaseSensitive.value
+          : this.defaultCaseSensitive,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       lastPracticedAt: data.lastPracticedAt.present
           ? data.lastPracticedAt.value
@@ -910,6 +1261,14 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
           ..write('author: $author, ')
           ..write('license: $license, ')
           ..write('isFavorite: $isFavorite, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('chapterOrder: $chapterOrder, ')
+          ..write('defaultExerciseType: $defaultExerciseType, ')
+          ..write('defaultInputMode: $defaultInputMode, ')
+          ..write('defaultDensity: $defaultDensity, ')
+          ..write('defaultParagraphsPerPart: $defaultParagraphsPerPart, ')
+          ..write('defaultInstantFeedback: $defaultInstantFeedback, ')
+          ..write('defaultCaseSensitive: $defaultCaseSensitive, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastPracticedAt: $lastPracticedAt')
           ..write(')'))
@@ -917,7 +1276,7 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     languageCode,
     title,
@@ -930,9 +1289,17 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
     author,
     license,
     isFavorite,
+    collectionId,
+    chapterOrder,
+    defaultExerciseType,
+    defaultInputMode,
+    defaultDensity,
+    defaultParagraphsPerPart,
+    defaultInstantFeedback,
+    defaultCaseSensitive,
     createdAt,
     lastPracticedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -949,6 +1316,14 @@ class TextEntry extends DataClass implements Insertable<TextEntry> {
           other.author == this.author &&
           other.license == this.license &&
           other.isFavorite == this.isFavorite &&
+          other.collectionId == this.collectionId &&
+          other.chapterOrder == this.chapterOrder &&
+          other.defaultExerciseType == this.defaultExerciseType &&
+          other.defaultInputMode == this.defaultInputMode &&
+          other.defaultDensity == this.defaultDensity &&
+          other.defaultParagraphsPerPart == this.defaultParagraphsPerPart &&
+          other.defaultInstantFeedback == this.defaultInstantFeedback &&
+          other.defaultCaseSensitive == this.defaultCaseSensitive &&
           other.createdAt == this.createdAt &&
           other.lastPracticedAt == this.lastPracticedAt);
 }
@@ -966,6 +1341,14 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
   final Value<String?> author;
   final Value<String> license;
   final Value<bool> isFavorite;
+  final Value<int?> collectionId;
+  final Value<int?> chapterOrder;
+  final Value<String?> defaultExerciseType;
+  final Value<String?> defaultInputMode;
+  final Value<String?> defaultDensity;
+  final Value<int?> defaultParagraphsPerPart;
+  final Value<bool?> defaultInstantFeedback;
+  final Value<bool?> defaultCaseSensitive;
   final Value<DateTime> createdAt;
   final Value<DateTime?> lastPracticedAt;
   const TextsCompanion({
@@ -981,6 +1364,14 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
     this.author = const Value.absent(),
     this.license = const Value.absent(),
     this.isFavorite = const Value.absent(),
+    this.collectionId = const Value.absent(),
+    this.chapterOrder = const Value.absent(),
+    this.defaultExerciseType = const Value.absent(),
+    this.defaultInputMode = const Value.absent(),
+    this.defaultDensity = const Value.absent(),
+    this.defaultParagraphsPerPart = const Value.absent(),
+    this.defaultInstantFeedback = const Value.absent(),
+    this.defaultCaseSensitive = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastPracticedAt = const Value.absent(),
   });
@@ -997,6 +1388,14 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
     this.author = const Value.absent(),
     required String license,
     this.isFavorite = const Value.absent(),
+    this.collectionId = const Value.absent(),
+    this.chapterOrder = const Value.absent(),
+    this.defaultExerciseType = const Value.absent(),
+    this.defaultInputMode = const Value.absent(),
+    this.defaultDensity = const Value.absent(),
+    this.defaultParagraphsPerPart = const Value.absent(),
+    this.defaultInstantFeedback = const Value.absent(),
+    this.defaultCaseSensitive = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastPracticedAt = const Value.absent(),
   }) : languageCode = Value(languageCode),
@@ -1020,6 +1419,14 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
     Expression<String>? author,
     Expression<String>? license,
     Expression<bool>? isFavorite,
+    Expression<int>? collectionId,
+    Expression<int>? chapterOrder,
+    Expression<String>? defaultExerciseType,
+    Expression<String>? defaultInputMode,
+    Expression<String>? defaultDensity,
+    Expression<int>? defaultParagraphsPerPart,
+    Expression<bool>? defaultInstantFeedback,
+    Expression<bool>? defaultCaseSensitive,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? lastPracticedAt,
   }) {
@@ -1036,6 +1443,18 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
       if (author != null) 'author': author,
       if (license != null) 'license': license,
       if (isFavorite != null) 'is_favorite': isFavorite,
+      if (collectionId != null) 'collection_id': collectionId,
+      if (chapterOrder != null) 'chapter_order': chapterOrder,
+      if (defaultExerciseType != null)
+        'default_exercise_type': defaultExerciseType,
+      if (defaultInputMode != null) 'default_input_mode': defaultInputMode,
+      if (defaultDensity != null) 'default_density': defaultDensity,
+      if (defaultParagraphsPerPart != null)
+        'default_paragraphs_per_part': defaultParagraphsPerPart,
+      if (defaultInstantFeedback != null)
+        'default_instant_feedback': defaultInstantFeedback,
+      if (defaultCaseSensitive != null)
+        'default_case_sensitive': defaultCaseSensitive,
       if (createdAt != null) 'created_at': createdAt,
       if (lastPracticedAt != null) 'last_practiced_at': lastPracticedAt,
     });
@@ -1054,6 +1473,14 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
     Value<String?>? author,
     Value<String>? license,
     Value<bool>? isFavorite,
+    Value<int?>? collectionId,
+    Value<int?>? chapterOrder,
+    Value<String?>? defaultExerciseType,
+    Value<String?>? defaultInputMode,
+    Value<String?>? defaultDensity,
+    Value<int?>? defaultParagraphsPerPart,
+    Value<bool?>? defaultInstantFeedback,
+    Value<bool?>? defaultCaseSensitive,
     Value<DateTime>? createdAt,
     Value<DateTime?>? lastPracticedAt,
   }) {
@@ -1070,6 +1497,16 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
       author: author ?? this.author,
       license: license ?? this.license,
       isFavorite: isFavorite ?? this.isFavorite,
+      collectionId: collectionId ?? this.collectionId,
+      chapterOrder: chapterOrder ?? this.chapterOrder,
+      defaultExerciseType: defaultExerciseType ?? this.defaultExerciseType,
+      defaultInputMode: defaultInputMode ?? this.defaultInputMode,
+      defaultDensity: defaultDensity ?? this.defaultDensity,
+      defaultParagraphsPerPart:
+          defaultParagraphsPerPart ?? this.defaultParagraphsPerPart,
+      defaultInstantFeedback:
+          defaultInstantFeedback ?? this.defaultInstantFeedback,
+      defaultCaseSensitive: defaultCaseSensitive ?? this.defaultCaseSensitive,
       createdAt: createdAt ?? this.createdAt,
       lastPracticedAt: lastPracticedAt ?? this.lastPracticedAt,
     );
@@ -1114,6 +1551,38 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
     if (isFavorite.present) {
       map['is_favorite'] = Variable<bool>(isFavorite.value);
     }
+    if (collectionId.present) {
+      map['collection_id'] = Variable<int>(collectionId.value);
+    }
+    if (chapterOrder.present) {
+      map['chapter_order'] = Variable<int>(chapterOrder.value);
+    }
+    if (defaultExerciseType.present) {
+      map['default_exercise_type'] = Variable<String>(
+        defaultExerciseType.value,
+      );
+    }
+    if (defaultInputMode.present) {
+      map['default_input_mode'] = Variable<String>(defaultInputMode.value);
+    }
+    if (defaultDensity.present) {
+      map['default_density'] = Variable<String>(defaultDensity.value);
+    }
+    if (defaultParagraphsPerPart.present) {
+      map['default_paragraphs_per_part'] = Variable<int>(
+        defaultParagraphsPerPart.value,
+      );
+    }
+    if (defaultInstantFeedback.present) {
+      map['default_instant_feedback'] = Variable<bool>(
+        defaultInstantFeedback.value,
+      );
+    }
+    if (defaultCaseSensitive.present) {
+      map['default_case_sensitive'] = Variable<bool>(
+        defaultCaseSensitive.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1138,8 +1607,1515 @@ class TextsCompanion extends UpdateCompanion<TextEntry> {
           ..write('author: $author, ')
           ..write('license: $license, ')
           ..write('isFavorite: $isFavorite, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('chapterOrder: $chapterOrder, ')
+          ..write('defaultExerciseType: $defaultExerciseType, ')
+          ..write('defaultInputMode: $defaultInputMode, ')
+          ..write('defaultDensity: $defaultDensity, ')
+          ..write('defaultParagraphsPerPart: $defaultParagraphsPerPart, ')
+          ..write('defaultInstantFeedback: $defaultInstantFeedback, ')
+          ..write('defaultCaseSensitive: $defaultCaseSensitive, ')
           ..write('createdAt: $createdAt, ')
           ..write('lastPracticedAt: $lastPracticedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CollectionsTable extends Collections
+    with TableInfo<$CollectionsTable, CollectionEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CollectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceTypeMeta = const VerificationMeta(
+    'sourceType',
+  );
+  @override
+  late final GeneratedColumn<String> sourceType = GeneratedColumn<String>(
+    'source_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorMeta = const VerificationMeta('author');
+  @override
+  late final GeneratedColumn<String> author = GeneratedColumn<String>(
+    'author',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _licenseMeta = const VerificationMeta(
+    'license',
+  );
+  @override
+  late final GeneratedColumn<String> license = GeneratedColumn<String>(
+    'license',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
+  @override
+  late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _defaultExerciseTypeMeta =
+      const VerificationMeta('defaultExerciseType');
+  @override
+  late final GeneratedColumn<String> defaultExerciseType =
+      GeneratedColumn<String>(
+        'default_exercise_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defaultInputModeMeta = const VerificationMeta(
+    'defaultInputMode',
+  );
+  @override
+  late final GeneratedColumn<String> defaultInputMode = GeneratedColumn<String>(
+    'default_input_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultDensityMeta = const VerificationMeta(
+    'defaultDensity',
+  );
+  @override
+  late final GeneratedColumn<String> defaultDensity = GeneratedColumn<String>(
+    'default_density',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultParagraphsPerPartMeta =
+      const VerificationMeta('defaultParagraphsPerPart');
+  @override
+  late final GeneratedColumn<int> defaultParagraphsPerPart =
+      GeneratedColumn<int>(
+        'default_paragraphs_per_part',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defaultInstantFeedbackMeta =
+      const VerificationMeta('defaultInstantFeedback');
+  @override
+  late final GeneratedColumn<bool> defaultInstantFeedback =
+      GeneratedColumn<bool>(
+        'default_instant_feedback',
+        aliasedName,
+        true,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("default_instant_feedback" IN (0, 1))',
+        ),
+      );
+  static const VerificationMeta _defaultCaseSensitiveMeta =
+      const VerificationMeta('defaultCaseSensitive');
+  @override
+  late final GeneratedColumn<bool> defaultCaseSensitive = GeneratedColumn<bool>(
+    'default_case_sensitive',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("default_case_sensitive" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _lastPracticedAtMeta = const VerificationMeta(
+    'lastPracticedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastPracticedAt =
+      GeneratedColumn<DateTime>(
+        'last_practiced_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    languageCode,
+    title,
+    description,
+    sourceType,
+    sourceName,
+    sourceUrl,
+    author,
+    license,
+    isFavorite,
+    defaultExerciseType,
+    defaultInputMode,
+    defaultDensity,
+    defaultParagraphsPerPart,
+    defaultInstantFeedback,
+    defaultCaseSensitive,
+    createdAt,
+    lastPracticedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'collections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CollectionEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_languageCodeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_type')) {
+      context.handle(
+        _sourceTypeMeta,
+        sourceType.isAcceptableOrUnknown(data['source_type']!, _sourceTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTypeMeta);
+    }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceNameMeta);
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    }
+    if (data.containsKey('author')) {
+      context.handle(
+        _authorMeta,
+        author.isAcceptableOrUnknown(data['author']!, _authorMeta),
+      );
+    }
+    if (data.containsKey('license')) {
+      context.handle(
+        _licenseMeta,
+        license.isAcceptableOrUnknown(data['license']!, _licenseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_licenseMeta);
+    }
+    if (data.containsKey('is_favorite')) {
+      context.handle(
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
+    }
+    if (data.containsKey('default_exercise_type')) {
+      context.handle(
+        _defaultExerciseTypeMeta,
+        defaultExerciseType.isAcceptableOrUnknown(
+          data['default_exercise_type']!,
+          _defaultExerciseTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_input_mode')) {
+      context.handle(
+        _defaultInputModeMeta,
+        defaultInputMode.isAcceptableOrUnknown(
+          data['default_input_mode']!,
+          _defaultInputModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_density')) {
+      context.handle(
+        _defaultDensityMeta,
+        defaultDensity.isAcceptableOrUnknown(
+          data['default_density']!,
+          _defaultDensityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_paragraphs_per_part')) {
+      context.handle(
+        _defaultParagraphsPerPartMeta,
+        defaultParagraphsPerPart.isAcceptableOrUnknown(
+          data['default_paragraphs_per_part']!,
+          _defaultParagraphsPerPartMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_instant_feedback')) {
+      context.handle(
+        _defaultInstantFeedbackMeta,
+        defaultInstantFeedback.isAcceptableOrUnknown(
+          data['default_instant_feedback']!,
+          _defaultInstantFeedbackMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_case_sensitive')) {
+      context.handle(
+        _defaultCaseSensitiveMeta,
+        defaultCaseSensitive.isAcceptableOrUnknown(
+          data['default_case_sensitive']!,
+          _defaultCaseSensitiveMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('last_practiced_at')) {
+      context.handle(
+        _lastPracticedAtMeta,
+        lastPracticedAt.isAcceptableOrUnknown(
+          data['last_practiced_at']!,
+          _lastPracticedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {languageCode, sourceUrl},
+  ];
+  @override
+  CollectionEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CollectionEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      sourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_type'],
+      )!,
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      )!,
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      ),
+      author: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author'],
+      ),
+      license: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}license'],
+      )!,
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
+      defaultExerciseType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_exercise_type'],
+      ),
+      defaultInputMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_input_mode'],
+      ),
+      defaultDensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_density'],
+      ),
+      defaultParagraphsPerPart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_paragraphs_per_part'],
+      ),
+      defaultInstantFeedback: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}default_instant_feedback'],
+      ),
+      defaultCaseSensitive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}default_case_sensitive'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      lastPracticedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_practiced_at'],
+      ),
+    );
+  }
+
+  @override
+  $CollectionsTable createAlias(String alias) {
+    return $CollectionsTable(attachedDatabase, alias);
+  }
+}
+
+class CollectionEntry extends DataClass implements Insertable<CollectionEntry> {
+  final int id;
+  final String languageCode;
+  final String title;
+  final String? description;
+  final String sourceType;
+  final String sourceName;
+  final String? sourceUrl;
+  final String? author;
+  final String license;
+  final bool isFavorite;
+  final String? defaultExerciseType;
+  final String? defaultInputMode;
+  final String? defaultDensity;
+  final int? defaultParagraphsPerPart;
+  final bool? defaultInstantFeedback;
+  final bool? defaultCaseSensitive;
+  final DateTime createdAt;
+  final DateTime? lastPracticedAt;
+  const CollectionEntry({
+    required this.id,
+    required this.languageCode,
+    required this.title,
+    this.description,
+    required this.sourceType,
+    required this.sourceName,
+    this.sourceUrl,
+    this.author,
+    required this.license,
+    required this.isFavorite,
+    this.defaultExerciseType,
+    this.defaultInputMode,
+    this.defaultDensity,
+    this.defaultParagraphsPerPart,
+    this.defaultInstantFeedback,
+    this.defaultCaseSensitive,
+    required this.createdAt,
+    this.lastPracticedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['language_code'] = Variable<String>(languageCode);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['source_type'] = Variable<String>(sourceType);
+    map['source_name'] = Variable<String>(sourceName);
+    if (!nullToAbsent || sourceUrl != null) {
+      map['source_url'] = Variable<String>(sourceUrl);
+    }
+    if (!nullToAbsent || author != null) {
+      map['author'] = Variable<String>(author);
+    }
+    map['license'] = Variable<String>(license);
+    map['is_favorite'] = Variable<bool>(isFavorite);
+    if (!nullToAbsent || defaultExerciseType != null) {
+      map['default_exercise_type'] = Variable<String>(defaultExerciseType);
+    }
+    if (!nullToAbsent || defaultInputMode != null) {
+      map['default_input_mode'] = Variable<String>(defaultInputMode);
+    }
+    if (!nullToAbsent || defaultDensity != null) {
+      map['default_density'] = Variable<String>(defaultDensity);
+    }
+    if (!nullToAbsent || defaultParagraphsPerPart != null) {
+      map['default_paragraphs_per_part'] = Variable<int>(
+        defaultParagraphsPerPart,
+      );
+    }
+    if (!nullToAbsent || defaultInstantFeedback != null) {
+      map['default_instant_feedback'] = Variable<bool>(defaultInstantFeedback);
+    }
+    if (!nullToAbsent || defaultCaseSensitive != null) {
+      map['default_case_sensitive'] = Variable<bool>(defaultCaseSensitive);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || lastPracticedAt != null) {
+      map['last_practiced_at'] = Variable<DateTime>(lastPracticedAt);
+    }
+    return map;
+  }
+
+  CollectionsCompanion toCompanion(bool nullToAbsent) {
+    return CollectionsCompanion(
+      id: Value(id),
+      languageCode: Value(languageCode),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      sourceType: Value(sourceType),
+      sourceName: Value(sourceName),
+      sourceUrl: sourceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUrl),
+      author: author == null && nullToAbsent
+          ? const Value.absent()
+          : Value(author),
+      license: Value(license),
+      isFavorite: Value(isFavorite),
+      defaultExerciseType: defaultExerciseType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultExerciseType),
+      defaultInputMode: defaultInputMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultInputMode),
+      defaultDensity: defaultDensity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultDensity),
+      defaultParagraphsPerPart: defaultParagraphsPerPart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultParagraphsPerPart),
+      defaultInstantFeedback: defaultInstantFeedback == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultInstantFeedback),
+      defaultCaseSensitive: defaultCaseSensitive == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultCaseSensitive),
+      createdAt: Value(createdAt),
+      lastPracticedAt: lastPracticedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPracticedAt),
+    );
+  }
+
+  factory CollectionEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CollectionEntry(
+      id: serializer.fromJson<int>(json['id']),
+      languageCode: serializer.fromJson<String>(json['languageCode']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      sourceType: serializer.fromJson<String>(json['sourceType']),
+      sourceName: serializer.fromJson<String>(json['sourceName']),
+      sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
+      author: serializer.fromJson<String?>(json['author']),
+      license: serializer.fromJson<String>(json['license']),
+      isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      defaultExerciseType: serializer.fromJson<String?>(
+        json['defaultExerciseType'],
+      ),
+      defaultInputMode: serializer.fromJson<String?>(json['defaultInputMode']),
+      defaultDensity: serializer.fromJson<String?>(json['defaultDensity']),
+      defaultParagraphsPerPart: serializer.fromJson<int?>(
+        json['defaultParagraphsPerPart'],
+      ),
+      defaultInstantFeedback: serializer.fromJson<bool?>(
+        json['defaultInstantFeedback'],
+      ),
+      defaultCaseSensitive: serializer.fromJson<bool?>(
+        json['defaultCaseSensitive'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      lastPracticedAt: serializer.fromJson<DateTime?>(json['lastPracticedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'languageCode': serializer.toJson<String>(languageCode),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'sourceType': serializer.toJson<String>(sourceType),
+      'sourceName': serializer.toJson<String>(sourceName),
+      'sourceUrl': serializer.toJson<String?>(sourceUrl),
+      'author': serializer.toJson<String?>(author),
+      'license': serializer.toJson<String>(license),
+      'isFavorite': serializer.toJson<bool>(isFavorite),
+      'defaultExerciseType': serializer.toJson<String?>(defaultExerciseType),
+      'defaultInputMode': serializer.toJson<String?>(defaultInputMode),
+      'defaultDensity': serializer.toJson<String?>(defaultDensity),
+      'defaultParagraphsPerPart': serializer.toJson<int?>(
+        defaultParagraphsPerPart,
+      ),
+      'defaultInstantFeedback': serializer.toJson<bool?>(
+        defaultInstantFeedback,
+      ),
+      'defaultCaseSensitive': serializer.toJson<bool?>(defaultCaseSensitive),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'lastPracticedAt': serializer.toJson<DateTime?>(lastPracticedAt),
+    };
+  }
+
+  CollectionEntry copyWith({
+    int? id,
+    String? languageCode,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    String? sourceType,
+    String? sourceName,
+    Value<String?> sourceUrl = const Value.absent(),
+    Value<String?> author = const Value.absent(),
+    String? license,
+    bool? isFavorite,
+    Value<String?> defaultExerciseType = const Value.absent(),
+    Value<String?> defaultInputMode = const Value.absent(),
+    Value<String?> defaultDensity = const Value.absent(),
+    Value<int?> defaultParagraphsPerPart = const Value.absent(),
+    Value<bool?> defaultInstantFeedback = const Value.absent(),
+    Value<bool?> defaultCaseSensitive = const Value.absent(),
+    DateTime? createdAt,
+    Value<DateTime?> lastPracticedAt = const Value.absent(),
+  }) => CollectionEntry(
+    id: id ?? this.id,
+    languageCode: languageCode ?? this.languageCode,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    sourceType: sourceType ?? this.sourceType,
+    sourceName: sourceName ?? this.sourceName,
+    sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
+    author: author.present ? author.value : this.author,
+    license: license ?? this.license,
+    isFavorite: isFavorite ?? this.isFavorite,
+    defaultExerciseType: defaultExerciseType.present
+        ? defaultExerciseType.value
+        : this.defaultExerciseType,
+    defaultInputMode: defaultInputMode.present
+        ? defaultInputMode.value
+        : this.defaultInputMode,
+    defaultDensity: defaultDensity.present
+        ? defaultDensity.value
+        : this.defaultDensity,
+    defaultParagraphsPerPart: defaultParagraphsPerPart.present
+        ? defaultParagraphsPerPart.value
+        : this.defaultParagraphsPerPart,
+    defaultInstantFeedback: defaultInstantFeedback.present
+        ? defaultInstantFeedback.value
+        : this.defaultInstantFeedback,
+    defaultCaseSensitive: defaultCaseSensitive.present
+        ? defaultCaseSensitive.value
+        : this.defaultCaseSensitive,
+    createdAt: createdAt ?? this.createdAt,
+    lastPracticedAt: lastPracticedAt.present
+        ? lastPracticedAt.value
+        : this.lastPracticedAt,
+  );
+  CollectionEntry copyWithCompanion(CollectionsCompanion data) {
+    return CollectionEntry(
+      id: data.id.present ? data.id.value : this.id,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      sourceType: data.sourceType.present
+          ? data.sourceType.value
+          : this.sourceType,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      author: data.author.present ? data.author.value : this.author,
+      license: data.license.present ? data.license.value : this.license,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
+      defaultExerciseType: data.defaultExerciseType.present
+          ? data.defaultExerciseType.value
+          : this.defaultExerciseType,
+      defaultInputMode: data.defaultInputMode.present
+          ? data.defaultInputMode.value
+          : this.defaultInputMode,
+      defaultDensity: data.defaultDensity.present
+          ? data.defaultDensity.value
+          : this.defaultDensity,
+      defaultParagraphsPerPart: data.defaultParagraphsPerPart.present
+          ? data.defaultParagraphsPerPart.value
+          : this.defaultParagraphsPerPart,
+      defaultInstantFeedback: data.defaultInstantFeedback.present
+          ? data.defaultInstantFeedback.value
+          : this.defaultInstantFeedback,
+      defaultCaseSensitive: data.defaultCaseSensitive.present
+          ? data.defaultCaseSensitive.value
+          : this.defaultCaseSensitive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      lastPracticedAt: data.lastPracticedAt.present
+          ? data.lastPracticedAt.value
+          : this.lastPracticedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionEntry(')
+          ..write('id: $id, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('author: $author, ')
+          ..write('license: $license, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('defaultExerciseType: $defaultExerciseType, ')
+          ..write('defaultInputMode: $defaultInputMode, ')
+          ..write('defaultDensity: $defaultDensity, ')
+          ..write('defaultParagraphsPerPart: $defaultParagraphsPerPart, ')
+          ..write('defaultInstantFeedback: $defaultInstantFeedback, ')
+          ..write('defaultCaseSensitive: $defaultCaseSensitive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastPracticedAt: $lastPracticedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    languageCode,
+    title,
+    description,
+    sourceType,
+    sourceName,
+    sourceUrl,
+    author,
+    license,
+    isFavorite,
+    defaultExerciseType,
+    defaultInputMode,
+    defaultDensity,
+    defaultParagraphsPerPart,
+    defaultInstantFeedback,
+    defaultCaseSensitive,
+    createdAt,
+    lastPracticedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CollectionEntry &&
+          other.id == this.id &&
+          other.languageCode == this.languageCode &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.sourceType == this.sourceType &&
+          other.sourceName == this.sourceName &&
+          other.sourceUrl == this.sourceUrl &&
+          other.author == this.author &&
+          other.license == this.license &&
+          other.isFavorite == this.isFavorite &&
+          other.defaultExerciseType == this.defaultExerciseType &&
+          other.defaultInputMode == this.defaultInputMode &&
+          other.defaultDensity == this.defaultDensity &&
+          other.defaultParagraphsPerPart == this.defaultParagraphsPerPart &&
+          other.defaultInstantFeedback == this.defaultInstantFeedback &&
+          other.defaultCaseSensitive == this.defaultCaseSensitive &&
+          other.createdAt == this.createdAt &&
+          other.lastPracticedAt == this.lastPracticedAt);
+}
+
+class CollectionsCompanion extends UpdateCompanion<CollectionEntry> {
+  final Value<int> id;
+  final Value<String> languageCode;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<String> sourceType;
+  final Value<String> sourceName;
+  final Value<String?> sourceUrl;
+  final Value<String?> author;
+  final Value<String> license;
+  final Value<bool> isFavorite;
+  final Value<String?> defaultExerciseType;
+  final Value<String?> defaultInputMode;
+  final Value<String?> defaultDensity;
+  final Value<int?> defaultParagraphsPerPart;
+  final Value<bool?> defaultInstantFeedback;
+  final Value<bool?> defaultCaseSensitive;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> lastPracticedAt;
+  const CollectionsCompanion({
+    this.id = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.author = const Value.absent(),
+    this.license = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.defaultExerciseType = const Value.absent(),
+    this.defaultInputMode = const Value.absent(),
+    this.defaultDensity = const Value.absent(),
+    this.defaultParagraphsPerPart = const Value.absent(),
+    this.defaultInstantFeedback = const Value.absent(),
+    this.defaultCaseSensitive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.lastPracticedAt = const Value.absent(),
+  });
+  CollectionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String languageCode,
+    required String title,
+    this.description = const Value.absent(),
+    required String sourceType,
+    required String sourceName,
+    this.sourceUrl = const Value.absent(),
+    this.author = const Value.absent(),
+    required String license,
+    this.isFavorite = const Value.absent(),
+    this.defaultExerciseType = const Value.absent(),
+    this.defaultInputMode = const Value.absent(),
+    this.defaultDensity = const Value.absent(),
+    this.defaultParagraphsPerPart = const Value.absent(),
+    this.defaultInstantFeedback = const Value.absent(),
+    this.defaultCaseSensitive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.lastPracticedAt = const Value.absent(),
+  }) : languageCode = Value(languageCode),
+       title = Value(title),
+       sourceType = Value(sourceType),
+       sourceName = Value(sourceName),
+       license = Value(license);
+  static Insertable<CollectionEntry> custom({
+    Expression<int>? id,
+    Expression<String>? languageCode,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? sourceType,
+    Expression<String>? sourceName,
+    Expression<String>? sourceUrl,
+    Expression<String>? author,
+    Expression<String>? license,
+    Expression<bool>? isFavorite,
+    Expression<String>? defaultExerciseType,
+    Expression<String>? defaultInputMode,
+    Expression<String>? defaultDensity,
+    Expression<int>? defaultParagraphsPerPart,
+    Expression<bool>? defaultInstantFeedback,
+    Expression<bool>? defaultCaseSensitive,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? lastPracticedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (languageCode != null) 'language_code': languageCode,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (sourceType != null) 'source_type': sourceType,
+      if (sourceName != null) 'source_name': sourceName,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (author != null) 'author': author,
+      if (license != null) 'license': license,
+      if (isFavorite != null) 'is_favorite': isFavorite,
+      if (defaultExerciseType != null)
+        'default_exercise_type': defaultExerciseType,
+      if (defaultInputMode != null) 'default_input_mode': defaultInputMode,
+      if (defaultDensity != null) 'default_density': defaultDensity,
+      if (defaultParagraphsPerPart != null)
+        'default_paragraphs_per_part': defaultParagraphsPerPart,
+      if (defaultInstantFeedback != null)
+        'default_instant_feedback': defaultInstantFeedback,
+      if (defaultCaseSensitive != null)
+        'default_case_sensitive': defaultCaseSensitive,
+      if (createdAt != null) 'created_at': createdAt,
+      if (lastPracticedAt != null) 'last_practiced_at': lastPracticedAt,
+    });
+  }
+
+  CollectionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? languageCode,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<String>? sourceType,
+    Value<String>? sourceName,
+    Value<String?>? sourceUrl,
+    Value<String?>? author,
+    Value<String>? license,
+    Value<bool>? isFavorite,
+    Value<String?>? defaultExerciseType,
+    Value<String?>? defaultInputMode,
+    Value<String?>? defaultDensity,
+    Value<int?>? defaultParagraphsPerPart,
+    Value<bool?>? defaultInstantFeedback,
+    Value<bool?>? defaultCaseSensitive,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? lastPracticedAt,
+  }) {
+    return CollectionsCompanion(
+      id: id ?? this.id,
+      languageCode: languageCode ?? this.languageCode,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      sourceType: sourceType ?? this.sourceType,
+      sourceName: sourceName ?? this.sourceName,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      author: author ?? this.author,
+      license: license ?? this.license,
+      isFavorite: isFavorite ?? this.isFavorite,
+      defaultExerciseType: defaultExerciseType ?? this.defaultExerciseType,
+      defaultInputMode: defaultInputMode ?? this.defaultInputMode,
+      defaultDensity: defaultDensity ?? this.defaultDensity,
+      defaultParagraphsPerPart:
+          defaultParagraphsPerPart ?? this.defaultParagraphsPerPart,
+      defaultInstantFeedback:
+          defaultInstantFeedback ?? this.defaultInstantFeedback,
+      defaultCaseSensitive: defaultCaseSensitive ?? this.defaultCaseSensitive,
+      createdAt: createdAt ?? this.createdAt,
+      lastPracticedAt: lastPracticedAt ?? this.lastPracticedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (sourceType.present) {
+      map['source_type'] = Variable<String>(sourceType.value);
+    }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (author.present) {
+      map['author'] = Variable<String>(author.value);
+    }
+    if (license.present) {
+      map['license'] = Variable<String>(license.value);
+    }
+    if (isFavorite.present) {
+      map['is_favorite'] = Variable<bool>(isFavorite.value);
+    }
+    if (defaultExerciseType.present) {
+      map['default_exercise_type'] = Variable<String>(
+        defaultExerciseType.value,
+      );
+    }
+    if (defaultInputMode.present) {
+      map['default_input_mode'] = Variable<String>(defaultInputMode.value);
+    }
+    if (defaultDensity.present) {
+      map['default_density'] = Variable<String>(defaultDensity.value);
+    }
+    if (defaultParagraphsPerPart.present) {
+      map['default_paragraphs_per_part'] = Variable<int>(
+        defaultParagraphsPerPart.value,
+      );
+    }
+    if (defaultInstantFeedback.present) {
+      map['default_instant_feedback'] = Variable<bool>(
+        defaultInstantFeedback.value,
+      );
+    }
+    if (defaultCaseSensitive.present) {
+      map['default_case_sensitive'] = Variable<bool>(
+        defaultCaseSensitive.value,
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (lastPracticedAt.present) {
+      map['last_practiced_at'] = Variable<DateTime>(lastPracticedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('author: $author, ')
+          ..write('license: $license, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('defaultExerciseType: $defaultExerciseType, ')
+          ..write('defaultInputMode: $defaultInputMode, ')
+          ..write('defaultDensity: $defaultDensity, ')
+          ..write('defaultParagraphsPerPart: $defaultParagraphsPerPart, ')
+          ..write('defaultInstantFeedback: $defaultInstantFeedback, ')
+          ..write('defaultCaseSensitive: $defaultCaseSensitive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastPracticedAt: $lastPracticedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CollectionChaptersTable extends CollectionChapters
+    with TableInfo<$CollectionChaptersTable, CollectionChapter> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CollectionChaptersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<int> collectionId = GeneratedColumn<int>(
+    'collection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chapterOrderMeta = const VerificationMeta(
+    'chapterOrder',
+  );
+  @override
+  late final GeneratedColumn<int> chapterOrder = GeneratedColumn<int>(
+    'chapter_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _textIdMeta = const VerificationMeta('textId');
+  @override
+  late final GeneratedColumn<int> textId = GeneratedColumn<int>(
+    'text_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    collectionId,
+    chapterOrder,
+    title,
+    sourceUrl,
+    textId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'collection_chapters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CollectionChapter> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionIdMeta);
+    }
+    if (data.containsKey('chapter_order')) {
+      context.handle(
+        _chapterOrderMeta,
+        chapterOrder.isAcceptableOrUnknown(
+          data['chapter_order']!,
+          _chapterOrderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_chapterOrderMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    }
+    if (data.containsKey('text_id')) {
+      context.handle(
+        _textIdMeta,
+        textId.isAcceptableOrUnknown(data['text_id']!, _textIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CollectionChapter map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CollectionChapter(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}collection_id'],
+      )!,
+      chapterOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter_order'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      ),
+      textId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}text_id'],
+      ),
+    );
+  }
+
+  @override
+  $CollectionChaptersTable createAlias(String alias) {
+    return $CollectionChaptersTable(attachedDatabase, alias);
+  }
+}
+
+class CollectionChapter extends DataClass
+    implements Insertable<CollectionChapter> {
+  final int id;
+  final int collectionId;
+  final int chapterOrder;
+  final String title;
+  final String? sourceUrl;
+  final int? textId;
+  const CollectionChapter({
+    required this.id,
+    required this.collectionId,
+    required this.chapterOrder,
+    required this.title,
+    this.sourceUrl,
+    this.textId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['collection_id'] = Variable<int>(collectionId);
+    map['chapter_order'] = Variable<int>(chapterOrder);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || sourceUrl != null) {
+      map['source_url'] = Variable<String>(sourceUrl);
+    }
+    if (!nullToAbsent || textId != null) {
+      map['text_id'] = Variable<int>(textId);
+    }
+    return map;
+  }
+
+  CollectionChaptersCompanion toCompanion(bool nullToAbsent) {
+    return CollectionChaptersCompanion(
+      id: Value(id),
+      collectionId: Value(collectionId),
+      chapterOrder: Value(chapterOrder),
+      title: Value(title),
+      sourceUrl: sourceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUrl),
+      textId: textId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textId),
+    );
+  }
+
+  factory CollectionChapter.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CollectionChapter(
+      id: serializer.fromJson<int>(json['id']),
+      collectionId: serializer.fromJson<int>(json['collectionId']),
+      chapterOrder: serializer.fromJson<int>(json['chapterOrder']),
+      title: serializer.fromJson<String>(json['title']),
+      sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
+      textId: serializer.fromJson<int?>(json['textId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'collectionId': serializer.toJson<int>(collectionId),
+      'chapterOrder': serializer.toJson<int>(chapterOrder),
+      'title': serializer.toJson<String>(title),
+      'sourceUrl': serializer.toJson<String?>(sourceUrl),
+      'textId': serializer.toJson<int?>(textId),
+    };
+  }
+
+  CollectionChapter copyWith({
+    int? id,
+    int? collectionId,
+    int? chapterOrder,
+    String? title,
+    Value<String?> sourceUrl = const Value.absent(),
+    Value<int?> textId = const Value.absent(),
+  }) => CollectionChapter(
+    id: id ?? this.id,
+    collectionId: collectionId ?? this.collectionId,
+    chapterOrder: chapterOrder ?? this.chapterOrder,
+    title: title ?? this.title,
+    sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
+    textId: textId.present ? textId.value : this.textId,
+  );
+  CollectionChapter copyWithCompanion(CollectionChaptersCompanion data) {
+    return CollectionChapter(
+      id: data.id.present ? data.id.value : this.id,
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      chapterOrder: data.chapterOrder.present
+          ? data.chapterOrder.value
+          : this.chapterOrder,
+      title: data.title.present ? data.title.value : this.title,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      textId: data.textId.present ? data.textId.value : this.textId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionChapter(')
+          ..write('id: $id, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('chapterOrder: $chapterOrder, ')
+          ..write('title: $title, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('textId: $textId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, collectionId, chapterOrder, title, sourceUrl, textId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CollectionChapter &&
+          other.id == this.id &&
+          other.collectionId == this.collectionId &&
+          other.chapterOrder == this.chapterOrder &&
+          other.title == this.title &&
+          other.sourceUrl == this.sourceUrl &&
+          other.textId == this.textId);
+}
+
+class CollectionChaptersCompanion extends UpdateCompanion<CollectionChapter> {
+  final Value<int> id;
+  final Value<int> collectionId;
+  final Value<int> chapterOrder;
+  final Value<String> title;
+  final Value<String?> sourceUrl;
+  final Value<int?> textId;
+  const CollectionChaptersCompanion({
+    this.id = const Value.absent(),
+    this.collectionId = const Value.absent(),
+    this.chapterOrder = const Value.absent(),
+    this.title = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.textId = const Value.absent(),
+  });
+  CollectionChaptersCompanion.insert({
+    this.id = const Value.absent(),
+    required int collectionId,
+    required int chapterOrder,
+    required String title,
+    this.sourceUrl = const Value.absent(),
+    this.textId = const Value.absent(),
+  }) : collectionId = Value(collectionId),
+       chapterOrder = Value(chapterOrder),
+       title = Value(title);
+  static Insertable<CollectionChapter> custom({
+    Expression<int>? id,
+    Expression<int>? collectionId,
+    Expression<int>? chapterOrder,
+    Expression<String>? title,
+    Expression<String>? sourceUrl,
+    Expression<int>? textId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (collectionId != null) 'collection_id': collectionId,
+      if (chapterOrder != null) 'chapter_order': chapterOrder,
+      if (title != null) 'title': title,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (textId != null) 'text_id': textId,
+    });
+  }
+
+  CollectionChaptersCompanion copyWith({
+    Value<int>? id,
+    Value<int>? collectionId,
+    Value<int>? chapterOrder,
+    Value<String>? title,
+    Value<String?>? sourceUrl,
+    Value<int?>? textId,
+  }) {
+    return CollectionChaptersCompanion(
+      id: id ?? this.id,
+      collectionId: collectionId ?? this.collectionId,
+      chapterOrder: chapterOrder ?? this.chapterOrder,
+      title: title ?? this.title,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      textId: textId ?? this.textId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (collectionId.present) {
+      map['collection_id'] = Variable<int>(collectionId.value);
+    }
+    if (chapterOrder.present) {
+      map['chapter_order'] = Variable<int>(chapterOrder.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (textId.present) {
+      map['text_id'] = Variable<int>(textId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionChaptersCompanion(')
+          ..write('id: $id, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('chapterOrder: $chapterOrder, ')
+          ..write('title: $title, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('textId: $textId')
           ..write(')'))
         .toString();
   }
@@ -2584,6 +4560,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $LanguagesTable languages = $LanguagesTable(this);
   late final $TextsTable texts = $TextsTable(this);
+  late final $CollectionsTable collections = $CollectionsTable(this);
+  late final $CollectionChaptersTable collectionChapters =
+      $CollectionChaptersTable(this);
   late final $TestSessionsTable testSessions = $TestSessionsTable(this);
   late final $AttemptItemsTable attemptItems = $AttemptItemsTable(this);
   @override
@@ -2593,6 +4572,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     languages,
     texts,
+    collections,
+    collectionChapters,
     testSessions,
     attemptItems,
   ];
@@ -2791,6 +4772,14 @@ typedef $$TextsTableCreateCompanionBuilder =
       Value<String?> author,
       required String license,
       Value<bool> isFavorite,
+      Value<int?> collectionId,
+      Value<int?> chapterOrder,
+      Value<String?> defaultExerciseType,
+      Value<String?> defaultInputMode,
+      Value<String?> defaultDensity,
+      Value<int?> defaultParagraphsPerPart,
+      Value<bool?> defaultInstantFeedback,
+      Value<bool?> defaultCaseSensitive,
       Value<DateTime> createdAt,
       Value<DateTime?> lastPracticedAt,
     });
@@ -2808,6 +4797,14 @@ typedef $$TextsTableUpdateCompanionBuilder =
       Value<String?> author,
       Value<String> license,
       Value<bool> isFavorite,
+      Value<int?> collectionId,
+      Value<int?> chapterOrder,
+      Value<String?> defaultExerciseType,
+      Value<String?> defaultInputMode,
+      Value<String?> defaultDensity,
+      Value<int?> defaultParagraphsPerPart,
+      Value<bool?> defaultInstantFeedback,
+      Value<bool?> defaultCaseSensitive,
       Value<DateTime> createdAt,
       Value<DateTime?> lastPracticedAt,
     });
@@ -2877,6 +4874,46 @@ class $$TextsTableFilterComposer extends Composer<_$AppDatabase, $TextsTable> {
 
   ColumnFilters<bool> get isFavorite => $composableBuilder(
     column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get collectionId => $composableBuilder(
+    column: $table.collectionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chapterOrder => $composableBuilder(
+    column: $table.chapterOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultExerciseType => $composableBuilder(
+    column: $table.defaultExerciseType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultInputMode => $composableBuilder(
+    column: $table.defaultInputMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultDensity => $composableBuilder(
+    column: $table.defaultDensity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultParagraphsPerPart => $composableBuilder(
+    column: $table.defaultParagraphsPerPart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get defaultInstantFeedback => $composableBuilder(
+    column: $table.defaultInstantFeedback,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get defaultCaseSensitive => $composableBuilder(
+    column: $table.defaultCaseSensitive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2960,6 +4997,46 @@ class $$TextsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get collectionId => $composableBuilder(
+    column: $table.collectionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chapterOrder => $composableBuilder(
+    column: $table.chapterOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultExerciseType => $composableBuilder(
+    column: $table.defaultExerciseType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultInputMode => $composableBuilder(
+    column: $table.defaultInputMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultDensity => $composableBuilder(
+    column: $table.defaultDensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultParagraphsPerPart => $composableBuilder(
+    column: $table.defaultParagraphsPerPart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get defaultInstantFeedback => $composableBuilder(
+    column: $table.defaultInstantFeedback,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get defaultCaseSensitive => $composableBuilder(
+    column: $table.defaultCaseSensitive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3024,6 +5101,46 @@ class $$TextsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get collectionId => $composableBuilder(
+    column: $table.collectionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get chapterOrder => $composableBuilder(
+    column: $table.chapterOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultExerciseType => $composableBuilder(
+    column: $table.defaultExerciseType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultInputMode => $composableBuilder(
+    column: $table.defaultInputMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultDensity => $composableBuilder(
+    column: $table.defaultDensity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get defaultParagraphsPerPart => $composableBuilder(
+    column: $table.defaultParagraphsPerPart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get defaultInstantFeedback => $composableBuilder(
+    column: $table.defaultInstantFeedback,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get defaultCaseSensitive => $composableBuilder(
+    column: $table.defaultCaseSensitive,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -3073,6 +5190,14 @@ class $$TextsTableTableManager
                 Value<String?> author = const Value.absent(),
                 Value<String> license = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
+                Value<int?> collectionId = const Value.absent(),
+                Value<int?> chapterOrder = const Value.absent(),
+                Value<String?> defaultExerciseType = const Value.absent(),
+                Value<String?> defaultInputMode = const Value.absent(),
+                Value<String?> defaultDensity = const Value.absent(),
+                Value<int?> defaultParagraphsPerPart = const Value.absent(),
+                Value<bool?> defaultInstantFeedback = const Value.absent(),
+                Value<bool?> defaultCaseSensitive = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> lastPracticedAt = const Value.absent(),
               }) => TextsCompanion(
@@ -3088,6 +5213,14 @@ class $$TextsTableTableManager
                 author: author,
                 license: license,
                 isFavorite: isFavorite,
+                collectionId: collectionId,
+                chapterOrder: chapterOrder,
+                defaultExerciseType: defaultExerciseType,
+                defaultInputMode: defaultInputMode,
+                defaultDensity: defaultDensity,
+                defaultParagraphsPerPart: defaultParagraphsPerPart,
+                defaultInstantFeedback: defaultInstantFeedback,
+                defaultCaseSensitive: defaultCaseSensitive,
                 createdAt: createdAt,
                 lastPracticedAt: lastPracticedAt,
               ),
@@ -3105,6 +5238,14 @@ class $$TextsTableTableManager
                 Value<String?> author = const Value.absent(),
                 required String license,
                 Value<bool> isFavorite = const Value.absent(),
+                Value<int?> collectionId = const Value.absent(),
+                Value<int?> chapterOrder = const Value.absent(),
+                Value<String?> defaultExerciseType = const Value.absent(),
+                Value<String?> defaultInputMode = const Value.absent(),
+                Value<String?> defaultDensity = const Value.absent(),
+                Value<int?> defaultParagraphsPerPart = const Value.absent(),
+                Value<bool?> defaultInstantFeedback = const Value.absent(),
+                Value<bool?> defaultCaseSensitive = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> lastPracticedAt = const Value.absent(),
               }) => TextsCompanion.insert(
@@ -3120,6 +5261,14 @@ class $$TextsTableTableManager
                 author: author,
                 license: license,
                 isFavorite: isFavorite,
+                collectionId: collectionId,
+                chapterOrder: chapterOrder,
+                defaultExerciseType: defaultExerciseType,
+                defaultInputMode: defaultInputMode,
+                defaultDensity: defaultDensity,
+                defaultParagraphsPerPart: defaultParagraphsPerPart,
+                defaultInstantFeedback: defaultInstantFeedback,
+                defaultCaseSensitive: defaultCaseSensitive,
                 createdAt: createdAt,
                 lastPracticedAt: lastPracticedAt,
               ),
@@ -3143,6 +5292,701 @@ typedef $$TextsTableProcessedTableManager =
       $$TextsTableUpdateCompanionBuilder,
       (TextEntry, BaseReferences<_$AppDatabase, $TextsTable, TextEntry>),
       TextEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$CollectionsTableCreateCompanionBuilder =
+    CollectionsCompanion Function({
+      Value<int> id,
+      required String languageCode,
+      required String title,
+      Value<String?> description,
+      required String sourceType,
+      required String sourceName,
+      Value<String?> sourceUrl,
+      Value<String?> author,
+      required String license,
+      Value<bool> isFavorite,
+      Value<String?> defaultExerciseType,
+      Value<String?> defaultInputMode,
+      Value<String?> defaultDensity,
+      Value<int?> defaultParagraphsPerPart,
+      Value<bool?> defaultInstantFeedback,
+      Value<bool?> defaultCaseSensitive,
+      Value<DateTime> createdAt,
+      Value<DateTime?> lastPracticedAt,
+    });
+typedef $$CollectionsTableUpdateCompanionBuilder =
+    CollectionsCompanion Function({
+      Value<int> id,
+      Value<String> languageCode,
+      Value<String> title,
+      Value<String?> description,
+      Value<String> sourceType,
+      Value<String> sourceName,
+      Value<String?> sourceUrl,
+      Value<String?> author,
+      Value<String> license,
+      Value<bool> isFavorite,
+      Value<String?> defaultExerciseType,
+      Value<String?> defaultInputMode,
+      Value<String?> defaultDensity,
+      Value<int?> defaultParagraphsPerPart,
+      Value<bool?> defaultInstantFeedback,
+      Value<bool?> defaultCaseSensitive,
+      Value<DateTime> createdAt,
+      Value<DateTime?> lastPracticedAt,
+    });
+
+class $$CollectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CollectionsTable> {
+  $$CollectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get author => $composableBuilder(
+    column: $table.author,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultExerciseType => $composableBuilder(
+    column: $table.defaultExerciseType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultInputMode => $composableBuilder(
+    column: $table.defaultInputMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultDensity => $composableBuilder(
+    column: $table.defaultDensity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultParagraphsPerPart => $composableBuilder(
+    column: $table.defaultParagraphsPerPart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get defaultInstantFeedback => $composableBuilder(
+    column: $table.defaultInstantFeedback,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get defaultCaseSensitive => $composableBuilder(
+    column: $table.defaultCaseSensitive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastPracticedAt => $composableBuilder(
+    column: $table.lastPracticedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CollectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CollectionsTable> {
+  $$CollectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get author => $composableBuilder(
+    column: $table.author,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get license => $composableBuilder(
+    column: $table.license,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultExerciseType => $composableBuilder(
+    column: $table.defaultExerciseType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultInputMode => $composableBuilder(
+    column: $table.defaultInputMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultDensity => $composableBuilder(
+    column: $table.defaultDensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultParagraphsPerPart => $composableBuilder(
+    column: $table.defaultParagraphsPerPart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get defaultInstantFeedback => $composableBuilder(
+    column: $table.defaultInstantFeedback,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get defaultCaseSensitive => $composableBuilder(
+    column: $table.defaultCaseSensitive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastPracticedAt => $composableBuilder(
+    column: $table.lastPracticedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CollectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CollectionsTable> {
+  $$CollectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => column);
+
+  GeneratedColumn<String> get license =>
+      $composableBuilder(column: $table.license, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultExerciseType => $composableBuilder(
+    column: $table.defaultExerciseType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultInputMode => $composableBuilder(
+    column: $table.defaultInputMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultDensity => $composableBuilder(
+    column: $table.defaultDensity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get defaultParagraphsPerPart => $composableBuilder(
+    column: $table.defaultParagraphsPerPart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get defaultInstantFeedback => $composableBuilder(
+    column: $table.defaultInstantFeedback,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get defaultCaseSensitive => $composableBuilder(
+    column: $table.defaultCaseSensitive,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastPracticedAt => $composableBuilder(
+    column: $table.lastPracticedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CollectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CollectionsTable,
+          CollectionEntry,
+          $$CollectionsTableFilterComposer,
+          $$CollectionsTableOrderingComposer,
+          $$CollectionsTableAnnotationComposer,
+          $$CollectionsTableCreateCompanionBuilder,
+          $$CollectionsTableUpdateCompanionBuilder,
+          (
+            CollectionEntry,
+            BaseReferences<_$AppDatabase, $CollectionsTable, CollectionEntry>,
+          ),
+          CollectionEntry,
+          PrefetchHooks Function()
+        > {
+  $$CollectionsTableTableManager(_$AppDatabase db, $CollectionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CollectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CollectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CollectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> languageCode = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> sourceType = const Value.absent(),
+                Value<String> sourceName = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<String?> author = const Value.absent(),
+                Value<String> license = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<String?> defaultExerciseType = const Value.absent(),
+                Value<String?> defaultInputMode = const Value.absent(),
+                Value<String?> defaultDensity = const Value.absent(),
+                Value<int?> defaultParagraphsPerPart = const Value.absent(),
+                Value<bool?> defaultInstantFeedback = const Value.absent(),
+                Value<bool?> defaultCaseSensitive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> lastPracticedAt = const Value.absent(),
+              }) => CollectionsCompanion(
+                id: id,
+                languageCode: languageCode,
+                title: title,
+                description: description,
+                sourceType: sourceType,
+                sourceName: sourceName,
+                sourceUrl: sourceUrl,
+                author: author,
+                license: license,
+                isFavorite: isFavorite,
+                defaultExerciseType: defaultExerciseType,
+                defaultInputMode: defaultInputMode,
+                defaultDensity: defaultDensity,
+                defaultParagraphsPerPart: defaultParagraphsPerPart,
+                defaultInstantFeedback: defaultInstantFeedback,
+                defaultCaseSensitive: defaultCaseSensitive,
+                createdAt: createdAt,
+                lastPracticedAt: lastPracticedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String languageCode,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required String sourceType,
+                required String sourceName,
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<String?> author = const Value.absent(),
+                required String license,
+                Value<bool> isFavorite = const Value.absent(),
+                Value<String?> defaultExerciseType = const Value.absent(),
+                Value<String?> defaultInputMode = const Value.absent(),
+                Value<String?> defaultDensity = const Value.absent(),
+                Value<int?> defaultParagraphsPerPart = const Value.absent(),
+                Value<bool?> defaultInstantFeedback = const Value.absent(),
+                Value<bool?> defaultCaseSensitive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> lastPracticedAt = const Value.absent(),
+              }) => CollectionsCompanion.insert(
+                id: id,
+                languageCode: languageCode,
+                title: title,
+                description: description,
+                sourceType: sourceType,
+                sourceName: sourceName,
+                sourceUrl: sourceUrl,
+                author: author,
+                license: license,
+                isFavorite: isFavorite,
+                defaultExerciseType: defaultExerciseType,
+                defaultInputMode: defaultInputMode,
+                defaultDensity: defaultDensity,
+                defaultParagraphsPerPart: defaultParagraphsPerPart,
+                defaultInstantFeedback: defaultInstantFeedback,
+                defaultCaseSensitive: defaultCaseSensitive,
+                createdAt: createdAt,
+                lastPracticedAt: lastPracticedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CollectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CollectionsTable,
+      CollectionEntry,
+      $$CollectionsTableFilterComposer,
+      $$CollectionsTableOrderingComposer,
+      $$CollectionsTableAnnotationComposer,
+      $$CollectionsTableCreateCompanionBuilder,
+      $$CollectionsTableUpdateCompanionBuilder,
+      (
+        CollectionEntry,
+        BaseReferences<_$AppDatabase, $CollectionsTable, CollectionEntry>,
+      ),
+      CollectionEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$CollectionChaptersTableCreateCompanionBuilder =
+    CollectionChaptersCompanion Function({
+      Value<int> id,
+      required int collectionId,
+      required int chapterOrder,
+      required String title,
+      Value<String?> sourceUrl,
+      Value<int?> textId,
+    });
+typedef $$CollectionChaptersTableUpdateCompanionBuilder =
+    CollectionChaptersCompanion Function({
+      Value<int> id,
+      Value<int> collectionId,
+      Value<int> chapterOrder,
+      Value<String> title,
+      Value<String?> sourceUrl,
+      Value<int?> textId,
+    });
+
+class $$CollectionChaptersTableFilterComposer
+    extends Composer<_$AppDatabase, $CollectionChaptersTable> {
+  $$CollectionChaptersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get collectionId => $composableBuilder(
+    column: $table.collectionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chapterOrder => $composableBuilder(
+    column: $table.chapterOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get textId => $composableBuilder(
+    column: $table.textId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CollectionChaptersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CollectionChaptersTable> {
+  $$CollectionChaptersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get collectionId => $composableBuilder(
+    column: $table.collectionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chapterOrder => $composableBuilder(
+    column: $table.chapterOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get textId => $composableBuilder(
+    column: $table.textId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CollectionChaptersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CollectionChaptersTable> {
+  $$CollectionChaptersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get collectionId => $composableBuilder(
+    column: $table.collectionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get chapterOrder => $composableBuilder(
+    column: $table.chapterOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  GeneratedColumn<int> get textId =>
+      $composableBuilder(column: $table.textId, builder: (column) => column);
+}
+
+class $$CollectionChaptersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CollectionChaptersTable,
+          CollectionChapter,
+          $$CollectionChaptersTableFilterComposer,
+          $$CollectionChaptersTableOrderingComposer,
+          $$CollectionChaptersTableAnnotationComposer,
+          $$CollectionChaptersTableCreateCompanionBuilder,
+          $$CollectionChaptersTableUpdateCompanionBuilder,
+          (
+            CollectionChapter,
+            BaseReferences<
+              _$AppDatabase,
+              $CollectionChaptersTable,
+              CollectionChapter
+            >,
+          ),
+          CollectionChapter,
+          PrefetchHooks Function()
+        > {
+  $$CollectionChaptersTableTableManager(
+    _$AppDatabase db,
+    $CollectionChaptersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CollectionChaptersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CollectionChaptersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CollectionChaptersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> collectionId = const Value.absent(),
+                Value<int> chapterOrder = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<int?> textId = const Value.absent(),
+              }) => CollectionChaptersCompanion(
+                id: id,
+                collectionId: collectionId,
+                chapterOrder: chapterOrder,
+                title: title,
+                sourceUrl: sourceUrl,
+                textId: textId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int collectionId,
+                required int chapterOrder,
+                required String title,
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<int?> textId = const Value.absent(),
+              }) => CollectionChaptersCompanion.insert(
+                id: id,
+                collectionId: collectionId,
+                chapterOrder: chapterOrder,
+                title: title,
+                sourceUrl: sourceUrl,
+                textId: textId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CollectionChaptersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CollectionChaptersTable,
+      CollectionChapter,
+      $$CollectionChaptersTableFilterComposer,
+      $$CollectionChaptersTableOrderingComposer,
+      $$CollectionChaptersTableAnnotationComposer,
+      $$CollectionChaptersTableCreateCompanionBuilder,
+      $$CollectionChaptersTableUpdateCompanionBuilder,
+      (
+        CollectionChapter,
+        BaseReferences<
+          _$AppDatabase,
+          $CollectionChaptersTable,
+          CollectionChapter
+        >,
+      ),
+      CollectionChapter,
       PrefetchHooks Function()
     >;
 typedef $$TestSessionsTableCreateCompanionBuilder =
@@ -3829,6 +6673,10 @@ class $AppDatabaseManager {
       $$LanguagesTableTableManager(_db, _db.languages);
   $$TextsTableTableManager get texts =>
       $$TextsTableTableManager(_db, _db.texts);
+  $$CollectionsTableTableManager get collections =>
+      $$CollectionsTableTableManager(_db, _db.collections);
+  $$CollectionChaptersTableTableManager get collectionChapters =>
+      $$CollectionChaptersTableTableManager(_db, _db.collectionChapters);
   $$TestSessionsTableTableManager get testSessions =>
       $$TestSessionsTableTableManager(_db, _db.testSessions);
   $$AttemptItemsTableTableManager get attemptItems =>

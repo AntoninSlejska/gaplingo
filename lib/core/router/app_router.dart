@@ -6,6 +6,7 @@ import '../../domain/models/exercise_config.dart';
 import '../../features/discover/presentation/discover_screen.dart';
 import '../../features/exercise/presentation/exercise_runner_screen.dart';
 import '../../features/exercise/presentation/results_screen.dart';
+import '../../features/library/presentation/collection_detail_screen.dart';
 import '../../features/library/presentation/edit_text_screen.dart';
 import '../../features/library/presentation/import_text_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
@@ -82,7 +83,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/import-text',
-        builder: (context, state) => const ImportTextScreen(),
+        builder: (context, state) {
+          final collectionId = int.tryParse(
+            state.uri.queryParameters['collectionId'] ?? '',
+          );
+          return ImportTextScreen(initialCollectionId: collectionId);
+        },
+      ),
+      GoRoute(
+        path: '/collection/:collectionId',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['collectionId']!);
+          return CollectionDetailScreen(collectionId: id);
+        },
       ),
       GoRoute(
         path: '/edit-text/:textId',
