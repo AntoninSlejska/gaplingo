@@ -3,7 +3,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/AntoninSlejska/gaplingo?include_prereleases&label=release)](https://github.com/AntoninSlejska/gaplingo/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 
-**GapLingo** is an offline-first Flutter language-learning app for Android and iOS that turns open-licensed texts into interactive language exercises. It is the modern mobile successor to [text2test](https://github.com/AntoninSlejska/text2test).
+**GapLingo** is an offline-first Flutter language-learning app for Android and iOS that turns open-licensed texts into interactive language exercises.
 
 ## Try & Download (Web, Android, iOS)
 
