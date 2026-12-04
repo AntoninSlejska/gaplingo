@@ -199,4 +199,352 @@ void main() {
 
     await db.close();
   });
+
+  test('AppDatabase migrates cleanly from schema v1 -> v4 preserving existing texts', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (rawDb) {
+          rawDb.execute('''
+            CREATE TABLE languages (
+              code TEXT NOT NULL PRIMARY KEY,
+              native_name TEXT NOT NULL,
+              english_name TEXT NOT NULL,
+              is_enabled INTEGER NOT NULL DEFAULT 1
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE texts (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              language_code TEXT NOT NULL REFERENCES languages (code),
+              title TEXT NOT NULL,
+              body TEXT NOT NULL,
+              cefr_level TEXT NOT NULL,
+              word_count INTEGER NOT NULL,
+              source_type TEXT NOT NULL,
+              source_name TEXT NOT NULL,
+              source_url TEXT NULL,
+              author TEXT NULL,
+              license TEXT NOT NULL,
+              is_favorite INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              last_practiced_at INTEGER NULL,
+              UNIQUE (language_code, source_url)
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE test_sessions (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              text_id INTEGER NOT NULL REFERENCES texts (id) ON DELETE CASCADE,
+              language_code TEXT NOT NULL,
+              exercise_type TEXT NOT NULL,
+              input_mode TEXT NOT NULL,
+              density TEXT NOT NULL,
+              cefr_level TEXT NOT NULL,
+              status TEXT NOT NULL,
+              total_items INTEGER NOT NULL,
+              correct_first_try INTEGER NOT NULL,
+              correct_final INTEGER NOT NULL,
+              hints_used INTEGER NOT NULL DEFAULT 0,
+              duration_seconds INTEGER NOT NULL DEFAULT 0,
+              snapshot_json TEXT NOT NULL,
+              started_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              completed_at INTEGER NULL
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE attempt_items (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              session_id INTEGER NOT NULL REFERENCES test_sessions (id) ON DELETE CASCADE,
+              item_index INTEGER NOT NULL,
+              expected_answer TEXT NOT NULL,
+              user_answer TEXT NOT NULL,
+              is_correct INTEGER NOT NULL,
+              used_hint INTEGER NOT NULL DEFAULT 0,
+              attempts_count INTEGER NOT NULL DEFAULT 1
+            );
+          ''');
+          rawDb.execute(
+            "INSERT INTO languages (code, native_name, english_name) VALUES ('en', 'English', 'English');",
+          );
+          rawDb.execute(
+            "INSERT INTO texts (language_code, title, body, cefr_level, word_count, source_type, source_name, license) VALUES ('en', 'Pre-upgrade Text', 'Hello world in an older database.', 'b1', 6, 'user', 'Personal', 'Private');",
+          );
+          rawDb.execute('PRAGMA user_version = 1;');
+        },
+      ),
+    );
+
+    final texts = await db.getAllTexts();
+    expect(texts.single.title, 'Pre-upgrade Text');
+
+    final colId = await db.createUserCollection(
+      languageCode: 'en',
+      title: 'Upgraded Collection',
+    );
+    await db.updateCollectionSettings(
+      collectionId: colId,
+      defaultExerciseType: 'prepositions',
+      defaultParagraphsPerPart: 2,
+    );
+    await db.updateTextSettings(
+      textId: texts.single.id,
+      defaultExerciseType: 'articles',
+      defaultInputMode: 'typeIn',
+    );
+
+    final col = await db.getCollectionById(colId);
+    final updatedText = await db.getTextById(texts.single.id);
+    expect(col!.defaultExerciseType, 'prepositions');
+    expect(col.defaultParagraphsPerPart, 2);
+    expect(updatedText!.defaultExerciseType, 'articles');
+    expect(updatedText.defaultInputMode, 'typeIn');
+
+    await db.close();
+  });
+
+  test('AppDatabase recovers cleanly when user_version is 1 but v2/v3 tables or columns already exist', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (rawDb) {
+          rawDb.execute('''
+            CREATE TABLE languages (
+              code TEXT NOT NULL PRIMARY KEY,
+              native_name TEXT NOT NULL,
+              english_name TEXT NOT NULL,
+              is_enabled INTEGER NOT NULL DEFAULT 1
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE collections (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              language_code TEXT NOT NULL REFERENCES languages (code),
+              title TEXT NOT NULL,
+              description TEXT NULL,
+              source_type TEXT NOT NULL,
+              source_name TEXT NOT NULL,
+              source_url TEXT NULL,
+              author TEXT NULL,
+              license TEXT NOT NULL,
+              is_favorite INTEGER NOT NULL DEFAULT 0,
+              default_exercise_type TEXT NULL,
+              default_input_mode TEXT NULL,
+              default_density TEXT NULL,
+              default_paragraphs_per_part INTEGER NULL,
+              default_instant_feedback INTEGER NULL,
+              default_case_sensitive INTEGER NULL,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              last_practiced_at INTEGER NULL,
+              UNIQUE (language_code, source_url)
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE texts (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              language_code TEXT NOT NULL REFERENCES languages (code),
+              title TEXT NOT NULL,
+              body TEXT NOT NULL,
+              cefr_level TEXT NOT NULL,
+              word_count INTEGER NOT NULL,
+              source_type TEXT NOT NULL,
+              source_name TEXT NOT NULL,
+              source_url TEXT NULL,
+              author TEXT NULL,
+              license TEXT NOT NULL,
+              is_favorite INTEGER NOT NULL DEFAULT 0,
+              collection_id INTEGER NULL REFERENCES collections (id) ON DELETE CASCADE,
+              chapter_order INTEGER NULL,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              last_practiced_at INTEGER NULL,
+              UNIQUE (language_code, source_url)
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE collection_chapters (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              collection_id INTEGER NOT NULL REFERENCES collections (id) ON DELETE CASCADE,
+              chapter_order INTEGER NOT NULL,
+              title TEXT NOT NULL,
+              source_url TEXT NULL,
+              text_id INTEGER NULL REFERENCES texts (id) ON DELETE SET NULL
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE test_sessions (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              text_id INTEGER NOT NULL REFERENCES texts (id) ON DELETE CASCADE,
+              language_code TEXT NOT NULL,
+              exercise_type TEXT NOT NULL,
+              input_mode TEXT NOT NULL,
+              density TEXT NOT NULL,
+              cefr_level TEXT NOT NULL,
+              status TEXT NOT NULL,
+              total_items INTEGER NOT NULL,
+              correct_first_try INTEGER NOT NULL,
+              correct_final INTEGER NOT NULL,
+              hints_used INTEGER NOT NULL DEFAULT 0,
+              duration_seconds INTEGER NOT NULL DEFAULT 0,
+              snapshot_json TEXT NOT NULL,
+              started_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              completed_at INTEGER NULL
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE attempt_items (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              session_id INTEGER NOT NULL REFERENCES test_sessions (id) ON DELETE CASCADE,
+              item_index INTEGER NOT NULL,
+              expected_answer TEXT NOT NULL,
+              user_answer TEXT NOT NULL,
+              is_correct INTEGER NOT NULL,
+              used_hint INTEGER NOT NULL DEFAULT 0,
+              attempts_count INTEGER NOT NULL DEFAULT 1
+            );
+          ''');
+          rawDb.execute(
+            "INSERT INTO languages (code, native_name, english_name) VALUES ('en', 'English', 'English');",
+          );
+          rawDb.execute(
+            "INSERT INTO texts (language_code, title, body, cefr_level, word_count, source_type, source_name, license) VALUES ('en', 'Recovered Text', 'Existing saved text remains intact.', 'b1', 5, 'user', 'Personal', 'Private');",
+          );
+          rawDb.execute('PRAGMA user_version = 1;');
+        },
+      ),
+    );
+
+    final texts = await db.getAllTexts();
+    expect(texts.single.title, 'Recovered Text');
+
+    await db.updateTextSettings(
+      textId: texts.single.id,
+      defaultExerciseType: 'prepositions',
+    );
+    expect((await db.getTextById(texts.single.id))!.defaultExerciseType, 'prepositions');
+
+    await db.close();
+  });
+
+  test('AppDatabase migrates cleanly from schema v2 -> v4 preserving collections and texts', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (rawDb) {
+          rawDb.execute('''
+            CREATE TABLE languages (
+              code TEXT NOT NULL PRIMARY KEY,
+              native_name TEXT NOT NULL,
+              english_name TEXT NOT NULL,
+              is_enabled INTEGER NOT NULL DEFAULT 1
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE collections (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              language_code TEXT NOT NULL REFERENCES languages (code),
+              title TEXT NOT NULL,
+              description TEXT NULL,
+              source_type TEXT NOT NULL,
+              source_name TEXT NOT NULL,
+              source_url TEXT NULL,
+              author TEXT NULL,
+              license TEXT NOT NULL,
+              is_favorite INTEGER NOT NULL DEFAULT 0,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              last_practiced_at INTEGER NULL,
+              UNIQUE (language_code, source_url)
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE texts (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              language_code TEXT NOT NULL REFERENCES languages (code),
+              title TEXT NOT NULL,
+              body TEXT NOT NULL,
+              cefr_level TEXT NOT NULL,
+              word_count INTEGER NOT NULL,
+              source_type TEXT NOT NULL,
+              source_name TEXT NOT NULL,
+              source_url TEXT NULL,
+              author TEXT NULL,
+              license TEXT NOT NULL,
+              is_favorite INTEGER NOT NULL DEFAULT 0,
+              collection_id INTEGER NULL REFERENCES collections (id) ON DELETE CASCADE,
+              chapter_order INTEGER NULL,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              last_practiced_at INTEGER NULL,
+              UNIQUE (language_code, source_url)
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE collection_chapters (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              collection_id INTEGER NOT NULL REFERENCES collections (id) ON DELETE CASCADE,
+              chapter_order INTEGER NOT NULL,
+              title TEXT NOT NULL,
+              source_url TEXT NULL,
+              text_id INTEGER NULL REFERENCES texts (id) ON DELETE SET NULL
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE test_sessions (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              text_id INTEGER NOT NULL REFERENCES texts (id) ON DELETE CASCADE,
+              language_code TEXT NOT NULL,
+              exercise_type TEXT NOT NULL,
+              input_mode TEXT NOT NULL,
+              density TEXT NOT NULL,
+              cefr_level TEXT NOT NULL,
+              status TEXT NOT NULL,
+              total_items INTEGER NOT NULL,
+              correct_first_try INTEGER NOT NULL,
+              correct_final INTEGER NOT NULL,
+              hints_used INTEGER NOT NULL DEFAULT 0,
+              duration_seconds INTEGER NOT NULL DEFAULT 0,
+              snapshot_json TEXT NOT NULL,
+              started_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              completed_at INTEGER NULL
+            );
+          ''');
+          rawDb.execute('''
+            CREATE TABLE attempt_items (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              session_id INTEGER NOT NULL REFERENCES test_sessions (id) ON DELETE CASCADE,
+              item_index INTEGER NOT NULL,
+              expected_answer TEXT NOT NULL,
+              user_answer TEXT NOT NULL,
+              is_correct INTEGER NOT NULL,
+              used_hint INTEGER NOT NULL DEFAULT 0,
+              attempts_count INTEGER NOT NULL DEFAULT 1
+            );
+          ''');
+          rawDb.execute(
+            "INSERT INTO languages (code, native_name, english_name) VALUES ('en', 'English', 'English');",
+          );
+          rawDb.execute(
+            "INSERT INTO collections (language_code, title, source_type, source_name, license) VALUES ('en', 'V2 Book', 'user', 'Custom Collection', 'Private');",
+          );
+          rawDb.execute(
+            "INSERT INTO texts (language_code, title, body, cefr_level, word_count, source_type, source_name, license, collection_id, chapter_order) VALUES ('en', 'V2 Chapter 1', 'Chapter content from schema v2.', 'b1', 5, 'user', 'Custom Collection', 'Private', 1, 0);",
+          );
+          rawDb.execute('PRAGMA user_version = 2;');
+        },
+      ),
+    );
+
+    final cols = await db.getAllCollections();
+    final texts = await db.getAllTexts();
+    expect(cols.single.title, 'V2 Book');
+    expect(texts.single.title, 'V2 Chapter 1');
+
+    await db.updateCollectionSettings(
+      collectionId: cols.single.id,
+      defaultExerciseType: 'missingWords',
+    );
+    await db.updateTextSettings(
+      textId: texts.single.id,
+      defaultDensity: 'light',
+    );
+    expect((await db.getCollectionById(cols.single.id))!.defaultExerciseType, 'missingWords');
+    expect((await db.getTextById(texts.single.id))!.defaultDensity, 'light');
+
+    await db.close();
+  });
 }

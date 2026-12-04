@@ -139,10 +139,15 @@ class AppDatabase extends _$AppDatabase {
         },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
-            await m.createTable(collections);
-            await m.createTable(collectionChapters);
-            await m.addColumn(texts, texts.collectionId);
-            await m.addColumn(texts, texts.chapterOrder);
+            if (!(await _tableExists('collections'))) {
+              await m.createTable(collections);
+            }
+            if (!(await _tableExists('collection_chapters'))) {
+              await m.createTable(collectionChapters);
+            }
+            final textCols = await _columnNames('texts');
+            await _addColumnIfMissing(m, texts, texts.collectionId, textCols);
+            await _addColumnIfMissing(m, texts, texts.chapterOrder, textCols);
             await customStatement(
               'CREATE INDEX IF NOT EXISTS idx_collections_lang ON collections (language_code);',
             );
@@ -151,26 +156,65 @@ class AppDatabase extends _$AppDatabase {
             );
           }
           if (from < 3) {
-            await m.addColumn(collections, collections.defaultExerciseType);
-            await m.addColumn(collections, collections.defaultInputMode);
-            await m.addColumn(collections, collections.defaultDensity);
-            await m.addColumn(collections, collections.defaultParagraphsPerPart);
-            await m.addColumn(collections, collections.defaultInstantFeedback);
-            await m.addColumn(collections, collections.defaultCaseSensitive);
+            final colCols = await _columnNames('collections');
+            await _addColumnIfMissing(
+                m, collections, collections.defaultExerciseType, colCols);
+            await _addColumnIfMissing(
+                m, collections, collections.defaultInputMode, colCols);
+            await _addColumnIfMissing(
+                m, collections, collections.defaultDensity, colCols);
+            await _addColumnIfMissing(
+                m, collections, collections.defaultParagraphsPerPart, colCols);
+            await _addColumnIfMissing(
+                m, collections, collections.defaultInstantFeedback, colCols);
+            await _addColumnIfMissing(
+                m, collections, collections.defaultCaseSensitive, colCols);
           }
           if (from < 4) {
-            await m.addColumn(texts, texts.defaultExerciseType);
-            await m.addColumn(texts, texts.defaultInputMode);
-            await m.addColumn(texts, texts.defaultDensity);
-            await m.addColumn(texts, texts.defaultParagraphsPerPart);
-            await m.addColumn(texts, texts.defaultInstantFeedback);
-            await m.addColumn(texts, texts.defaultCaseSensitive);
+            final textCols = await _columnNames('texts');
+            await _addColumnIfMissing(
+                m, texts, texts.defaultExerciseType, textCols);
+            await _addColumnIfMissing(
+                m, texts, texts.defaultInputMode, textCols);
+            await _addColumnIfMissing(
+                m, texts, texts.defaultDensity, textCols);
+            await _addColumnIfMissing(
+                m, texts, texts.defaultParagraphsPerPart, textCols);
+            await _addColumnIfMissing(
+                m, texts, texts.defaultInstantFeedback, textCols);
+            await _addColumnIfMissing(
+                m, texts, texts.defaultCaseSensitive, textCols);
           }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON;');
         },
       );
+
+  Future<bool> _tableExists(String tableName) async {
+    final rows = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(tableName)],
+    ).get();
+    return rows.isNotEmpty;
+  }
+
+  Future<Set<String>> _columnNames(String tableName) async {
+    final rows = await customSelect('PRAGMA table_info("$tableName")').get();
+    return rows.map((r) => r.read<String>('name')).toSet();
+  }
+
+  Future<void> _addColumnIfMissing<T extends Table>(
+    Migrator m,
+    TableInfo<T, dynamic> table,
+    GeneratedColumn column,
+    Set<String> existingColumns,
+  ) async {
+    if (!existingColumns.contains(column.name)) {
+      await m.addColumn(table, column);
+      existingColumns.add(column.name);
+    }
+  }
 
   // --- Languages ---
 
