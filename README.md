@@ -18,7 +18,7 @@
 ## What You Can Do
 
 - **Practice German and English** (with a German or English app interface) using built-in texts from **A1 to C2**.
-- **Discover & save** free articles and multi-chapter books from Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, and Global Voices (with **Load More** pagination) — or paste your own text, fetch from a URL, and edit saved texts anytime.
+- **Discover & save** free articles and multi-chapter books from Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, and Global Voices — or paste your own text, fetch from a URL, and edit saved texts anytime.
 - **Organize books & texts in Collections**: Save Wikisource books with their table of contents, create custom collections, download chapters individually or all at once, customize exercise defaults per collection or per chapter, and start exercises directly.
 - **Tap any word** while reading or during an exercise to see its **Wiktionary definition** (and click linked words inside definitions to keep exploring).
 - **Practice with 5 exercises**: Articles, Prepositions, Missing Words, Paragraph Order, and Sentence Word Order — with beginner-friendly Multiple Choice, Word Bank, Type-in, and Hints.
