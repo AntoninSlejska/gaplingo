@@ -284,7 +284,7 @@ jobs:
           RAW_PAGE_URL="${{ needs.deploy-web.outputs.page_url }}"
           WEB_URL="${RAW_PAGE_URL/http:\/\//https:\/\/}"
           if [[ -z "${WEB_URL}" ]]; then
-            WEB_URL="https://lebenslauf.slejska.eu/gaplingo/"
+            WEB_URL="https://www.slejska.eu/gaplingo/"
           fi
 
           PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${VERSION_TAG}^" 2>/dev/null || true)"
