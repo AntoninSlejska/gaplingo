@@ -76,6 +76,7 @@ class _WiktionaryDefinitionSheetState
   List<String> _audioUrls = const [];
   bool _audioLoading = false;
   bool _audioPlaying = false;
+  late final PronunciationPlayer _player;
   StreamSubscription<bool>? _playingSub;
   int _requestId = 0;
 
@@ -84,8 +85,8 @@ class _WiktionaryDefinitionSheetState
   @override
   void initState() {
     super.initState();
-    _playingSub =
-        ref.read(pronunciationPlayerProvider).playingStream.listen((playing) {
+    _player = ref.read(pronunciationPlayerProvider);
+    _playingSub = _player.playingStream.listen((playing) {
       if (mounted) {
         setState(() => _audioPlaying = playing);
       }
@@ -96,6 +97,7 @@ class _WiktionaryDefinitionSheetState
   @override
   void dispose() {
     _playingSub?.cancel();
+    unawaited(_player.stop());
     _scrollController.dispose();
     super.dispose();
   }
@@ -105,7 +107,7 @@ class _WiktionaryDefinitionSheetState
     final requestId = ++_requestId;
     final target = _current;
 
-    unawaited(ref.read(pronunciationPlayerProvider).stop());
+    unawaited(_player.stop());
 
     setState(() {
       _loading = true;
@@ -173,14 +175,13 @@ class _WiktionaryDefinitionSheetState
 
   Future<void> _toggleAudioPlayback() async {
     if (_audioUrls.isEmpty || _audioLoading) return;
-    final player = ref.read(pronunciationPlayerProvider);
     if (_audioPlaying) {
-      await player.stop();
+      await _player.stop();
       return;
     }
 
     setState(() => _audioLoading = true);
-    final ok = await player.play(_audioUrls);
+    final ok = await _player.play(_audioUrls);
     if (!mounted) return;
     setState(() => _audioLoading = false);
     if (!ok) {
@@ -238,6 +239,7 @@ class _WiktionaryDefinitionSheetState
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(pronunciationPlayerProvider);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final readingTheme = context.readingTheme;

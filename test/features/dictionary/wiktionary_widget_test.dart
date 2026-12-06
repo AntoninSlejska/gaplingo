@@ -45,6 +45,8 @@ class _TestHttpAdapter implements HttpClientAdapter {
 class _FakePronunciationPlayer implements PronunciationPlayer {
   final List<List<String>> playCalls = [];
   int stopCalls = 0;
+  bool disposed = false;
+  int disposeCount = 0;
   bool nextPlayResult = true;
   final StreamController<bool> _controller = StreamController<bool>.broadcast();
 
@@ -54,6 +56,10 @@ class _FakePronunciationPlayer implements PronunciationPlayer {
   @override
   Future<bool> play(List<String> candidateUrls) async {
     playCalls.add(candidateUrls);
+    await Future<void>.delayed(Duration.zero);
+    if (disposed || _controller.isClosed) {
+      return false;
+    }
     if (nextPlayResult) {
       _controller.add(true);
     }
@@ -63,13 +69,16 @@ class _FakePronunciationPlayer implements PronunciationPlayer {
   @override
   Future<void> stop() async {
     stopCalls++;
-    if (!_controller.isClosed) {
+    if (!disposed && !_controller.isClosed) {
       _controller.add(false);
     }
   }
 
   @override
   void dispose() {
+    if (disposed) return;
+    disposed = true;
+    disposeCount++;
     unawaited(_controller.close());
   }
 }
@@ -622,7 +631,7 @@ void main() {
 
     expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
     await tester.tap(find.byIcon(Icons.volume_up_rounded));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(
       fakePlayer.playCalls.single,
@@ -633,7 +642,7 @@ void main() {
     expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.stop_rounded));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(fakePlayer.stopCalls, greaterThanOrEqualTo(1));
     expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
 
@@ -658,5 +667,107 @@ void main() {
     );
     expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
     expect(find.byIcon(Icons.stop_rounded), findsNothing);
+  });
+
+  testWidgets(
+      'pronunciation player stays alive across async playback and stops cleanly on dismiss',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+    late _FakePronunciationPlayer createdPlayer;
+
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        final path = options.uri.path;
+        final page = options.uri.queryParameters['page'];
+        if (path.endsWith('/water')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'en': [
+                {
+                  'partOfSpeech': 'Noun',
+                  'definitions': [
+                    {'definition': 'A clear liquid.'},
+                  ],
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        if (path.endsWith('/w/api.php') && page == 'water') {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': 'water',
+                'text': '''
+<h2>English</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/b/bd/En-us-water.ogg/En-us-water.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString('{}', 404);
+      });
+
+    final service = WiktionaryService(dio: dio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          wiktionaryServiceProvider.overrideWithValue(service),
+          pronunciationPlayerProvider.overrideWith((ref) {
+            final player = _FakePronunciationPlayer();
+            createdPlayer = player;
+            ref.onDispose(player.dispose);
+            return player;
+          }),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const Scaffold(
+            body: WiktionaryDefinitionSheet(
+              word: 'water',
+              textLanguageCode: 'en',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(createdPlayer.disposed, isFalse);
+    expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.volume_up_rounded));
+    await tester.pumpAndSettle();
+
+    expect(createdPlayer.disposed, isFalse);
+    expect(createdPlayer.disposeCount, 0);
+    expect(find.text('Could not play pronunciation audio.'), findsNothing);
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+
+    final stopCallsBeforeDismiss = createdPlayer.stopCalls;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+
+    expect(createdPlayer.stopCalls, greaterThan(stopCallsBeforeDismiss));
   });
 }
