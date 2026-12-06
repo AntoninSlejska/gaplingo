@@ -36,10 +36,10 @@
   }
 
   async function checkForUpdate() {
-    if (!currentBuildId) return false;
-    if (updateAvailable) return true;
+    if (!currentBuildId) return 'failed';
+    if (updateAvailable) return 'updateAvailable';
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      return false;
+      return 'failed';
     }
     if (inFlightCheck) return inFlightCheck;
 
@@ -53,16 +53,17 @@
           cache: 'no-store',
           credentials: 'same-origin',
         });
-        if (!response.ok) return updateAvailable;
+        if (!response.ok) return 'failed';
         var html = await response.text();
         var serverBuildId = parseBuildIdFromHtml(html);
-        if (serverBuildId && serverBuildId !== currentBuildId) {
+        if (!serverBuildId) return 'failed';
+        if (serverBuildId !== currentBuildId) {
           markUpdateAvailable(serverBuildId);
-          return true;
+          return 'updateAvailable';
         }
-        return updateAvailable;
+        return 'upToDate';
       } catch (_) {
-        return updateAvailable;
+        return 'failed';
       } finally {
         inFlightCheck = null;
       }
@@ -73,17 +74,23 @@
 
   function waitForWorkerActivation(worker) {
     if (!worker || worker.state === 'activated') {
-      return Promise.resolve();
+      return Promise.resolve('activated');
+    }
+    if (worker.state === 'redundant') {
+      return Promise.resolve('redundant');
     }
     return new Promise(function (resolve) {
       var settled = false;
-      function finish() {
+      function finish(status) {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        resolve();
+        worker.removeEventListener('statechange', onStateChange);
+        resolve(status);
       }
-      var timer = setTimeout(finish, 3000);
+      var timer = setTimeout(function () {
+        finish('timeout');
+      }, 10000);
       function onStateChange() {
         if (worker.state === 'installed') {
           try {
@@ -91,9 +98,10 @@
           } catch (_) {
             // Ignore postMessage failures during shutdown.
           }
-        } else if (worker.state === 'activated' || worker.state === 'redundant') {
-          worker.removeEventListener('statechange', onStateChange);
-          finish();
+        } else if (worker.state === 'activated') {
+          finish('activated');
+        } else if (worker.state === 'redundant') {
+          finish('redundant');
         }
       }
       worker.addEventListener('statechange', onStateChange);
@@ -147,10 +155,13 @@
           await registration.update().catch(function () {});
           var candidate = registration.waiting || registration.installing;
           if (candidate) {
-            await waitForWorkerActivation(candidate);
+            var status = await waitForWorkerActivation(candidate);
+            if (status === 'redundant') {
+              return;
+            }
           }
         } catch (_) {
-          // Proceed to reload even if registration update fails.
+          return;
         }
       } else {
         await clearBuildCaches();

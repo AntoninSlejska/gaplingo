@@ -485,6 +485,7 @@
   "settingsWebAppUpdateChecking": "Checking for web app updates…",
   "settingsWebAppUpdateReady": "New version ready · Reload to update",
   "settingsWebAppUpdating": "Updating GapLingo…",
-  "settingsWebAppUpToDate": "GapLingo is already on the latest deployed web version."
+  "settingsWebAppUpToDate": "GapLingo is already on the latest deployed web version.",
+  "settingsWebAppUpdateCheckFailed": "Could not check for web app updates. Check your connection and try again."
 }
 

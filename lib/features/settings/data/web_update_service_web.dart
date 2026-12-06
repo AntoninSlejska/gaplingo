@@ -12,7 +12,7 @@ extension type _GapLingoPwaUpdateBridge._(JSObject _) implements JSObject {
   external bool isSupported();
   external String? getCurrentBuildId();
   external bool isUpdateAvailable();
-  external JSPromise<JSBoolean> checkForUpdate();
+  external JSPromise<JSString> checkForUpdate();
   external JSPromise<JSAny?> applyUpdate();
 }
 
@@ -67,14 +67,18 @@ class _WebUpdateService implements WebUpdateService {
   Stream<bool> get updateAvailableStream => _controller.stream;
 
   @override
-  Future<bool> checkForUpdate() async {
+  Future<WebUpdateCheckResult> checkForUpdate() async {
     final bridge = _pwaUpdateBridge;
-    if (bridge == null) return false;
+    if (bridge == null) return WebUpdateCheckResult.failed;
     try {
-      final result = await bridge.checkForUpdate().toDart;
-      return result.toDart;
+      final result = (await bridge.checkForUpdate().toDart).toDart;
+      return switch (result) {
+        'updateAvailable' => WebUpdateCheckResult.updateAvailable,
+        'upToDate' => WebUpdateCheckResult.upToDate,
+        _ => WebUpdateCheckResult.failed,
+      };
     } catch (_) {
-      return false;
+      return WebUpdateCheckResult.failed;
     }
   }
 

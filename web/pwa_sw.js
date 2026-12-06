@@ -16,18 +16,22 @@ const MAIN_JS_PATH =
     ? 'main.dart.js'
     : 'main.dart.js?v=' + encodeURIComponent(BUILD_ID);
 
-const CORE_PRECACHE_PATHS = [
+const REQUIRED_PRECACHE_PATHS = [
   './',
   'index.html',
   'manifest.json',
   'favicon.png',
   BOOTSTRAP_PATH,
-];
-
-const WARM_CACHE_PATHS = [
   MAIN_JS_PATH,
   'drift_worker.js',
   'sqlite3.wasm',
+  'assets/AssetManifest.bin',
+  'assets/AssetManifest.bin.json',
+  'assets/FontManifest.json',
+  'assets/assets/language_packs/de.json',
+  'assets/assets/language_packs/en.json',
+  'assets/assets/starter_corpus/de_starter.json',
+  'assets/assets/starter_corpus/en_starter.json',
 ];
 
 function isCacheableResponse(response) {
@@ -35,39 +39,43 @@ function isCacheableResponse(response) {
 }
 
 async function precachePaths(cache, paths) {
-  await Promise.allSettled(
+  await Promise.all(
     paths.map(async (relativePath) => {
       const targetUrl = new URL(relativePath, SCOPE_URL).toString();
       const response = await fetch(targetUrl, {
         cache: 'reload',
         credentials: 'same-origin',
       });
-      if (isCacheableResponse(response)) {
-        await cache.put(targetUrl, response);
+      if (!isCacheableResponse(response)) {
+        throw new Error('Failed to precache ' + relativePath);
       }
+      await cache.put(targetUrl, response);
     })
   );
 }
 
-async function warmAssets() {
-  try {
-    const cache = await caches.open(CACHE_NAME);
-    await Promise.allSettled(
-      WARM_CACHE_PATHS.map(async (relativePath) => {
-        const targetUrl = new URL(relativePath, SCOPE_URL).toString();
-        const existing = await cache.match(targetUrl);
-        if (existing) return;
-        const response = await fetch(targetUrl, {
-          cache: 'no-cache',
-          credentials: 'same-origin',
-        });
-        if (isCacheableResponse(response)) {
-          await cache.put(targetUrl, response);
-        }
-      })
-    );
-  } catch (_) {
-    // Best-effort warming only.
+async function precacheFontsFromManifest(cache) {
+  const manifestUrl = new URL('assets/FontManifest.json', SCOPE_URL).toString();
+  const manifestResponse = await cache.match(manifestUrl);
+  if (!manifestResponse) {
+    throw new Error('Missing cached assets/FontManifest.json');
+  }
+  const families = await manifestResponse.json();
+  if (!Array.isArray(families)) {
+    throw new Error('Invalid FontManifest.json format');
+  }
+  const fontPaths = new Set();
+  for (const family of families) {
+    if (!family || !Array.isArray(family.fonts)) continue;
+    for (const font of family.fonts) {
+      if (font && typeof font.asset === 'string' && font.asset.length > 0) {
+        const assetPath = font.asset.replace(/^\/+/, '');
+        fontPaths.add('assets/' + assetPath);
+      }
+    }
+  }
+  if (fontPaths.size > 0) {
+    await precachePaths(cache, Array.from(fontPaths));
   }
 }
 
@@ -76,11 +84,13 @@ self.addEventListener('install', (event) => {
     (async () => {
       try {
         const cache = await caches.open(CACHE_NAME);
-        await precachePaths(cache, CORE_PRECACHE_PATHS);
-      } catch (_) {
-        // Ignore precache failures so install completes.
+        await precachePaths(cache, REQUIRED_PRECACHE_PATHS);
+        await precacheFontsFromManifest(cache);
+        await self.skipWaiting();
+      } catch (err) {
+        await caches.delete(CACHE_NAME).catch(() => {});
+        throw err;
       }
-      await self.skipWaiting();
     })()
   );
 });
@@ -88,18 +98,13 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      try {
-        const keys = await caches.keys();
-        await Promise.all(
-          keys
-            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        );
-      } catch (_) {
-        // Ignore cache cleanup errors.
-      }
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
       await self.clients.claim();
-      void warmAssets();
     })()
   );
 });

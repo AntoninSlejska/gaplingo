@@ -33,7 +33,7 @@ class _FakeWebUpdateService implements WebUpdateService {
   @override
   bool hasPendingUpdate;
 
-  final Future<bool> Function()? onCheckForUpdate;
+  final Future<WebUpdateCheckResult> Function()? onCheckForUpdate;
   final Future<void> Function()? onApplyUpdate;
   final StreamController<bool> _controller = StreamController<bool>.broadcast();
 
@@ -52,12 +52,14 @@ class _FakeWebUpdateService implements WebUpdateService {
   }
 
   @override
-  Future<bool> checkForUpdate() async {
+  Future<WebUpdateCheckResult> checkForUpdate() async {
     checkCallCount += 1;
     if (onCheckForUpdate != null) {
       return onCheckForUpdate!();
     }
-    return hasPendingUpdate;
+    return hasPendingUpdate
+        ? WebUpdateCheckResult.updateAvailable
+        : WebUpdateCheckResult.upToDate;
   }
 
   @override
@@ -89,7 +91,7 @@ void main() {
 
       final result = await controller.checkForUpdate(force: true);
 
-      expect(result, isFalse);
+      expect(result, WebUpdateCheckResult.failed);
       expect(service.checkCallCount, 0);
       expect(controller.state.isSupported, isFalse);
       expect(controller.state.showBanner, isFalse);
@@ -97,7 +99,7 @@ void main() {
 
     test('updates isChecking and exposes banner when update is detected',
         () async {
-      final completer = Completer<bool>();
+      final completer = Completer<WebUpdateCheckResult>();
       final service = _FakeWebUpdateService(
         onCheckForUpdate: () => completer.future,
       );
@@ -109,10 +111,10 @@ void main() {
       expect(controller.state.isChecking, isTrue);
       expect(controller.state.showBanner, isFalse);
 
-      completer.complete(true);
-      final found = await checkFuture;
+      completer.complete(WebUpdateCheckResult.updateAvailable);
+      final result = await checkFuture;
 
-      expect(found, isTrue);
+      expect(result, WebUpdateCheckResult.updateAvailable);
       expect(service.checkCallCount, 1);
       expect(controller.state.isChecking, isFalse);
       expect(controller.state.updateAvailable, isTrue);
@@ -123,7 +125,7 @@ void main() {
         () async {
       var now = DateTime(2026, 12, 6, 12, 0, 0);
       final service = _FakeWebUpdateService(
-        onCheckForUpdate: () async => false,
+        onCheckForUpdate: () async => WebUpdateCheckResult.upToDate,
       );
       addTearDown(service.dispose);
       final controller = WebUpdateController(
@@ -133,25 +135,60 @@ void main() {
       );
       addTearDown(controller.dispose);
 
-      await controller.checkForUpdate();
+      expect(await controller.checkForUpdate(), WebUpdateCheckResult.upToDate);
       expect(service.checkCallCount, 1);
 
       now = now.add(const Duration(seconds: 10));
-      await controller.checkForUpdate();
+      expect(await controller.checkForUpdate(), WebUpdateCheckResult.upToDate);
       expect(service.checkCallCount, 1);
 
-      await controller.checkForUpdate(force: true);
+      expect(
+        await controller.checkForUpdate(force: true),
+        WebUpdateCheckResult.upToDate,
+      );
       expect(service.checkCallCount, 2);
 
       now = now.add(const Duration(seconds: 30));
-      await controller.checkForUpdate();
+      expect(await controller.checkForUpdate(), WebUpdateCheckResult.upToDate);
       expect(service.checkCallCount, 3);
     });
 
-    test('shows banner on stream event even after earlier false check',
+    test('distinguishes failed checks from upToDate and preserves detected update',
+        () async {
+      var nextResult = WebUpdateCheckResult.failed;
+      final service = _FakeWebUpdateService(
+        onCheckForUpdate: () async => nextResult,
+      );
+      addTearDown(service.dispose);
+      final controller = WebUpdateController(service);
+      addTearDown(controller.dispose);
+
+      expect(
+        await controller.checkForUpdate(force: true),
+        WebUpdateCheckResult.failed,
+      );
+      expect(controller.state.updateAvailable, isFalse);
+
+      nextResult = WebUpdateCheckResult.updateAvailable;
+      expect(
+        await controller.checkForUpdate(force: true),
+        WebUpdateCheckResult.updateAvailable,
+      );
+      expect(controller.state.updateAvailable, isTrue);
+
+      nextResult = WebUpdateCheckResult.failed;
+      expect(
+        await controller.checkForUpdate(force: true),
+        WebUpdateCheckResult.updateAvailable,
+      );
+      expect(controller.state.updateAvailable, isTrue);
+      expect(controller.state.showBanner, isTrue);
+    });
+
+    test('shows banner on stream event even after earlier upToDate check',
         () async {
       final service = _FakeWebUpdateService(
-        onCheckForUpdate: () async => false,
+        onCheckForUpdate: () async => WebUpdateCheckResult.upToDate,
       );
       addTearDown(service.dispose);
       final controller = WebUpdateController(service);
@@ -168,29 +205,9 @@ void main() {
       expect(controller.state.showBanner, isTrue);
     });
 
-    test('preserves updateAvailable when subsequent check returns false',
-        () async {
-      var nextResult = true;
+    test('dismissBanner stays dismissed across subsequent checks', () async {
       final service = _FakeWebUpdateService(
-        onCheckForUpdate: () async => nextResult,
-      );
-      addTearDown(service.dispose);
-      final controller = WebUpdateController(service);
-      addTearDown(controller.dispose);
-
-      expect(await controller.checkForUpdate(force: true), isTrue);
-      expect(controller.state.updateAvailable, isTrue);
-
-      nextResult = false;
-      expect(await controller.checkForUpdate(force: true), isFalse);
-      expect(controller.state.updateAvailable, isTrue);
-      expect(controller.state.showBanner, isTrue);
-    });
-
-    test('dismissBanner hides banner while keeping updateAvailable true',
-        () async {
-      final service = _FakeWebUpdateService(
-        onCheckForUpdate: () async => true,
+        onCheckForUpdate: () async => WebUpdateCheckResult.updateAvailable,
       );
       addTearDown(service.dispose);
       final controller = WebUpdateController(service);
@@ -359,7 +376,7 @@ void main() {
         (tester) async {
       final service = _FakeWebUpdateService(
         isSupported: true,
-        onCheckForUpdate: () async => false,
+        onCheckForUpdate: () async => WebUpdateCheckResult.upToDate,
       );
       addTearDown(service.dispose);
 
@@ -385,12 +402,42 @@ void main() {
       );
     });
 
-    testWidgets('shows Update action when ready and refreshes on Latest Release',
+    testWidgets('shows failure SnackBar when update check fails offline',
         (tester) async {
-      var returnUpdate = false;
       final service = _FakeWebUpdateService(
         isSupported: true,
-        onCheckForUpdate: () async => returnUpdate,
+        onCheckForUpdate: () async => WebUpdateCheckResult.failed,
+      );
+      addTearDown(service.dispose);
+
+      await pumpSettingsWithWebUpdate(tester, webUpdateService: service);
+
+      await tester.scrollUntilVisible(find.text('Web App Update'), 200);
+      await tester.ensureVisible(find.text('Web App Update'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Web App Update'));
+      await tester.pumpAndSettle();
+
+      expect(service.checkCallCount, 1);
+      expect(
+        find.text(
+          'Could not check for web app updates. Check your connection and try again.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('GapLingo is already on the latest deployed web version.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('shows Update action when ready and refreshes on Latest Release',
+        (tester) async {
+      var nextResult = WebUpdateCheckResult.upToDate;
+      final service = _FakeWebUpdateService(
+        isSupported: true,
+        onCheckForUpdate: () async => nextResult,
       );
       addTearDown(service.dispose);
 
@@ -400,7 +447,7 @@ void main() {
       await tester.ensureVisible(find.text('Latest Release'));
       await tester.pumpAndSettle();
 
-      returnUpdate = true;
+      nextResult = WebUpdateCheckResult.updateAvailable;
       await tester.tap(find.byTooltip('Check for latest release'));
       await tester.pumpAndSettle();
 

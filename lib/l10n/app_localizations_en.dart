@@ -902,4 +902,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsWebAppUpToDate =>
       'GapLingo is already on the latest deployed web version.';
+
+  @override
+  String get settingsWebAppUpdateCheckFailed =>
+      'Could not check for web app updates. Check your connection and try again.';
 }

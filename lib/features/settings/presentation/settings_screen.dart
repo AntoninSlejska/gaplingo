@@ -37,15 +37,18 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _checkForWebUpdate(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final updateAvailable = await ref
+    final result = await ref
         .read(webUpdateControllerProvider.notifier)
         .checkForUpdate(force: true);
-    if (!context.mounted || updateAvailable) return;
+    if (!context.mounted || result == WebUpdateCheckResult.updateAvailable) {
+      return;
+    }
+    final message = result == WebUpdateCheckResult.upToDate
+        ? l10n.settingsWebAppUpToDate
+        : l10n.settingsWebAppUpdateCheckFailed;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(l10n.settingsWebAppUpToDate)),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {

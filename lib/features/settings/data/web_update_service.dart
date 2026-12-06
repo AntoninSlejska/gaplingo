@@ -5,6 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'web_update_service_stub.dart'
     if (dart.library.js_interop) 'web_update_service_web.dart' as impl;
 
+/// Result of checking for a newer deployed Web PWA build.
+enum WebUpdateCheckResult {
+  upToDate,
+  updateAvailable,
+  failed,
+}
+
 /// Platform bridge for checking and applying deployed Web PWA updates.
 abstract class WebUpdateService {
   bool get isSupported;
@@ -15,7 +22,7 @@ abstract class WebUpdateService {
 
   Stream<bool> get updateAvailableStream;
 
-  Future<bool> checkForUpdate();
+  Future<WebUpdateCheckResult> checkForUpdate();
 
   Future<void> applyUpdate();
 
@@ -88,37 +95,47 @@ class WebUpdateController extends StateNotifier<WebUpdateState> {
   DateTime? _lastCheckAt;
 
   /// Checks for a newer deployed web build, respecting [minCheckInterval] unless [force] is true.
-  Future<bool> checkForUpdate({bool force = false}) async {
-    if (!state.isSupported || state.isChecking || state.isApplying) {
-      return state.updateAvailable;
+  Future<WebUpdateCheckResult> checkForUpdate({bool force = false}) async {
+    if (!state.isSupported) {
+      return WebUpdateCheckResult.failed;
+    }
+    if (state.isChecking || state.isApplying) {
+      return state.updateAvailable
+          ? WebUpdateCheckResult.updateAvailable
+          : WebUpdateCheckResult.failed;
     }
 
     final currentTime = _now();
     if (!force &&
         _lastCheckAt != null &&
         currentTime.difference(_lastCheckAt!) < minCheckInterval) {
-      return state.updateAvailable;
+      return state.updateAvailable
+          ? WebUpdateCheckResult.updateAvailable
+          : WebUpdateCheckResult.upToDate;
     }
 
     _lastCheckAt = currentTime;
     state = state.copyWith(isChecking: true);
 
-    var foundUpdate = false;
+    var result = WebUpdateCheckResult.failed;
     try {
-      foundUpdate = await _service.checkForUpdate();
+      result = await _service.checkForUpdate();
     } catch (_) {
-      foundUpdate = false;
+      result = WebUpdateCheckResult.failed;
     }
 
-    if (!mounted) return foundUpdate;
+    if (!mounted) return result;
 
+    final foundUpdate = result == WebUpdateCheckResult.updateAvailable;
     state = state.copyWith(
       isChecking: false,
       updateAvailable: state.updateAvailable || foundUpdate,
       bannerDismissed:
           (!state.updateAvailable && foundUpdate) ? false : state.bannerDismissed,
     );
-    return foundUpdate;
+    return state.updateAvailable
+        ? WebUpdateCheckResult.updateAvailable
+        : result;
   }
 
   /// Applies a pending update and reloads the web application.

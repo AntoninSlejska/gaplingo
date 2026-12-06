@@ -1669,6 +1669,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GapLingo is already on the latest deployed web version.'**
   String get settingsWebAppUpToDate;
+
+  /// No description provided for @settingsWebAppUpdateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for web app updates. Check your connection and try again.'**
+  String get settingsWebAppUpdateCheckFailed;
 }
 
 class _AppLocalizationsDelegate

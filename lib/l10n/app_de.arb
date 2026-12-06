@@ -273,6 +273,7 @@
   "settingsWebAppUpdateChecking": "Prüfe auf Web-App-Updates…",
   "settingsWebAppUpdateReady": "Neue Version bereit · Zum Aktualisieren neu laden",
   "settingsWebAppUpdating": "GapLingo wird aktualisiert…",
-  "settingsWebAppUpToDate": "GapLingo nutzt bereits die neueste bereitgestellte Web-Version."
+  "settingsWebAppUpToDate": "GapLingo nutzt bereits die neueste bereitgestellte Web-Version.",
+  "settingsWebAppUpdateCheckFailed": "Web-App-Updates konnten nicht geprüft werden. Bitte Verbindung prüfen und erneut versuchen."
 }
 

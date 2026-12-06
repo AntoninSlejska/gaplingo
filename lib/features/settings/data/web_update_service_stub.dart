@@ -16,7 +16,8 @@ class _StubWebUpdateService implements WebUpdateService {
   Stream<bool> get updateAvailableStream => const Stream<bool>.empty();
 
   @override
-  Future<bool> checkForUpdate() async => false;
+  Future<WebUpdateCheckResult> checkForUpdate() async =>
+      WebUpdateCheckResult.failed;
 
   @override
   Future<void> applyUpdate() async {}
