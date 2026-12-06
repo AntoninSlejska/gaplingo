@@ -66,14 +66,8 @@ class ProgressScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.75,
-                children: [
+              _KpiStatsGrid(
+                cards: [
                   _StatKpiCard(
                     label: l10n.progressTestsCompleted,
                     value: '${stats.completedCount}',
@@ -185,6 +179,59 @@ class ProgressScreen extends ConsumerWidget {
   }
 }
 
+class _KpiStatsGrid extends StatelessWidget {
+  const _KpiStatsGrid({required this.cards});
+
+  static const double _wideMinWidth = 560;
+  static const double _spacing = 10;
+
+  final List<Widget> cards;
+
+  @override
+  Widget build(BuildContext context) {
+    final wideThreshold = MediaQuery.textScalerOf(context).scale(_wideMinWidth);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= wideThreshold ? 4 : 2;
+        final rows = <Widget>[];
+        for (var start = 0; start < cards.length; start += columns) {
+          final end = (start + columns).clamp(0, cards.length);
+          final rowCards = cards.sublist(start, end);
+          rows.add(
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < columns; i++) ...[
+                    if (i > 0) const SizedBox(width: _spacing),
+                    Expanded(
+                      child: i < rowCards.length
+                          ? rowCards[i]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+        if (rows.length == 1) {
+          return rows.first;
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const SizedBox(height: _spacing),
+              rows[i],
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _StatKpiCard extends StatelessWidget {
   const _StatKpiCard({
     required this.label,
@@ -200,13 +247,15 @@ class _StatKpiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Icon(icon, color: scheme.primary, size: 20),
+            const SizedBox(height: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -215,14 +264,14 @@ class _StatKpiCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   label,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
