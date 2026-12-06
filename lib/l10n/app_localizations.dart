@@ -1615,6 +1615,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not play pronunciation audio.'**
   String get dictionaryAudioError;
+
+  /// No description provided for @pwaUpdateAvailableBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of GapLingo is available.'**
+  String get pwaUpdateAvailableBanner;
+
+  /// No description provided for @pwaUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get pwaUpdateNow;
+
+  /// No description provided for @pwaUpdateDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss update notice'**
+  String get pwaUpdateDismiss;
+
+  /// No description provided for @settingsWebAppUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Web App Update'**
+  String get settingsWebAppUpdate;
+
+  /// No description provided for @settingsWebAppUpdateCheckSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for a newer deployed version'**
+  String get settingsWebAppUpdateCheckSubtitle;
+
+  /// No description provided for @settingsWebAppUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for web app updates…'**
+  String get settingsWebAppUpdateChecking;
+
+  /// No description provided for @settingsWebAppUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'New version ready · Reload to update'**
+  String get settingsWebAppUpdateReady;
+
+  /// No description provided for @settingsWebAppUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating GapLingo…'**
+  String get settingsWebAppUpdating;
+
+  /// No description provided for @settingsWebAppUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'GapLingo is already on the latest deployed web version.'**
+  String get settingsWebAppUpToDate;
 }
 
 class _AppLocalizationsDelegate

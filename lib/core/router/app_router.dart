@@ -13,6 +13,7 @@ import '../../features/library/presentation/library_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/reader/presentation/reader_screen.dart';
+import '../../features/settings/presentation/pwa_update_banner.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../preferences/app_preferences.dart';
@@ -143,7 +144,12 @@ class _AppShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: navigationShell,
+      body: Column(
+        children: [
+          const PwaUpdateBanner(),
+          Expanded(child: navigationShell),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) {

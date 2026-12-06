@@ -264,5 +264,15 @@
   "textSettingsCustomBadge": "Eigene Einstellungen",
   "collectionStartExercise": "Übung starten",
   "dictionaryPlayPronunciation": "Aussprache anhören",
-  "dictionaryAudioError": "Aussprache konnte nicht abgespielt werden."
+  "dictionaryAudioError": "Aussprache konnte nicht abgespielt werden.",
+  "pwaUpdateAvailableBanner": "Eine neue Version von GapLingo ist verfügbar.",
+  "pwaUpdateNow": "Aktualisieren",
+  "pwaUpdateDismiss": "Update-Hinweis schließen",
+  "settingsWebAppUpdate": "Web-App-Update",
+  "settingsWebAppUpdateCheckSubtitle": "Nach einer neueren bereitgestellten Version suchen",
+  "settingsWebAppUpdateChecking": "Prüfe auf Web-App-Updates…",
+  "settingsWebAppUpdateReady": "Neue Version bereit · Zum Aktualisieren neu laden",
+  "settingsWebAppUpdating": "GapLingo wird aktualisiert…",
+  "settingsWebAppUpToDate": "GapLingo nutzt bereits die neueste bereitgestellte Web-Version."
 }
+

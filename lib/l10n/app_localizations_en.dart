@@ -871,4 +871,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dictionaryAudioError => 'Could not play pronunciation audio.';
+
+  @override
+  String get pwaUpdateAvailableBanner =>
+      'A new version of GapLingo is available.';
+
+  @override
+  String get pwaUpdateNow => 'Update';
+
+  @override
+  String get pwaUpdateDismiss => 'Dismiss update notice';
+
+  @override
+  String get settingsWebAppUpdate => 'Web App Update';
+
+  @override
+  String get settingsWebAppUpdateCheckSubtitle =>
+      'Check for a newer deployed version';
+
+  @override
+  String get settingsWebAppUpdateChecking => 'Checking for web app updates…';
+
+  @override
+  String get settingsWebAppUpdateReady =>
+      'New version ready · Reload to update';
+
+  @override
+  String get settingsWebAppUpdating => 'Updating GapLingo…';
+
+  @override
+  String get settingsWebAppUpToDate =>
+      'GapLingo is already on the latest deployed web version.';
 }
