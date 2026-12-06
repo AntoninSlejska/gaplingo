@@ -62,6 +62,34 @@ class WiktionaryParser {
     caseSensitive: false,
   );
   static final RegExp _ipaPlainRegex = RegExp(r'\bIPA:\s*([^\n<]+)');
+  static final RegExp _wikimediaAudioUrlRegex = RegExp(
+    r'(?:https?:)?//upload\.wikimedia\.org/[^\s"\x27<>\\]+\.(?:mp3|ogg|oga|wav|m4a|opus)(?:\?[^\s"\x27<>\\]*)?',
+    caseSensitive: false,
+  );
+  static final RegExp _audioExtensionRegex = RegExp(
+    r'\.(?:mp3|ogg|oga|wav|m4a|opus)$',
+    caseSensitive: false,
+  );
+  static final RegExp _commonsOriginalAudioRegex = RegExp(
+    r'^(https://upload\.wikimedia\.org/wikipedia/commons)/(?!transcoded/)([0-9a-f]/[0-9a-f]{2}/([^/]+))$',
+    caseSensitive: false,
+  );
+  static final RegExp _audioTagRegex = RegExp(
+    r'<audio\b[^>]*>[\s\S]*?</audio>',
+    caseSensitive: false,
+  );
+  static final RegExp _sourceSrcAttrRegex = RegExp(
+    r'''<source\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')''',
+    caseSensitive: false,
+  );
+  static final RegExp _hoerbeispieleBlockRegex = RegExp(
+    r'Hörbeispiele:[\s\S]*?</dl>',
+    caseSensitive: false,
+  );
+  static final RegExp _bedeutungenOrBeispieleRegex = RegExp(
+    r'(?:Bedeutungen:|Beispiele:)',
+    caseSensitive: false,
+  );
   static final RegExp _editBracketRegex = RegExp(
     r'\s*\[(?:Bearbeiten|edit)\]\s*$',
     caseSensitive: false,
@@ -439,6 +467,8 @@ class WiktionaryParser {
 
     if (sections.isEmpty) return null;
 
+    final audioUrls = extractDeAudioUrls(languageHtml);
+
     return WiktionaryEntry(
       headword: pageTitle,
       languageCode: targetLang,
@@ -446,7 +476,143 @@ class WiktionaryParser {
       sourceUrl:
           'https://de.wiktionary.org/wiki/${Uri.encodeComponent(pageTitle)}',
       sections: sections,
+      audioUrls: audioUrls,
     );
+  }
+
+  /// Normalizes a Wiktionary/Wikimedia audio URL and builds playback candidates,
+  /// placing Wikimedia MP3 transcodes first for universal Web/iOS/Android support.
+  static List<String> buildAudioCandidates(String rawUrl) {
+    var clean = rawUrl.trim();
+    if (clean.isEmpty) return const [];
+    clean = clean.split('#').first.split('?').first.trim();
+    if (clean.startsWith('//')) {
+      clean = 'https:$clean';
+    }
+    if (!clean.startsWith('https://') && !clean.startsWith('http://')) {
+      return const [];
+    }
+    if (!_audioExtensionRegex.hasMatch(clean)) {
+      return const [];
+    }
+    if (clean.toLowerCase().endsWith('.mp3')) {
+      return [clean];
+    }
+    final match = _commonsOriginalAudioRegex.firstMatch(clean);
+    if (match != null) {
+      final base = match.group(1)!;
+      final pathPart = match.group(2)!;
+      final fileName = match.group(3)!;
+      final mp3Url = '$base/transcoded/$pathPart/$fileName.mp3';
+      return [mp3Url, clean];
+    }
+    return [clean];
+  }
+
+  /// Extracts pronunciation audio URLs from a German Wiktionary language block HTML.
+  static List<String> extractDeAudioUrls(String languageHtml) {
+    if (languageHtml.isEmpty) return const [];
+    final results = <String>[];
+    final seen = <String>{};
+    var recordingCount = 0;
+
+    void collectFromMatches(Iterable<Match> matches) {
+      for (final match in matches) {
+        if (recordingCount >= 2) break;
+        final candidates = buildAudioCandidates(match.group(0)!);
+        if (candidates.isEmpty) continue;
+        recordingCount++;
+        for (final candidate in candidates) {
+          if (seen.add(candidate)) {
+            results.add(candidate);
+          }
+        }
+      }
+    }
+
+    final hbMatch = _hoerbeispieleBlockRegex.firstMatch(languageHtml);
+    if (hbMatch != null) {
+      collectFromMatches(_wikimediaAudioUrlRegex.allMatches(hbMatch.group(0)!));
+    }
+
+    if (results.isEmpty) {
+      final cutoff = languageHtml.indexOf(_bedeutungenOrBeispieleRegex);
+      final headerSlice =
+          cutoff > 0 ? languageHtml.substring(0, cutoff) : languageHtml;
+      collectFromMatches(_wikimediaAudioUrlRegex.allMatches(headerSlice));
+    }
+
+    return results;
+  }
+
+  /// Extracts pronunciation audio URLs from `en.wiktionary.org/w/api.php?action=parse&prop=text` JSON.
+  static List<String> extractEnAudioUrls({
+    required Map<String, dynamic> data,
+    required String textLanguageCode,
+  }) {
+    if (data['error'] != null) return const [];
+    final parse = data['parse'];
+    if (parse is! Map) return const [];
+    final html = parse['text'];
+    if (html is! String || html.trim().isEmpty) return const [];
+
+    final expectedLang = _enLanguageName(textLanguageCode.toLowerCase());
+    if (expectedLang == null) return const [];
+
+    final l2Blocks = _splitHeadings(html, _h2HtmlRegex);
+    String? langHtml;
+    for (final block in l2Blocks) {
+      final heading = cleanDefinitionHtml(block.heading)
+          .replaceFirst(_editBracketRegex, '')
+          .trim()
+          .toLowerCase();
+      if (heading == expectedLang.toLowerCase()) {
+        langHtml = block.body;
+        break;
+      }
+    }
+    if (langHtml == null || langHtml.isEmpty) return const [];
+
+    final results = <String>[];
+    final seen = <String>{};
+    var recordingCount = 0;
+
+    for (final audioMatch in _audioTagRegex.allMatches(langHtml)) {
+      if (recordingCount >= 2) break;
+      final tagHtml = audioMatch.group(0)!;
+      final rawSources = <String>[];
+      for (final srcMatch in _sourceSrcAttrRegex.allMatches(tagHtml)) {
+        final raw = (srcMatch.group(1) ?? srcMatch.group(2) ?? '').trim();
+        if (raw.isNotEmpty) rawSources.add(raw);
+      }
+      if (rawSources.isEmpty) {
+        for (final urlMatch in _wikimediaAudioUrlRegex.allMatches(tagHtml)) {
+          rawSources.add(urlMatch.group(0)!);
+        }
+      }
+      if (rawSources.isEmpty) continue;
+
+      rawSources.sort((a, b) {
+        final aMp3 = a.toLowerCase().contains('.mp3') ? 0 : 1;
+        final bMp3 = b.toLowerCase().contains('.mp3') ? 0 : 1;
+        return aMp3.compareTo(bMp3);
+      });
+
+      var addedForTag = false;
+      for (final src in rawSources) {
+        for (final candidate in buildAudioCandidates(src)) {
+          if (seen.add(candidate)) {
+            results.add(candidate);
+            addedForTag = true;
+          }
+        }
+      }
+      if (addedForTag) {
+        recordingCount++;
+      }
+    }
+
+    return results;
   }
 
   static String? _findDeLanguageBlockHtml(String html, String langLabel) {

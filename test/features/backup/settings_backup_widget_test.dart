@@ -7,6 +7,7 @@ import 'package:gaplingo/core/database/database_providers.dart';
 import 'package:gaplingo/core/preferences/app_preferences.dart';
 import 'package:gaplingo/core/theme/app_theme.dart';
 import 'package:gaplingo/features/backup/data/backup_file_transfer.dart';
+import 'package:gaplingo/features/settings/data/app_release_service.dart';
 import 'package:gaplingo/features/settings/presentation/settings_screen.dart';
 import 'package:gaplingo/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +68,7 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           languagePacksProvider.overrideWith((ref) async => const {}),
           backupFileTransferProvider.overrideWithValue(fakeTransfer),
+          latestReleaseProvider.overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           theme: AppTheme.dark(),
@@ -128,6 +130,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
           languagePacksProvider.overrideWith((ref) async => const {}),
+          latestReleaseProvider.overrideWith((ref) async => null),
         ],
         child: MaterialApp(
           theme: AppTheme.dark(),

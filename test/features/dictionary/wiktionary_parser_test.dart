@@ -310,4 +310,101 @@ Genitiv Plural des Substantivs Haus
       expect(missing, isNull);
     });
   });
+
+  group('WiktionaryParser audio extraction', () {
+    test('buildAudioCandidates converts Wikimedia OGG/WAV to MP3 transcode + original and filters non-audio', () {
+      expect(
+        WiktionaryParser.buildAudioCandidates(
+          '//upload.wikimedia.org/wikipedia/commons/7/7e/De-Haus.ogg?utm_source=de.wiktionary.org',
+        ),
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7e/De-Haus.ogg/De-Haus.ogg.mp3',
+          'https://upload.wikimedia.org/wikipedia/commons/7/7e/De-Haus.ogg',
+        ],
+      );
+      expect(
+        WiktionaryParser.buildAudioCandidates(
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/En-uk-water.ogg/En-uk-water.ogg.mp3',
+        ),
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/En-uk-water.ogg/En-uk-water.ogg.mp3',
+        ],
+      );
+      expect(
+        WiktionaryParser.buildAudioCandidates(
+          '//upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Loudspeaker.svg/20px-Loudspeaker.svg.png',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('parseDeParseResponse extracts Hörbeispiele audio for target language only', () {
+      final data = {
+        'parse': {
+          'title': 'Haus',
+          'text': '''
+<h2>Haus (Deutsch)</h2>
+<h3>Substantiv, n</h3>
+<dl>
+  <dd>IPA: <span class="ipa">[haʊ̯s]</span></dd>
+  <dd>Hörbeispiele: <a href="//upload.wikimedia.org/wikipedia/commons/7/7e/De-Haus.ogg?utm_source=de.wiktionary.org">Haus</a></dd>
+</dl>
+<p>Bedeutungen:</p>
+<dl><dd>[1] Gebäude</dd></dl>
+<h2>Haus (Englisch)</h2>
+<h3>Substantiv</h3>
+<dl><dd>Hörbeispiele: <a href="//upload.wikimedia.org/wikipedia/commons/a/aa/En-other.ogg">Other</a></dd></dl>
+<p>Bedeutungen:</p>
+<dl><dd>[1] other</dd></dl>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseDeParseResponse(
+        data: data,
+        headword: 'Haus',
+        textLanguageCode: 'de',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.hasAudio, isTrue);
+      expect(
+        entry.audioUrls,
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7e/De-Haus.ogg/De-Haus.ogg.mp3',
+          'https://upload.wikimedia.org/wikipedia/commons/7/7e/De-Haus.ogg',
+        ],
+      );
+    });
+
+    test('extractEnAudioUrls extracts <audio><source> MP3 from matching language section only', () {
+      final data = {
+        'parse': {
+          'title': 'water',
+          'text': '''
+<h2>French</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/9/99/Fr-water.ogg/Fr-water.ogg.mp3" type="audio/mpeg" /></audio>
+<h2>English</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/En-uk-water.ogg/En-uk-water.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+        },
+      };
+
+      final enUrls = WiktionaryParser.extractEnAudioUrls(
+        data: data,
+        textLanguageCode: 'en',
+      );
+      expect(
+        enUrls,
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/En-uk-water.ogg/En-uk-water.ogg.mp3',
+        ],
+      );
+
+      final missingLang = WiktionaryParser.extractEnAudioUrls(
+        data: data,
+        textLanguageCode: 'de',
+      );
+      expect(missingLang, isEmpty);
+    });
+  });
 }

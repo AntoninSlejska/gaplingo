@@ -1001,8 +1001,50 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersion.
   ///
   /// In en, this message translates to:
-  /// **'GapLingo v1.0.0 (MIT License)'**
-  String get settingsVersion;
+  /// **'GapLingo {version} (MIT License)'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed Version'**
+  String get settingsCurrentVersion;
+
+  /// No description provided for @settingsLatestRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Release'**
+  String get settingsLatestRelease;
+
+  /// No description provided for @settingsLatestReleaseChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking GitHub releases…'**
+  String get settingsLatestReleaseChecking;
+
+  /// No description provided for @settingsLatestReleaseUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} · Up to date'**
+  String settingsLatestReleaseUpToDate(String version);
+
+  /// No description provided for @settingsLatestReleaseUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} · Update available'**
+  String settingsLatestReleaseUpdateAvailable(String version);
+
+  /// No description provided for @settingsLatestReleaseUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable offline · Tap to view GitHub Releases'**
+  String get settingsLatestReleaseUnavailable;
+
+  /// No description provided for @settingsLatestReleaseRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for latest release'**
+  String get settingsLatestReleaseRefresh;
 
   /// No description provided for @settingsRepository.
   ///
@@ -1561,6 +1603,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Exercise'**
   String get collectionStartExercise;
+
+  /// No description provided for @dictionaryPlayPronunciation.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to pronunciation'**
+  String get dictionaryPlayPronunciation;
+
+  /// No description provided for @dictionaryAudioError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play pronunciation audio.'**
+  String get dictionaryAudioError;
 }
 
 class _AppLocalizationsDelegate

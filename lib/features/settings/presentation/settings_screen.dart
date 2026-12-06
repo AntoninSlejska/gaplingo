@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../backup/data/backup_file_transfer.dart';
 import '../../backup/data/backup_models.dart';
 import '../../backup/data/backup_service.dart';
+import '../data/app_release_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key, this.onLaunchUrl});
@@ -18,6 +19,7 @@ class SettingsScreen extends ConsumerWidget {
       Uri.parse('https://github.com/AntoninSlejska/gaplingo');
   static final Uri issuesUri =
       Uri.parse('https://github.com/AntoninSlejska/gaplingo/issues');
+  static final Uri releasesUri = AppReleaseService.releasesPageUri;
 
   /// Optional override for external URL launches, primarily for testing.
   final Future<bool> Function(Uri uri)? onLaunchUrl;
@@ -127,6 +129,26 @@ class SettingsScreen extends ConsumerWidget {
     final prefs = ref.watch(appPreferencesProvider);
     final notifier = ref.read(appPreferencesProvider.notifier);
     final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
+    final currentVersion = ref.watch(currentAppVersionProvider);
+    final latestReleaseAsync = ref.watch(latestReleaseProvider);
+    final latestRelease = latestReleaseAsync.valueOrNull;
+    final releaseComparison = latestRelease != null
+        ? AppReleaseService.compareVersions(currentVersion, latestRelease.tagName)
+        : null;
+    final String latestReleaseSubtitle;
+    if (latestReleaseAsync.isLoading) {
+      latestReleaseSubtitle = l10n.settingsLatestReleaseChecking;
+    } else if (latestRelease != null) {
+      latestReleaseSubtitle = switch (releaseComparison!) {
+        ReleaseComparison.upToDate =>
+          l10n.settingsLatestReleaseUpToDate(latestRelease.tagName),
+        ReleaseComparison.updateAvailable =>
+          l10n.settingsLatestReleaseUpdateAvailable(latestRelease.tagName),
+        ReleaseComparison.devBuild => latestRelease.tagName,
+      };
+    } else {
+      latestReleaseSubtitle = l10n.settingsLatestReleaseUnavailable;
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -331,13 +353,45 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.tag_outlined),
+                  title: Text(l10n.settingsCurrentVersion),
+                  subtitle: Text(currentVersion),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.new_releases_outlined,
+                    color: releaseComparison == ReleaseComparison.updateAvailable
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
+                  ),
+                  title: Text(l10n.settingsLatestRelease),
+                  subtitle: Text(latestReleaseSubtitle),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.refresh_rounded, size: 20),
+                        tooltip: l10n.settingsLatestReleaseRefresh,
+                        onPressed: latestReleaseAsync.isLoading
+                            ? null
+                            : () => ref.invalidate(latestReleaseProvider),
+                      ),
+                      const Icon(Icons.open_in_new_rounded, size: 18),
+                    ],
+                  ),
+                  onTap: () =>
+                      _openExternal(latestRelease?.htmlUrl ?? releasesUri),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.info_outline),
                   title: Text(l10n.settingsAbout),
-                  subtitle: Text(l10n.settingsVersion),
+                  subtitle: Text(l10n.settingsVersion(currentVersion)),
                   onTap: () => showLicensePage(
                     context: context,
                     applicationName: l10n.appTitle,
-                    applicationVersion: '1.0.0',
+                    applicationVersion: currentVersion,
                   ),
                 ),
               ],

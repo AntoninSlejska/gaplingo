@@ -269,7 +269,29 @@
     }
   },
   "settingsAbout": "About & Open-Source Licenses",
-  "settingsVersion": "GapLingo v1.0.0 (MIT License)",
+  "settingsVersion": "GapLingo {version} (MIT License)",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "settingsCurrentVersion": "Installed Version",
+  "settingsLatestRelease": "Latest Release",
+  "settingsLatestReleaseChecking": "Checking GitHub releases…",
+  "settingsLatestReleaseUpToDate": "{version} · Up to date",
+  "@settingsLatestReleaseUpToDate": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "settingsLatestReleaseUpdateAvailable": "{version} · Update available",
+  "@settingsLatestReleaseUpdateAvailable": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "settingsLatestReleaseUnavailable": "Unavailable offline · Tap to view GitHub Releases",
+  "settingsLatestReleaseRefresh": "Check for latest release",
   "settingsRepository": "Source Code (GitHub)",
   "settingsRepositorySubtitle": "github.com/AntoninSlejska/gaplingo",
   "settingsReportIssue": "Report a Problem or Suggest an Improvement",
@@ -452,5 +474,7 @@
     }
   },
   "textSettingsCustomBadge": "Custom settings",
-  "collectionStartExercise": "Start Exercise"
+  "collectionStartExercise": "Start Exercise",
+  "dictionaryPlayPronunciation": "Listen to pronunciation",
+  "dictionaryAudioError": "Could not play pronunciation audio."
 }

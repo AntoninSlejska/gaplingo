@@ -43,6 +43,7 @@ class WiktionaryEntry {
     required this.wiktionaryEdition,
     required this.sourceUrl,
     required this.sections,
+    this.audioUrls = const [],
   });
 
   final String headword;
@@ -50,4 +51,18 @@ class WiktionaryEntry {
   final String wiktionaryEdition;
   final String sourceUrl;
   final List<WiktionarySection> sections;
+  final List<String> audioUrls;
+
+  bool get hasAudio => audioUrls.isNotEmpty;
+
+  WiktionaryEntry copyWith({List<String>? audioUrls}) {
+    return WiktionaryEntry(
+      headword: headword,
+      languageCode: languageCode,
+      wiktionaryEdition: wiktionaryEdition,
+      sourceUrl: sourceUrl,
+      sections: sections,
+      audioUrls: audioUrls ?? this.audioUrls,
+    );
+  }
 }

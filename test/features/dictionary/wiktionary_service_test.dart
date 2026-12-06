@@ -214,5 +214,56 @@ void main() {
         isTrue,
       );
     });
+
+    test('lookupEnAudioUrls parses EN pronunciation audio, caches result, and returns empty on 404',
+        () async {
+      final adapter = _FakeHttpClientAdapter((options) async {
+        final page = options.uri.queryParameters['page'];
+        if (options.uri.host == 'en.wiktionary.org' &&
+            options.uri.path.endsWith('/w/api.php') &&
+            page == 'water') {
+          return _jsonBody({
+            'parse': {
+              'title': 'water',
+              'text': '''
+<h2>English</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/En-uk-water.ogg/En-uk-water.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+            },
+          }, 200);
+        }
+        return _jsonBody({}, 404);
+      });
+
+      final dio = Dio()..httpClientAdapter = adapter;
+      final service = WiktionaryService(dio: dio);
+
+      final urls = await service.lookupEnAudioUrls(
+        headword: 'water',
+        textLanguageCode: 'en',
+      );
+      expect(
+        urls,
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/En-uk-water.ogg/En-uk-water.ogg.mp3',
+        ],
+      );
+      expect(adapter.requestedUris.length, 1);
+
+      // Repeat call uses cache with no extra request.
+      final cached = await service.lookupEnAudioUrls(
+        headword: 'water',
+        textLanguageCode: 'en',
+      );
+      expect(cached, urls);
+      expect(adapter.requestedUris.length, 1);
+
+      // 404 returns empty list cleanly.
+      final missing = await service.lookupEnAudioUrls(
+        headword: 'unknownword',
+        textLanguageCode: 'en',
+      );
+      expect(missing, isEmpty);
+    });
   });
 }

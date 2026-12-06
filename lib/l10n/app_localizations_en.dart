@@ -514,7 +514,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About & Open-Source Licenses';
 
   @override
-  String get settingsVersion => 'GapLingo v1.0.0 (MIT License)';
+  String settingsVersion(String version) {
+    return 'GapLingo $version (MIT License)';
+  }
+
+  @override
+  String get settingsCurrentVersion => 'Installed Version';
+
+  @override
+  String get settingsLatestRelease => 'Latest Release';
+
+  @override
+  String get settingsLatestReleaseChecking => 'Checking GitHub releases…';
+
+  @override
+  String settingsLatestReleaseUpToDate(String version) {
+    return '$version · Up to date';
+  }
+
+  @override
+  String settingsLatestReleaseUpdateAvailable(String version) {
+    return '$version · Update available';
+  }
+
+  @override
+  String get settingsLatestReleaseUnavailable =>
+      'Unavailable offline · Tap to view GitHub Releases';
+
+  @override
+  String get settingsLatestReleaseRefresh => 'Check for latest release';
 
   @override
   String get settingsRepository => 'Source Code (GitHub)';
@@ -837,4 +865,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectionStartExercise => 'Start Exercise';
+
+  @override
+  String get dictionaryPlayPronunciation => 'Listen to pronunciation';
+
+  @override
+  String get dictionaryAudioError => 'Could not play pronunciation audio.';
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/pronunciation_player.dart';
 import '../data/wiktionary_service.dart';
 import '../domain/wiktionary_entry.dart';
 
@@ -70,6 +73,10 @@ class _WiktionaryDefinitionSheetState
   bool _loading = true;
   Object? _error;
   WiktionaryEntry? _entry;
+  List<String> _audioUrls = const [];
+  bool _audioLoading = false;
+  bool _audioPlaying = false;
+  StreamSubscription<bool>? _playingSub;
   int _requestId = 0;
 
   _LookupTarget get _current => _history.last;
@@ -77,11 +84,18 @@ class _WiktionaryDefinitionSheetState
   @override
   void initState() {
     super.initState();
+    _playingSub =
+        ref.read(pronunciationPlayerProvider).playingStream.listen((playing) {
+      if (mounted) {
+        setState(() => _audioPlaying = playing);
+      }
+    });
     Future.microtask(_loadDefinition);
   }
 
   @override
   void dispose() {
+    _playingSub?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -91,10 +105,15 @@ class _WiktionaryDefinitionSheetState
     final requestId = ++_requestId;
     final target = _current;
 
+    unawaited(ref.read(pronunciationPlayerProvider).stop());
+
     setState(() {
       _loading = true;
       _error = null;
       _entry = null;
+      _audioUrls = const [];
+      _audioLoading = false;
+      _audioPlaying = false;
     });
 
     final uiLocaleCode = ref.read(appPreferencesProvider).uiLocaleCode;
@@ -119,10 +138,17 @@ class _WiktionaryDefinitionSheetState
       if (!mounted || requestId != _requestId) return;
       setState(() {
         _entry = entry;
+        _audioUrls = entry?.audioUrls ?? const [];
         _loading = false;
       });
       if (_scrollController.hasClients) {
         _scrollController.jumpTo(0);
+      }
+
+      if (entry != null &&
+          entry.audioUrls.isEmpty &&
+          entry.wiktionaryEdition == 'en') {
+        unawaited(_loadEnAudio(entry, requestId));
       }
     } catch (e) {
       if (!mounted || requestId != _requestId) return;
@@ -130,6 +156,38 @@ class _WiktionaryDefinitionSheetState
         _error = e;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _loadEnAudio(WiktionaryEntry entry, int requestId) async {
+    final service = ref.read(wiktionaryServiceProvider);
+    final urls = await service.lookupEnAudioUrls(
+      headword: entry.headword,
+      textLanguageCode: entry.languageCode,
+    );
+    if (!mounted || requestId != _requestId || urls.isEmpty) return;
+    setState(() {
+      _audioUrls = urls;
+    });
+  }
+
+  Future<void> _toggleAudioPlayback() async {
+    if (_audioUrls.isEmpty || _audioLoading) return;
+    final player = ref.read(pronunciationPlayerProvider);
+    if (_audioPlaying) {
+      await player.stop();
+      return;
+    }
+
+    setState(() => _audioLoading = true);
+    final ok = await player.play(_audioUrls);
+    if (!mounted) return;
+    setState(() => _audioLoading = false);
+    if (!ok) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.dictionaryAudioError)));
     }
   }
 
@@ -232,6 +290,28 @@ class _WiktionaryDefinitionSheetState
                         visualDensity: VisualDensity.compact,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
+                      if (_audioUrls.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        IconButton.filledTonal(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: l10n.dictionaryPlayPronunciation,
+                          onPressed: _toggleAudioPlayback,
+                          icon: _audioLoading
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Icon(
+                                  _audioPlaying
+                                      ? Icons.stop_rounded
+                                      : Icons.volume_up_rounded,
+                                  size: 20,
+                                ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

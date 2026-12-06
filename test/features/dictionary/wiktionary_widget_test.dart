@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -13,6 +14,7 @@ import 'package:gaplingo/core/theme/app_theme.dart';
 import 'package:gaplingo/domain/models/exercise_config.dart';
 import 'package:gaplingo/domain/models/exercise_model.dart';
 import 'package:gaplingo/domain/models/language_pack.dart';
+import 'package:gaplingo/features/dictionary/data/pronunciation_player.dart';
 import 'package:gaplingo/features/dictionary/data/wiktionary_service.dart';
 import 'package:gaplingo/features/dictionary/presentation/interactive_reader_text.dart';
 import 'package:gaplingo/features/dictionary/presentation/wiktionary_definition_sheet.dart';
@@ -40,15 +42,51 @@ class _TestHttpAdapter implements HttpClientAdapter {
       handler(options);
 }
 
+class _FakePronunciationPlayer implements PronunciationPlayer {
+  final List<List<String>> playCalls = [];
+  int stopCalls = 0;
+  bool nextPlayResult = true;
+  final StreamController<bool> _controller = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> get playingStream => _controller.stream;
+
+  @override
+  Future<bool> play(List<String> candidateUrls) async {
+    playCalls.add(candidateUrls);
+    if (nextPlayResult) {
+      _controller.add(true);
+    }
+    return nextPlayResult;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCalls++;
+    if (!_controller.isClosed) {
+      _controller.add(false);
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_controller.close());
+  }
+}
+
 Widget _wrap({
   required SharedPreferences prefs,
   required WiktionaryService service,
+  PronunciationPlayer? player,
   required Widget child,
 }) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       wiktionaryServiceProvider.overrideWithValue(service),
+      pronunciationPlayerProvider.overrideWith(
+        (ref) => player ?? _FakePronunciationPlayer(),
+      ),
     ],
     child: MaterialApp(
       theme: AppTheme.dark(),
@@ -498,5 +536,127 @@ void main() {
     await tester.tap(find.widgetWithText(ActionChip, 'Bright'));
     await tester.pump();
     expect(find.byType(InputChip), findsOneWidget);
+  });
+
+  testWidgets('WiktionaryDefinitionSheet shows pronunciation button only when audio exists and toggles playback',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+    final fakePlayer = _FakePronunciationPlayer();
+
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        final path = options.uri.path;
+        final page = options.uri.queryParameters['page'];
+        if (path.endsWith('/water')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'en': [
+                {
+                  'partOfSpeech': 'Noun',
+                  'definitions': [
+                    {'definition': 'A clear liquid.'},
+                  ],
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        if (path.endsWith('/w/api.php') && page == 'water') {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': 'water',
+                'text': '''
+<h2>English</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/b/bd/En-us-water.ogg/En-us-water.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        if (path.endsWith('/quiet')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'en': [
+                {
+                  'partOfSpeech': 'Adjective',
+                  'definitions': [
+                    {'definition': 'Making little or no noise.'},
+                  ],
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString('{}', 404);
+      });
+
+    final service = WiktionaryService(dio: dio);
+
+    // 1. Word with EN pronunciation audio shows speaker button & toggles play/stop.
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: service,
+        player: fakePlayer,
+        child: const WiktionaryDefinitionSheet(
+          word: 'water',
+          textLanguageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.volume_up_rounded));
+    await tester.pump();
+
+    expect(
+      fakePlayer.playCalls.single,
+      [
+        'https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bd/En-us-water.ogg/En-us-water.ogg.mp3',
+      ],
+    );
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.stop_rounded));
+    await tester.pump();
+    expect(fakePlayer.stopCalls, greaterThanOrEqualTo(1));
+    expect(find.byIcon(Icons.volume_up_rounded), findsOneWidget);
+
+    // 2. Word with NO audio hides the pronunciation button.
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: service,
+        player: fakePlayer,
+        child: const WiktionaryDefinitionSheet(
+          key: ValueKey('quiet-sheet'),
+          word: 'quiet',
+          textLanguageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('1. Making little or no noise.', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+    expect(find.byIcon(Icons.stop_rounded), findsNothing);
   });
 }

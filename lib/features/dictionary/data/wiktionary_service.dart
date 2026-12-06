@@ -10,6 +10,7 @@ class WiktionaryService {
 
   final Dio dio;
   final Map<String, WiktionaryEntry?> _cache = {};
+  final Map<String, List<String>> _audioCache = {};
 
   static const int _maxCacheEntries = 200;
   static final RegExp _trimEdgePunctRegex = RegExp(
@@ -90,6 +91,51 @@ class WiktionaryService {
       _cache.remove(_cache.keys.first);
     }
     _cache[key] = value;
+  }
+
+  Future<List<String>> lookupEnAudioUrls({
+    required String headword,
+    required String textLanguageCode,
+  }) async {
+    final clean = normalizeWord(headword);
+    if (clean.isEmpty) return const [];
+    final langCode = textLanguageCode.toLowerCase();
+    final cacheKey = 'en|$langCode|$clean';
+    if (_audioCache.containsKey(cacheKey)) {
+      return _audioCache[cacheKey]!;
+    }
+
+    var urls = const <String>[];
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        'https://en.wiktionary.org/w/api.php',
+        queryParameters: {
+          'action': 'parse',
+          'page': clean,
+          'prop': 'text',
+          'redirects': '1',
+          'format': 'json',
+          'formatversion': '2',
+          'origin': '*',
+        },
+      );
+      final data = response.data;
+      if (data != null) {
+        urls = WiktionaryParser.extractEnAudioUrls(
+          data: data,
+          textLanguageCode: langCode,
+        );
+      }
+    } catch (_) {
+      urls = const [];
+    }
+
+    if (_audioCache.length >= _maxCacheEntries &&
+        !_audioCache.containsKey(cacheKey)) {
+      _audioCache.remove(_audioCache.keys.first);
+    }
+    _audioCache[cacheKey] = urls;
+    return urls;
   }
 
   Future<WiktionaryEntry?> _lookupEnWiktionary({

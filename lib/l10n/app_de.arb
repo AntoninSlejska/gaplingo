@@ -161,7 +161,14 @@
   "settingsLanguagePacks": "Installierte Sprachpakete",
   "settingsLanguagePacksSubtitle": "{count} Pakete geladen ({codes})",
   "settingsAbout": "Über GapLingo & Open-Source-Lizenzen",
-  "settingsVersion": "GapLingo v1.0.0 (MIT-Lizenz)",
+  "settingsVersion": "GapLingo {version} (MIT-Lizenz)",
+  "settingsCurrentVersion": "Installierte Version",
+  "settingsLatestRelease": "Neuestes Release",
+  "settingsLatestReleaseChecking": "Suche nach GitHub-Releases…",
+  "settingsLatestReleaseUpToDate": "{version} · Aktuell",
+  "settingsLatestReleaseUpdateAvailable": "{version} · Update verfügbar",
+  "settingsLatestReleaseUnavailable": "Offline nicht verfügbar · Tippen für GitHub Releases",
+  "settingsLatestReleaseRefresh": "Nach neuestem Release suchen",
   "settingsRepository": "Quellcode (GitHub)",
   "settingsRepositorySubtitle": "github.com/AntoninSlejska/gaplingo",
   "settingsReportIssue": "Problem melden oder Verbesserung vorschlagen",
@@ -255,5 +262,7 @@
   "textSettingsSaved": "Texteinstellungen gespeichert",
   "textSettingsUseCollectionDefault": "Sammlungs-Standard ({value})",
   "textSettingsCustomBadge": "Eigene Einstellungen",
-  "collectionStartExercise": "Übung starten"
+  "collectionStartExercise": "Übung starten",
+  "dictionaryPlayPronunciation": "Aussprache anhören",
+  "dictionaryAudioError": "Aussprache konnte nicht abgespielt werden."
 }

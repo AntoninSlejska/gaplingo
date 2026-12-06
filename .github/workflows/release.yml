@@ -30,15 +30,23 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             VERSION_TAG="${GITHUB_REF_NAME}"
             VERSION_NAME="${VERSION_TAG#v}"
+            APP_VERSION="${GITHUB_REF_NAME}"
             IS_TAG="true"
           else
             VERSION_TAG="dev-${GITHUB_SHA::7}"
             VERSION_NAME="1.0.0"
+            LATEST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
+            if [[ -n "${LATEST_TAG}" ]]; then
+              APP_VERSION="${LATEST_TAG}-dev.${GITHUB_SHA::7}"
+            else
+              APP_VERSION="dev-${GITHUB_SHA::7}"
+            fi
             IS_TAG="false"
           fi
           APK_NAME="gaplingo-${VERSION_TAG}-android.apk"
           echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
           echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
           echo "APK_NAME=${APK_NAME}" >> "$GITHUB_ENV"
           echo "IS_TAG=${IS_TAG}" >> "$GITHUB_ENV"
 
@@ -71,9 +79,9 @@ jobs:
       - name: Build Android release APK
         run: |
           if [[ "${IS_TAG}" == "true" && "${VERSION_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-].+)?$ ]]; then
-            flutter build apk --release --build-name="${VERSION_NAME}"
+            flutter build apk --release --build-name="${VERSION_NAME}" --dart-define=APP_VERSION="${APP_VERSION}"
           else
-            flutter build apk --release
+            flutter build apk --release --dart-define=APP_VERSION="${APP_VERSION}"
           fi
 
       - name: Prepare versioned APK artifact
@@ -95,6 +103,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Resolve version metadata
         run: |
@@ -102,10 +112,17 @@ jobs:
             VERSION_TAG="${GITHUB_REF_NAME}"
             RAW_VERSION="${VERSION_TAG#v}"
             IOS_BUILD_NAME="${RAW_VERSION%%[-+]*}"
+            APP_VERSION="${GITHUB_REF_NAME}"
             IS_TAG="true"
           else
             VERSION_TAG="dev-${GITHUB_SHA::7}"
             IOS_BUILD_NAME="1.0.0"
+            LATEST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
+            if [[ -n "${LATEST_TAG}" ]]; then
+              APP_VERSION="${LATEST_TAG}-dev.${GITHUB_SHA::7}"
+            else
+              APP_VERSION="dev-${GITHUB_SHA::7}"
+            fi
             IS_TAG="false"
           fi
           if [[ ! "${IOS_BUILD_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -114,6 +131,7 @@ jobs:
           IPA_NAME="gaplingo-${VERSION_TAG}-ios-unsigned.ipa"
           echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
           echo "IOS_BUILD_NAME=${IOS_BUILD_NAME}" >> "$GITHUB_ENV"
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
           echo "IPA_NAME=${IPA_NAME}" >> "$GITHUB_ENV"
           echo "IS_TAG=${IS_TAG}" >> "$GITHUB_ENV"
 
@@ -130,7 +148,7 @@ jobs:
           flutter gen-l10n
 
       - name: Build unsigned iOS app
-        run: flutter build ios --release --no-codesign --build-name="${IOS_BUILD_NAME}"
+        run: flutter build ios --release --no-codesign --build-name="${IOS_BUILD_NAME}" --dart-define=APP_VERSION="${APP_VERSION}"
 
       - name: Package unsigned IPA
         run: |
@@ -154,16 +172,26 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Resolve version metadata
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             VERSION_TAG="${GITHUB_REF_NAME}"
+            APP_VERSION="${GITHUB_REF_NAME}"
           else
             VERSION_TAG="dev-${GITHUB_SHA::7}"
+            LATEST_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
+            if [[ -n "${LATEST_TAG}" ]]; then
+              APP_VERSION="${LATEST_TAG}-dev.${GITHUB_SHA::7}"
+            else
+              APP_VERSION="dev-${GITHUB_SHA::7}"
+            fi
           fi
           WEB_ZIP="gaplingo-${VERSION_TAG}-web.zip"
           echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
           echo "WEB_ZIP=${WEB_ZIP}" >> "$GITHUB_ENV"
 
       - name: Set up Flutter
@@ -179,7 +207,7 @@ jobs:
           flutter gen-l10n
 
       - name: Build Web PWA
-        run: flutter build web --release --no-wasm-dry-run --base-href="/gaplingo/"
+        run: flutter build web --release --no-wasm-dry-run --base-href="/gaplingo/" --dart-define=APP_VERSION="${APP_VERSION}"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
