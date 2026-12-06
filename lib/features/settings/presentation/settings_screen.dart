@@ -11,6 +11,7 @@ import '../../backup/data/backup_file_transfer.dart';
 import '../../backup/data/backup_models.dart';
 import '../../backup/data/backup_service.dart';
 import '../data/app_release_service.dart';
+import '../data/web_update_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key, this.onLaunchUrl});
@@ -32,6 +33,22 @@ class SettingsScreen extends ConsumerWidget {
               webOnlyWindowName: '_blank',
             );
     await launcher(uri);
+  }
+
+  Future<void> _checkForWebUpdate(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await ref
+        .read(webUpdateControllerProvider.notifier)
+        .checkForUpdate(force: true);
+    if (!context.mounted || result == WebUpdateCheckResult.updateAvailable) {
+      return;
+    }
+    final message = result == WebUpdateCheckResult.upToDate
+        ? l10n.settingsWebAppUpToDate
+        : l10n.settingsWebAppUpdateCheckFailed;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
@@ -131,6 +148,14 @@ class SettingsScreen extends ConsumerWidget {
     final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
     final currentVersion = ref.watch(currentAppVersionProvider);
     final latestReleaseAsync = ref.watch(latestReleaseProvider);
+    final webUpdate = ref.watch(webUpdateControllerProvider);
+    final webUpdateSubtitle = webUpdate.isApplying
+        ? l10n.settingsWebAppUpdating
+        : webUpdate.updateAvailable
+            ? l10n.settingsWebAppUpdateReady
+            : webUpdate.isChecking
+                ? l10n.settingsWebAppUpdateChecking
+                : l10n.settingsWebAppUpdateCheckSubtitle;
     final latestRelease = latestReleaseAsync.valueOrNull;
     final releaseComparison = latestRelease != null
         ? AppReleaseService.compareVersions(currentVersion, latestRelease.tagName)
@@ -375,7 +400,14 @@ class SettingsScreen extends ConsumerWidget {
                         tooltip: l10n.settingsLatestReleaseRefresh,
                         onPressed: latestReleaseAsync.isLoading
                             ? null
-                            : () => ref.invalidate(latestReleaseProvider),
+                            : () {
+                                ref.invalidate(latestReleaseProvider);
+                                if (webUpdate.isSupported) {
+                                  ref
+                                      .read(webUpdateControllerProvider.notifier)
+                                      .checkForUpdate(force: true);
+                                }
+                              },
                       ),
                       const Icon(Icons.open_in_new_rounded, size: 18),
                     ],
@@ -383,6 +415,44 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () =>
                       _openExternal(latestRelease?.htmlUrl ?? releasesUri),
                 ),
+                if (webUpdate.isSupported) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      Icons.system_update_outlined,
+                      color: webUpdate.updateAvailable
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(l10n.settingsWebAppUpdate),
+                    subtitle: Text(webUpdateSubtitle),
+                    trailing: webUpdate.updateAvailable
+                        ? FilledButton.tonal(
+                            onPressed: webUpdate.isApplying
+                                ? null
+                                : () => ref
+                                    .read(webUpdateControllerProvider.notifier)
+                                    .applyUpdate(),
+                            child: Text(l10n.pwaUpdateNow),
+                          )
+                        : IconButton(
+                            icon: const Icon(Icons.refresh_rounded, size: 20),
+                            tooltip: l10n.settingsWebAppUpdate,
+                            onPressed: webUpdate.isChecking
+                                ? null
+                                : () => _checkForWebUpdate(context, ref),
+                          ),
+                    onTap: webUpdate.updateAvailable
+                        ? (webUpdate.isApplying
+                            ? null
+                            : () => ref
+                                .read(webUpdateControllerProvider.notifier)
+                                .applyUpdate())
+                        : (webUpdate.isChecking
+                            ? null
+                            : () => _checkForWebUpdate(context, ref)),
+                  ),
+                ],
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.info_outline),

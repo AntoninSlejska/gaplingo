@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -8,13 +10,39 @@ import 'core/database/database_providers.dart';
 import 'core/preferences/app_preferences.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/settings/data/web_update_service.dart';
 import 'l10n/app_localizations.dart';
 
-class GapLingoApp extends ConsumerWidget {
+class GapLingoApp extends ConsumerStatefulWidget {
   const GapLingoApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GapLingoApp> createState() => _GapLingoAppState();
+}
+
+class _GapLingoAppState extends ConsumerState<GapLingoApp> {
+  AppLifecycleListener? _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(onResume: _checkForWebUpdate);
+    Future.microtask(_checkForWebUpdate);
+  }
+
+  void _checkForWebUpdate() {
+    if (!mounted) return;
+    unawaited(ref.read(webUpdateControllerProvider.notifier).checkForUpdate());
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Ensure database seed & language packs initialize at startup.
     ref.watch(databaseSeedProvider);
     ref.watch(languagePacksProvider);
@@ -47,3 +75,4 @@ class GapLingoApp extends ConsumerWidget {
     );
   }
 }
+

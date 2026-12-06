@@ -476,5 +476,16 @@
   "textSettingsCustomBadge": "Custom settings",
   "collectionStartExercise": "Start Exercise",
   "dictionaryPlayPronunciation": "Listen to pronunciation",
-  "dictionaryAudioError": "Could not play pronunciation audio."
+  "dictionaryAudioError": "Could not play pronunciation audio.",
+  "pwaUpdateAvailableBanner": "A new version of GapLingo is available.",
+  "pwaUpdateNow": "Update",
+  "pwaUpdateDismiss": "Dismiss update notice",
+  "settingsWebAppUpdate": "Web App Update",
+  "settingsWebAppUpdateCheckSubtitle": "Check for a newer deployed version",
+  "settingsWebAppUpdateChecking": "Checking for web app updates…",
+  "settingsWebAppUpdateReady": "New version ready · Reload to update",
+  "settingsWebAppUpdating": "Updating GapLingo…",
+  "settingsWebAppUpToDate": "GapLingo is already on the latest deployed web version.",
+  "settingsWebAppUpdateCheckFailed": "Could not check for web app updates. Check your connection and try again."
 }
+

@@ -877,4 +877,39 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dictionaryAudioError =>
       'Aussprache konnte nicht abgespielt werden.';
+
+  @override
+  String get pwaUpdateAvailableBanner =>
+      'Eine neue Version von GapLingo ist verfügbar.';
+
+  @override
+  String get pwaUpdateNow => 'Aktualisieren';
+
+  @override
+  String get pwaUpdateDismiss => 'Update-Hinweis schließen';
+
+  @override
+  String get settingsWebAppUpdate => 'Web-App-Update';
+
+  @override
+  String get settingsWebAppUpdateCheckSubtitle =>
+      'Nach einer neueren bereitgestellten Version suchen';
+
+  @override
+  String get settingsWebAppUpdateChecking => 'Prüfe auf Web-App-Updates…';
+
+  @override
+  String get settingsWebAppUpdateReady =>
+      'Neue Version bereit · Zum Aktualisieren neu laden';
+
+  @override
+  String get settingsWebAppUpdating => 'GapLingo wird aktualisiert…';
+
+  @override
+  String get settingsWebAppUpToDate =>
+      'GapLingo nutzt bereits die neueste bereitgestellte Web-Version.';
+
+  @override
+  String get settingsWebAppUpdateCheckFailed =>
+      'Web-App-Updates konnten nicht geprüft werden. Bitte Verbindung prüfen und erneut versuchen.';
 }
