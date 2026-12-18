@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GapLingo Privacy Policy</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --brand: #0F4C5C;
+      --bg: #F6F8F9;
+      --card: #FFFFFF;
+      --text: #1B272B;
+      --muted: #526369;
+      --border: #D9E2E5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0F171A;
+        --card: #162226;
+        --text: #EBF1F3;
+        --muted: #A4B4BA;
+        --border: #26383E;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background-color: var(--brand);
+      color: #FFFFFF;
+      padding: 2.25rem 1.25rem;
+    }
+
+    header .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    nav {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+
+    nav a {
+      color: #FFFFFF;
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    section {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.35rem;
+      color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      h2 {
+        color: #6CC4D8;
+      }
+    }
+
+    h3 {
+      margin-top: 1.35rem;
+      margin-bottom: 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    p, li {
+      font-size: 0.96rem;
+    }
+
+    ul {
+      padding-left: 1.25rem;
+      margin-top: 0.35rem;
+    }
+
+    a {
+      color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      a {
+        color: #6CC4D8;
+      }
+    }
+
+    footer {
+      max-width: 780px;
+      margin: 0 auto 2.5rem;
+      padding: 0 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>GapLingo Privacy Policy</h1>
+      <p>Effective date: December 18, 2026 &middot; Package: eu.slejska.gaplingo</p>
+      <nav aria-label="Language jump links">
+        <a href="#en">English</a>
+        <a href="#de">Deutsch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="en" lang="en">
+      <h2>English</h2>
+      <p>
+        GapLingo is an open-source, offline-first language-learning app developed by Antonin Slejska.
+        This page explains how GapLingo handles data on Android, iOS, and the Web.
+      </p>
+
+      <h3>Data We Collect</h3>
+      <p>
+        GapLingo does not collect, sell, or share personal data. There are no user accounts, no
+        analytics SDKs, no crash-reporting SDKs, and no advertising SDKs in the app.
+      </p>
+
+      <h3>Local Storage on Your Device</h3>
+      <p>
+        All texts, collections, exercise progress, preferences, and cached dictionary lookups are
+        stored locally on your device using SQLite and local preferences storage. Backups are only
+        created when you manually export a JSON file from Settings. Uninstalling the app or clearing
+        its app data removes all locally stored information.
+      </p>
+
+      <h3>Optional Network Requests</h3>
+      <p>
+        Core exercises and starter texts work offline. Network requests only happen when you choose
+        to use online features, and they go directly from your device to the destination service:
+      </p>
+      <ul>
+        <li>
+          <strong>Discover and text import:</strong> Wikipedia, Simple English Wikipedia,
+          Wikisource, Klexikon, Global Voices, or any URL you explicitly enter to fetch text.
+        </li>
+        <li>
+          <strong>Dictionary and pronunciation:</strong> Wiktionary and Wikimedia Commons when you
+          tap a word for its definition or play pronunciation audio.
+        </li>
+        <li>
+          <strong>Sharing and external links:</strong> GitHub / GitHub Gist when you explicitly
+          share or import a shared exercise or collection, or open the source repository and issue
+          tracker.
+        </li>
+      </ul>
+      <p>
+        Non-Play builds distributed via GitHub Releases may also contact the GitHub Releases API to
+        check for newer versions. Those third-party services operate under their own privacy policies.
+      </p>
+
+      <h3>Children's Privacy</h3>
+      <p>
+        GapLingo does not knowingly collect personal information from anyone, including children.
+        Because the app allows importing content from user-supplied URLs and public wikis, the
+        Google Play listing is targeted at users aged 13 and older.
+      </p>
+
+      <h3>Changes to This Policy</h3>
+      <p>
+        If GapLingo's data handling changes in a future release, this page will be updated with a
+        new effective date.
+      </p>
+
+      <h3>Contact</h3>
+      <p>
+        For privacy questions or requests, please open an issue on
+        <a href="https://github.com/AntoninSlejska/gaplingo/issues">GitHub Issues</a>
+        (<code>github.com/AntoninSlejska/gaplingo/issues</code>).
+      </p>
+    </section>
+
+    <section id="de" lang="de">
+      <h2>Deutsch</h2>
+      <p>
+        GapLingo ist eine quelloffene Offline-first-App zum Sprachenlernen, entwickelt von Antonin
+        Slejska. Diese Datenschutzerklärung beschreibt den Umgang mit Daten unter Android, iOS und
+        im Web.
+      </p>
+
+      <h3>Welche Daten wir erheben</h3>
+      <p>
+        GapLingo erhebt, verkauft oder teilt keine personenbezogenen Daten. Es gibt keine
+        Benutzerkonten, keine Analyse-SDKs, keine Absturzberichts-SDKs und keine Werbe-SDKs.
+      </p>
+
+      <h3>Lokale Speicherung auf dem Gerät</h3>
+      <p>
+        Alle Texte, Sammlungen, Übungsfortschritte, Einstellungen und gespeicherten
+        Wörterbucheinträge werden ausschließlich lokal auf Ihrem Gerät in SQLite und den lokalen
+        App-Einstellungen abgelegt. Backups entstehen nur, wenn Sie manuell eine JSON-Datei in den
+        Einstellungen exportieren. Durch Deinstallieren der App oder Löschen der App-Daten werden
+        alle lokalen Daten entfernt.
+      </p>
+
+      <h3>Optionale Netzwerkabrufe</h3>
+      <p>
+        Die Übungen und Startertexte funktionieren offline. Netzwerkabrufe erfolgen nur auf Ihre
+        ausdrückliche Aktion und direkt zwischen Ihrem Gerät und dem jeweiligen Dienst:
+      </p>
+      <ul>
+        <li>
+          <strong>Entdecken und Textimport:</strong> Wikipedia, Simple English Wikipedia,
+          Wikisource, Klexikon, Global Voices oder eine von Ihnen eingegebene URL.
+        </li>
+        <li>
+          <strong>Wörterbuch und Aussprache:</strong> Wiktionary und Wikimedia Commons, wenn Sie ein
+          Wort antippen oder die Aussprache abspielen.
+        </li>
+        <li>
+          <strong>Teilen und externe Links:</strong> GitHub / GitHub Gist beim Teilen oder
+          Importieren von Übungen und Sammlungen sowie beim Öffnen des Quellcodes oder der
+          Problembehandlung.
+        </li>
+      </ul>
+      <p>
+        Versionen außerhalb des Google Play Stores (GitHub Releases) fragen optional die GitHub
+        Releases API ab, um auf neuere Versionen zu prüfen. Für diese Drittanbieter gelten deren
+        jeweilige Datenschutzerklärungen.
+      </p>
+
+      <h3>Datenschutz für Kinder</h3>
+      <p>
+        GapLingo erhebt wissentlich keine personenbezogenen Daten von Kindern oder anderen Personen.
+        Da Inhalte von öffentlichen Wikis und eigenen URLs importiert werden können, richtet sich
+        der Eintrag im Google Play Store an Nutzer ab 13 Jahren.
+      </p>
+
+      <h3>Änderungen dieser Erklärung</h3>
+      <p>
+        Sollte sich die Datenverarbeitung in einer zukünftigen Version ändern, wird diese Seite mit
+        einem aktualisierten Datum angepasst.
+      </p>
+
+      <h3>Kontakt</h3>
+      <p>
+        Bei Fragen zum Datenschutz öffnen Sie bitte ein Issue unter
+        <a href="https://github.com/AntoninSlejska/gaplingo/issues">GitHub Issues</a>
+        (<code>github.com/AntoninSlejska/gaplingo/issues</code>).
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    GapLingo &middot; MIT License &middot;
+    <a href="https://github.com/AntoninSlejska/gaplingo">Source Code</a>
+  </footer>
+</body>
+</html>

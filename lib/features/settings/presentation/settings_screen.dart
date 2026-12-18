@@ -23,6 +23,8 @@ class SettingsScreen extends ConsumerWidget {
   static final Uri issuesUri =
       Uri.parse('https://github.com/AntoninSlejska/gaplingo/issues');
   static final Uri releasesUri = AppReleaseService.releasesPageUri;
+  static final Uri privacyPolicyUri =
+      Uri.parse('https://www.slejska.eu/gaplingo/privacy.html');
 
   /// Optional override for external URL launches, primarily for testing.
   final Future<bool> Function(Uri uri)? onLaunchUrl;
@@ -149,7 +151,9 @@ class SettingsScreen extends ConsumerWidget {
     final notifier = ref.read(appPreferencesProvider.notifier);
     final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
     final currentVersion = ref.watch(currentAppVersionProvider);
-    final latestReleaseAsync = ref.watch(latestReleaseProvider);
+    final isPlayStoreBuild = ref.watch(isPlayStoreBuildProvider);
+    final latestReleaseAsync =
+        isPlayStoreBuild ? null : ref.watch(latestReleaseProvider);
     final webUpdate = ref.watch(webUpdateControllerProvider);
     final webUpdateSubtitle = webUpdate.isApplying
         ? l10n.settingsWebAppUpdating
@@ -158,12 +162,14 @@ class SettingsScreen extends ConsumerWidget {
             : webUpdate.isChecking
                 ? l10n.settingsWebAppUpdateChecking
                 : l10n.settingsWebAppUpdateCheckSubtitle;
-    final latestRelease = latestReleaseAsync.valueOrNull;
+    final latestRelease = latestReleaseAsync?.valueOrNull;
     final releaseComparison = latestRelease != null
         ? AppReleaseService.compareVersions(currentVersion, latestRelease.tagName)
         : null;
     final String latestReleaseSubtitle;
-    if (latestReleaseAsync.isLoading) {
+    if (latestReleaseAsync == null) {
+      latestReleaseSubtitle = '';
+    } else if (latestReleaseAsync.isLoading) {
       latestReleaseSubtitle = l10n.settingsLatestReleaseChecking;
     } else if (latestRelease != null) {
       latestReleaseSubtitle = switch (releaseComparison!) {
@@ -490,39 +496,41 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(l10n.settingsCurrentVersion),
                   subtitle: Text(currentVersion),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: Icon(
-                    Icons.new_releases_outlined,
-                    color: releaseComparison == ReleaseComparison.updateAvailable
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
+                if (!isPlayStoreBuild) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      Icons.new_releases_outlined,
+                      color: releaseComparison == ReleaseComparison.updateAvailable
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(l10n.settingsLatestRelease),
+                    subtitle: Text(latestReleaseSubtitle),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.refresh_rounded, size: 20),
+                          tooltip: l10n.settingsLatestReleaseRefresh,
+                          onPressed: latestReleaseAsync!.isLoading
+                              ? null
+                              : () {
+                                  ref.invalidate(latestReleaseProvider);
+                                  if (webUpdate.isSupported) {
+                                    ref
+                                        .read(webUpdateControllerProvider.notifier)
+                                        .checkForUpdate(force: true);
+                                  }
+                                },
+                        ),
+                        const Icon(Icons.open_in_new_rounded, size: 18),
+                      ],
+                    ),
+                    onTap: () =>
+                        _openExternal(latestRelease?.htmlUrl ?? releasesUri),
                   ),
-                  title: Text(l10n.settingsLatestRelease),
-                  subtitle: Text(latestReleaseSubtitle),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.refresh_rounded, size: 20),
-                        tooltip: l10n.settingsLatestReleaseRefresh,
-                        onPressed: latestReleaseAsync.isLoading
-                            ? null
-                            : () {
-                                ref.invalidate(latestReleaseProvider);
-                                if (webUpdate.isSupported) {
-                                  ref
-                                      .read(webUpdateControllerProvider.notifier)
-                                      .checkForUpdate(force: true);
-                                }
-                              },
-                      ),
-                      const Icon(Icons.open_in_new_rounded, size: 18),
-                    ],
-                  ),
-                  onTap: () =>
-                      _openExternal(latestRelease?.htmlUrl ?? releasesUri),
-                ),
+                ],
                 if (webUpdate.isSupported) ...[
                   const Divider(height: 1),
                   ListTile(
@@ -561,6 +569,14 @@ class SettingsScreen extends ConsumerWidget {
                             : () => _checkForWebUpdate(context, ref)),
                   ),
                 ],
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text(l10n.settingsPrivacyPolicy),
+                  subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => _openExternal(privacyPolicyUri),
+                ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.info_outline),
