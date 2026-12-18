@@ -940,6 +940,234 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  Future<int> saveSharedText({
+    required String languageCode,
+    required String title,
+    required String body,
+    required String cefrLevel,
+    required int wordCount,
+    String? sourceName,
+    String? sourceUrl,
+    String? author,
+    String? license,
+    String? defaultExerciseType,
+    String? defaultInputMode,
+    String? defaultDensity,
+    int? defaultParagraphsPerPart,
+    bool? defaultInstantFeedback,
+    bool? defaultCaseSensitive,
+  }) {
+    return transaction(() async {
+      final normalizedLang = _normalizeAndValidateLanguageCode(languageCode);
+      await _ensureLanguageExists(normalizedLang);
+      final resolvedUrl = await _deduplicateTextSourceUrl(
+        languageCode: normalizedLang,
+        sourceUrl: sourceUrl,
+      );
+      return into(texts).insert(
+        TextsCompanion.insert(
+          languageCode: normalizedLang,
+          title: title.trim(),
+          body: body.trim(),
+          cefrLevel: cefrLevel.toLowerCase(),
+          wordCount: wordCount,
+          sourceType: 'shared',
+          sourceName: (sourceName != null && sourceName.trim().isNotEmpty)
+              ? sourceName.trim()
+              : 'Shared',
+          sourceUrl: Value(resolvedUrl),
+          author: Value(author),
+          license: (license != null && license.trim().isNotEmpty)
+              ? license.trim()
+              : 'Shared',
+          defaultExerciseType: Value(defaultExerciseType),
+          defaultInputMode: Value(defaultInputMode),
+          defaultDensity: Value(defaultDensity),
+          defaultParagraphsPerPart: Value(defaultParagraphsPerPart),
+          defaultInstantFeedback: Value(defaultInstantFeedback),
+          defaultCaseSensitive: Value(defaultCaseSensitive),
+        ),
+      );
+    });
+  }
+
+  Future<int> saveSharedCollection({
+    required String languageCode,
+    required String title,
+    String? description,
+    String? sourceName,
+    String? sourceUrl,
+    String? author,
+    String? license,
+    String? defaultExerciseType,
+    String? defaultInputMode,
+    String? defaultDensity,
+    int? defaultParagraphsPerPart,
+    bool? defaultInstantFeedback,
+    bool? defaultCaseSensitive,
+    required List<
+            ({
+              int chapterOrder,
+              String title,
+              String? body,
+              String? cefrLevel,
+              int wordCount,
+              String? sourceName,
+              String? sourceUrl,
+              String? author,
+              String? license,
+              String? defaultExerciseType,
+              String? defaultInputMode,
+              String? defaultDensity,
+              int? defaultParagraphsPerPart,
+              bool? defaultInstantFeedback,
+              bool? defaultCaseSensitive,
+            })>
+        items,
+  }) {
+    return transaction(() async {
+      final normalizedLang = _normalizeAndValidateLanguageCode(languageCode);
+      await _ensureLanguageExists(normalizedLang);
+      String? resolvedCollectionUrl;
+      if (sourceUrl != null && sourceUrl.trim().isNotEmpty) {
+        final clean = sourceUrl.trim();
+        final existing = await (select(collections)
+              ..where(
+                (c) =>
+                    c.languageCode.equals(normalizedLang) &
+                    c.sourceUrl.equals(clean),
+              ))
+            .getSingleOrNull();
+        if (existing == null) {
+          resolvedCollectionUrl = clean;
+        }
+      }
+
+      final cleanDesc = (description != null && description.trim().isNotEmpty)
+          ? description.trim()
+          : null;
+      final collectionId = await into(collections).insert(
+        CollectionsCompanion.insert(
+          languageCode: normalizedLang,
+          title: title.trim(),
+          description: Value(cleanDesc),
+          sourceType: 'shared',
+          sourceName: (sourceName != null && sourceName.trim().isNotEmpty)
+              ? sourceName.trim()
+              : 'Shared Collection',
+          sourceUrl: Value(resolvedCollectionUrl),
+          author: Value(author),
+          license: (license != null && license.trim().isNotEmpty)
+              ? license.trim()
+              : 'Shared',
+          defaultExerciseType: Value(defaultExerciseType),
+          defaultInputMode: Value(defaultInputMode),
+          defaultDensity: Value(defaultDensity),
+          defaultParagraphsPerPart: Value(defaultParagraphsPerPart),
+          defaultInstantFeedback: Value(defaultInstantFeedback),
+          defaultCaseSensitive: Value(defaultCaseSensitive),
+        ),
+      );
+
+      for (final item in items) {
+        int? textId;
+        final itemBody = item.body?.trim();
+        final itemSourceName = item.sourceName?.trim();
+        final itemLicense = item.license?.trim();
+        final itemSourceUrl = item.sourceUrl?.trim();
+        if (itemBody != null && itemBody.isNotEmpty) {
+          final resolvedItemUrl = await _deduplicateTextSourceUrl(
+            languageCode: normalizedLang,
+            sourceUrl: itemSourceUrl,
+          );
+          textId = await into(texts).insert(
+            TextsCompanion.insert(
+              languageCode: normalizedLang,
+              title: item.title.trim(),
+              body: itemBody,
+              cefrLevel: (item.cefrLevel ?? 'b1').toLowerCase(),
+              wordCount: item.wordCount,
+              sourceType: 'shared',
+              sourceName:
+                  (itemSourceName != null && itemSourceName.isNotEmpty)
+                      ? itemSourceName
+                      : 'Shared',
+              sourceUrl: Value(resolvedItemUrl),
+              author: Value(item.author ?? author),
+              license: (itemLicense != null && itemLicense.isNotEmpty)
+                  ? itemLicense
+                  : (license ?? 'Shared'),
+              collectionId: Value(collectionId),
+              chapterOrder: Value(item.chapterOrder),
+              defaultExerciseType: Value(item.defaultExerciseType),
+              defaultInputMode: Value(item.defaultInputMode),
+              defaultDensity: Value(item.defaultDensity),
+              defaultParagraphsPerPart: Value(item.defaultParagraphsPerPart),
+              defaultInstantFeedback: Value(item.defaultInstantFeedback),
+              defaultCaseSensitive: Value(item.defaultCaseSensitive),
+            ),
+          );
+        }
+
+        await into(collectionChapters).insert(
+          CollectionChaptersCompanion.insert(
+            collectionId: collectionId,
+            chapterOrder: item.chapterOrder,
+            title: item.title.trim(),
+            sourceUrl: Value(
+              (itemSourceUrl != null && itemSourceUrl.isNotEmpty)
+                  ? itemSourceUrl
+                  : null,
+            ),
+            textId: Value(textId),
+          ),
+        );
+      }
+
+      return collectionId;
+    });
+  }
+
+  String _normalizeAndValidateLanguageCode(String languageCode) {
+    final normalized = languageCode.trim().toLowerCase();
+    if (normalized.length < 2 || normalized.length > 10) {
+      throw ArgumentError.value(
+        languageCode,
+        'languageCode',
+        'Language code must be between 2 and 10 characters.',
+      );
+    }
+    return normalized;
+  }
+
+  Future<void> _ensureLanguageExists(String languageCode) async {
+    final normalized = _normalizeAndValidateLanguageCode(languageCode);
+    final existing = await (select(languages)
+          ..where((l) => l.code.equals(normalized)))
+        .getSingleOrNull();
+    if (existing == null) {
+      await upsertLanguage(
+        code: normalized,
+        nativeName: normalized.toUpperCase(),
+        englishName: normalized.toUpperCase(),
+      );
+    }
+  }
+
+  Future<String?> _deduplicateTextSourceUrl({
+    required String languageCode,
+    String? sourceUrl,
+  }) async {
+    if (sourceUrl == null || sourceUrl.trim().isEmpty) return null;
+    final clean = sourceUrl.trim();
+    final conflict = await hasConflictingSourceUrl(
+      excludeTextId: -1,
+      languageCode: languageCode,
+      sourceUrl: clean,
+    );
+    return conflict ? null : clean;
+  }
+
   // --- Test Sessions & Attempts ---
 
   Future<int> saveCompletedSession({

@@ -15,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../dictionary/presentation/interactive_reader_text.dart';
 import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
 import '../../library/presentation/exercise_settings_sheet.dart';
+import '../../share/presentation/share_exercise_sheet.dart';
 
 enum _StudyHighlightMode {
   off,
@@ -152,7 +153,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   ),
                 ),
               ),
-              if (entry.sourceType == 'user')
+              IconButton(
+                icon: const Icon(Icons.share_outlined),
+                tooltip: l10n.shareExerciseTitle,
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => ShareExerciseSheet(
+                    textEntry: entry,
+                    parentCollection: collection,
+                  ),
+                ),
+              ),
+              if (entry.sourceType == 'user' || entry.sourceType == 'shared')
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {

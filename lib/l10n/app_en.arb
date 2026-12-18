@@ -516,6 +516,49 @@
   "settingsWebAppUpdateReady": "New version ready · Reload to update",
   "settingsWebAppUpdating": "Updating GapLingo…",
   "settingsWebAppUpToDate": "GapLingo is already on the latest deployed web version.",
-  "settingsWebAppUpdateCheckFailed": "Could not check for web app updates. Check your connection and try again."
+  "settingsWebAppUpdateCheckFailed": "Could not check for web app updates. Check your connection and try again.",
+  "shareExerciseTitle": "Share Exercise",
+  "shareExerciseSubtitle": "Generate a compressed link containing this text and its exercise settings.",
+  "shareCollectionTitle": "Share Collection",
+  "shareCollectionSubtitle": "Publish this collection and its exercise settings to a GitHub Gist.",
+  "shareCopyLink": "Copy Share Link",
+  "shareLinkCopied": "Share link copied to clipboard",
+  "shareCopyJson": "Copy Collection JSON",
+  "shareJsonCopied": "Collection JSON copied to clipboard",
+  "shareLinkLengthLabel": "Link length: {count} characters",
+  "@shareLinkLengthLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "shareLinkLongWarning": "This text is long, so some messaging apps may truncate the link.",
+  "shareGistTokenLabel": "GitHub Personal Access Token (gist scope)",
+  "shareGistTokenRequired": "Enter a GitHub Personal Access Token (gist scope).",
+  "shareGistTokenHint": "ghp_... (stored locally on this device)",
+  "shareGistRememberToken": "Remember token on this device",
+  "shareGistClearToken": "Clear saved token",
+  "shareGistPublicToggle": "Public Gist (unlisted when off)",
+  "shareGistPublishButton": "Create GitHub Gist",
+  "shareGistOpenManual": "Open gist.github.com",
+  "shareGistManualHint": "No token? Copy the collection JSON, paste it into a new Gist on gist.github.com as gaplingo-collection.json, and share the Gist link.",
+  "shareGistUrlLabel": "GitHub Gist URL",
+  "shareImportTitle": "Import Shared Exercise or Collection",
+  "shareImportInputHint": "Paste a GapLingo share link, GitHub Gist URL, Gist ID, or JSON",
+  "shareImportContinue": "Open",
+  "shareImportInvalid": "Could not recognize a valid share link, Gist URL, or JSON.",
+  "shareImportMissingLink": "No shared exercise or collection link provided.",
+  "sharePreviewExerciseTitle": "Shared Exercise",
+  "sharePreviewCollectionTitle": "Shared Collection",
+  "sharePreviewLoading": "Loading shared collection...",
+  "sharePreviewConfigTitle": "Included Exercise Settings",
+  "shareSaveAndPractice": "Save & Practice",
+  "shareSaveToLibrary": "Save to Library",
+  "shareSaveCollection": "Save Collection to Library",
+  "shareItemCount": "{count} texts",
+  "@shareItemCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }
 

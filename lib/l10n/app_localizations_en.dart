@@ -989,4 +989,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsWebAppUpdateCheckFailed =>
       'Could not check for web app updates. Check your connection and try again.';
+
+  @override
+  String get shareExerciseTitle => 'Share Exercise';
+
+  @override
+  String get shareExerciseSubtitle =>
+      'Generate a compressed link containing this text and its exercise settings.';
+
+  @override
+  String get shareCollectionTitle => 'Share Collection';
+
+  @override
+  String get shareCollectionSubtitle =>
+      'Publish this collection and its exercise settings to a GitHub Gist.';
+
+  @override
+  String get shareCopyLink => 'Copy Share Link';
+
+  @override
+  String get shareLinkCopied => 'Share link copied to clipboard';
+
+  @override
+  String get shareCopyJson => 'Copy Collection JSON';
+
+  @override
+  String get shareJsonCopied => 'Collection JSON copied to clipboard';
+
+  @override
+  String shareLinkLengthLabel(int count) {
+    return 'Link length: $count characters';
+  }
+
+  @override
+  String get shareLinkLongWarning =>
+      'This text is long, so some messaging apps may truncate the link.';
+
+  @override
+  String get shareGistTokenLabel => 'GitHub Personal Access Token (gist scope)';
+
+  @override
+  String get shareGistTokenRequired =>
+      'Enter a GitHub Personal Access Token (gist scope).';
+
+  @override
+  String get shareGistTokenHint => 'ghp_... (stored locally on this device)';
+
+  @override
+  String get shareGistRememberToken => 'Remember token on this device';
+
+  @override
+  String get shareGistClearToken => 'Clear saved token';
+
+  @override
+  String get shareGistPublicToggle => 'Public Gist (unlisted when off)';
+
+  @override
+  String get shareGistPublishButton => 'Create GitHub Gist';
+
+  @override
+  String get shareGistOpenManual => 'Open gist.github.com';
+
+  @override
+  String get shareGistManualHint =>
+      'No token? Copy the collection JSON, paste it into a new Gist on gist.github.com as gaplingo-collection.json, and share the Gist link.';
+
+  @override
+  String get shareGistUrlLabel => 'GitHub Gist URL';
+
+  @override
+  String get shareImportTitle => 'Import Shared Exercise or Collection';
+
+  @override
+  String get shareImportInputHint =>
+      'Paste a GapLingo share link, GitHub Gist URL, Gist ID, or JSON';
+
+  @override
+  String get shareImportContinue => 'Open';
+
+  @override
+  String get shareImportInvalid =>
+      'Could not recognize a valid share link, Gist URL, or JSON.';
+
+  @override
+  String get shareImportMissingLink =>
+      'No shared exercise or collection link provided.';
+
+  @override
+  String get sharePreviewExerciseTitle => 'Shared Exercise';
+
+  @override
+  String get sharePreviewCollectionTitle => 'Shared Collection';
+
+  @override
+  String get sharePreviewLoading => 'Loading shared collection...';
+
+  @override
+  String get sharePreviewConfigTitle => 'Included Exercise Settings';
+
+  @override
+  String get shareSaveAndPractice => 'Save & Practice';
+
+  @override
+  String get shareSaveToLibrary => 'Save to Library';
+
+  @override
+  String get shareSaveCollection => 'Save Collection to Library';
+
+  @override
+  String shareItemCount(int count) {
+    return '$count texts';
+  }
 }

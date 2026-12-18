@@ -202,6 +202,14 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
     return shouldLeave ?? false;
   }
 
+  void _exitExercise() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/library');
+    }
+  }
+
   String _formatDuration(int seconds) {
     final mins = seconds ~/ 60;
     final secs = seconds % 60;
@@ -256,7 +264,7 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (await _confirmExit() && context.mounted) {
-          context.pop();
+          _exitExercise();
         }
       },
       child: Scaffold(
@@ -267,7 +275,7 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
             icon: const Icon(Icons.close),
             onPressed: () async {
               if (await _confirmExit() && context.mounted) {
-                context.pop();
+                _exitExercise();
               }
             },
           ),

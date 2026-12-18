@@ -1819,6 +1819,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not check for web app updates. Check your connection and try again.'**
   String get settingsWebAppUpdateCheckFailed;
+
+  /// No description provided for @shareExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Exercise'**
+  String get shareExerciseTitle;
+
+  /// No description provided for @shareExerciseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a compressed link containing this text and its exercise settings.'**
+  String get shareExerciseSubtitle;
+
+  /// No description provided for @shareCollectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Collection'**
+  String get shareCollectionTitle;
+
+  /// No description provided for @shareCollectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish this collection and its exercise settings to a GitHub Gist.'**
+  String get shareCollectionSubtitle;
+
+  /// No description provided for @shareCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Share Link'**
+  String get shareCopyLink;
+
+  /// No description provided for @shareLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link copied to clipboard'**
+  String get shareLinkCopied;
+
+  /// No description provided for @shareCopyJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Collection JSON'**
+  String get shareCopyJson;
+
+  /// No description provided for @shareJsonCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection JSON copied to clipboard'**
+  String get shareJsonCopied;
+
+  /// No description provided for @shareLinkLengthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link length: {count} characters'**
+  String shareLinkLengthLabel(int count);
+
+  /// No description provided for @shareLinkLongWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is long, so some messaging apps may truncate the link.'**
+  String get shareLinkLongWarning;
+
+  /// No description provided for @shareGistTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Personal Access Token (gist scope)'**
+  String get shareGistTokenLabel;
+
+  /// No description provided for @shareGistTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a GitHub Personal Access Token (gist scope).'**
+  String get shareGistTokenRequired;
+
+  /// No description provided for @shareGistTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ghp_... (stored locally on this device)'**
+  String get shareGistTokenHint;
+
+  /// No description provided for @shareGistRememberToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember token on this device'**
+  String get shareGistRememberToken;
+
+  /// No description provided for @shareGistClearToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear saved token'**
+  String get shareGistClearToken;
+
+  /// No description provided for @shareGistPublicToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Gist (unlisted when off)'**
+  String get shareGistPublicToggle;
+
+  /// No description provided for @shareGistPublishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create GitHub Gist'**
+  String get shareGistPublishButton;
+
+  /// No description provided for @shareGistOpenManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Open gist.github.com'**
+  String get shareGistOpenManual;
+
+  /// No description provided for @shareGistManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No token? Copy the collection JSON, paste it into a new Gist on gist.github.com as gaplingo-collection.json, and share the Gist link.'**
+  String get shareGistManualHint;
+
+  /// No description provided for @shareGistUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Gist URL'**
+  String get shareGistUrlLabel;
+
+  /// No description provided for @shareImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Shared Exercise or Collection'**
+  String get shareImportTitle;
+
+  /// No description provided for @shareImportInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a GapLingo share link, GitHub Gist URL, Gist ID, or JSON'**
+  String get shareImportInputHint;
+
+  /// No description provided for @shareImportContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get shareImportContinue;
+
+  /// No description provided for @shareImportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not recognize a valid share link, Gist URL, or JSON.'**
+  String get shareImportInvalid;
+
+  /// No description provided for @shareImportMissingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared exercise or collection link provided.'**
+  String get shareImportMissingLink;
+
+  /// No description provided for @sharePreviewExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Exercise'**
+  String get sharePreviewExerciseTitle;
+
+  /// No description provided for @sharePreviewCollectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Collection'**
+  String get sharePreviewCollectionTitle;
+
+  /// No description provided for @sharePreviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading shared collection...'**
+  String get sharePreviewLoading;
+
+  /// No description provided for @sharePreviewConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Included Exercise Settings'**
+  String get sharePreviewConfigTitle;
+
+  /// No description provided for @shareSaveAndPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Practice'**
+  String get shareSaveAndPractice;
+
+  /// No description provided for @shareSaveToLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Library'**
+  String get shareSaveToLibrary;
+
+  /// No description provided for @shareSaveCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Collection to Library'**
+  String get shareSaveCollection;
+
+  /// No description provided for @shareItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} texts'**
+  String shareItemCount(int count);
 }
 
 class _AppLocalizationsDelegate
