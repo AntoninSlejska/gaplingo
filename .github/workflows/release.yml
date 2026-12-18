@@ -44,10 +44,12 @@ jobs:
             IS_TAG="false"
           fi
           APK_NAME="gaplingo-${VERSION_TAG}-android.apk"
+          AAB_NAME="gaplingo-${VERSION_TAG}-android.aab"
           echo "VERSION_TAG=${VERSION_TAG}" >> "$GITHUB_ENV"
           echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
           echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
           echo "APK_NAME=${APK_NAME}" >> "$GITHUB_ENV"
+          echo "AAB_NAME=${AAB_NAME}" >> "$GITHUB_ENV"
           echo "IS_TAG=${IS_TAG}" >> "$GITHUB_ENV"
 
       - name: Set up Java 21
@@ -76,12 +78,32 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "${ANDROID_KEYSTORE_BASE64}" && -n "${ANDROID_KEYSTORE_PASSWORD}" && -n "${ANDROID_KEY_ALIAS}" && -n "${ANDROID_KEY_PASSWORD}" ]]; then
+            KEYSTORE_FILE="${RUNNER_TEMP}/upload-keystore.jks"
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE_FILE}"
+            echo "ANDROID_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "HAS_ANDROID_SIGNING=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_ANDROID_SIGNING=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Build Android release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [[ "${IS_TAG}" == "true" && "${VERSION_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-].+)?$ ]]; then
-            flutter build apk --release --build-name="${VERSION_NAME}" --dart-define=APP_VERSION="${APP_VERSION}"
+            flutter build apk --release --build-name="${VERSION_NAME}" --dart-define=APP_VERSION="${APP_VERSION}" --dart-define=DISTRIBUTION_CHANNEL=github
           else
-            flutter build apk --release --dart-define=APP_VERSION="${APP_VERSION}"
+            flutter build apk --release --dart-define=APP_VERSION="${APP_VERSION}" --dart-define=DISTRIBUTION_CHANNEL=github
           fi
 
       - name: Prepare versioned APK artifact
@@ -96,6 +118,34 @@ jobs:
           path: |
             ${{ env.APK_NAME }}
             ${{ env.APK_NAME }}.sha256
+
+      - name: Build signed Android App Bundle (Play Store)
+        if: env.HAS_ANDROID_SIGNING == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ "${IS_TAG}" == "true" && "${VERSION_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-].+)?$ ]]; then
+            flutter build appbundle --release --build-name="${VERSION_NAME}" --dart-define=APP_VERSION="${APP_VERSION}" --dart-define=DISTRIBUTION_CHANNEL=play
+          else
+            flutter build appbundle --release --dart-define=APP_VERSION="${APP_VERSION}" --dart-define=DISTRIBUTION_CHANNEL=play
+          fi
+          cp build/app/outputs/bundle/release/app-release.aab "${AAB_NAME}"
+          sha256sum "${AAB_NAME}" > "${AAB_NAME}.sha256"
+
+      - name: Upload Play Store AAB artifact
+        if: env.HAS_ANDROID_SIGNING == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-play-bundle
+          path: |
+            ${{ env.AAB_NAME }}
+            ${{ env.AAB_NAME }}.sha256
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/upload-keystore.jks"
 
   build-ios:
     runs-on: macos-latest
@@ -258,6 +308,7 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
+          pattern: '*-release'
           path: release-assets
           merge-multiple: true
 

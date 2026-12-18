@@ -1190,6 +1190,18 @@ abstract class AppLocalizations {
   /// **'Open GitHub Issues for bug reports and ideas'**
   String get settingsReportIssueSubtitle;
 
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsPrivacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'slejska.eu/gaplingo/privacy.html'**
+  String get settingsPrivacyPolicySubtitle;
+
   /// No description provided for @settingsExerciseSection.
   ///
   /// In en, this message translates to:

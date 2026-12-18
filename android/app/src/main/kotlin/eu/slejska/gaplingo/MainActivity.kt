@@ -1,4 +1,4 @@
-package io.github.antoninslejska.gaplingo
+package eu.slejska.gaplingo
 
 import io.flutter.embedding.android.FlutterActivity
 

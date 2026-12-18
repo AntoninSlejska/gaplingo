@@ -629,6 +629,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open GitHub Issues for bug reports and ideas';
 
   @override
+  String get settingsPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get settingsPrivacyPolicySubtitle =>
+      'slejska.eu/gaplingo/privacy.html';
+
+  @override
   String get settingsExerciseSection => 'Exercises';
 
   @override

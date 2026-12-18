@@ -193,6 +193,8 @@
   "settingsRepositorySubtitle": "github.com/AntoninSlejska/gaplingo",
   "settingsReportIssue": "Problem melden oder Verbesserung vorschlagen",
   "settingsReportIssueSubtitle": "GitHub Issues für Fehlermeldungen und Ideen öffnen",
+  "settingsPrivacyPolicy": "Datenschutzerklärung",
+  "settingsPrivacyPolicySubtitle": "slejska.eu/gaplingo/privacy.html",
   "settingsExerciseSection": "Übungen",
   "settingsExerciseMode": "Übungsmodus",
   "settingsAvailableExercises": "Verfügbare Übungen",

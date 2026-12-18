@@ -14,6 +14,14 @@ class AppVersionInfo {
     defaultValue: defaultVersion,
   );
 
+  static const String distributionChannel = String.fromEnvironment(
+    'DISTRIBUTION_CHANNEL',
+    defaultValue: 'github',
+  );
+
+  /// Returns `true` for builds distributed through Google Play Store.
+  static bool get isPlayStoreBuild => distributionChannel == 'play';
+
   /// Returns the build-time injected version or [defaultVersion].
   static String get currentVersion {
     final trimmed = _envVersion.trim();
@@ -135,6 +143,9 @@ class AppReleaseService {
 
 final currentAppVersionProvider =
     Provider<String>((ref) => AppVersionInfo.currentVersion);
+
+final isPlayStoreBuildProvider =
+    Provider<bool>((ref) => AppVersionInfo.isPlayStoreBuild);
 
 final appReleaseServiceProvider = Provider<AppReleaseService>(
   (ref) => AppReleaseService(dio: ref.watch(dioProvider)),
