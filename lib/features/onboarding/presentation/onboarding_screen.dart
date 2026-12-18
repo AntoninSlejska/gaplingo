@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/preferences/app_preferences.dart';
+import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -17,6 +18,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   late String _uiLocale;
   late String _targetLang;
   late CefrLevel _level;
+  late ExerciseMode _exerciseMode;
 
   @override
   void initState() {
@@ -25,6 +27,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _uiLocale = prefs.uiLocaleCode;
     _targetLang = prefs.targetLanguageCode;
     _level = CefrLevel.fromCode(prefs.preferredCefrLevel);
+    _exerciseMode = prefs.exerciseMode;
   }
 
   @override
@@ -114,6 +117,37 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 24),
+                Text(
+                  l10n.onboardingExerciseMode,
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<ExerciseMode>(
+                  segments: [
+                    ButtonSegment(
+                      value: ExerciseMode.simple,
+                      label: Text(l10n.exerciseModeSimple),
+                    ),
+                    ButtonSegment(
+                      value: ExerciseMode.advanced,
+                      label: Text(l10n.exerciseModeAdvanced),
+                    ),
+                  ],
+                  selected: {_exerciseMode},
+                  onSelectionChanged: (values) {
+                    setState(() => _exerciseMode = values.first);
+                  },
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _exerciseMode == ExerciseMode.simple
+                      ? l10n.exerciseModeSimpleDesc
+                      : l10n.exerciseModeAdvancedDesc,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(height: 36),
                 FilledButton.icon(
                   onPressed: () async {
@@ -123,6 +157,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           uiLocaleCode: _uiLocale,
                           targetLanguageCode: _targetLang,
                           cefrLevel: _level.name,
+                          exerciseMode: _exerciseMode,
                         );
                     if (context.mounted) {
                       context.go('/library');

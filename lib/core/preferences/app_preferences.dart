@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/models/exercise_config.dart';
 import '../theme/app_theme.dart';
 
 class AppPreferencesState {
@@ -13,6 +14,8 @@ class AppPreferencesState {
     required this.readingThemeMode,
     required this.fontScale,
     this.paragraphsPerPart = 3,
+    this.exerciseMode = ExerciseMode.simple,
+    this.advancedEnabledExercises = ExerciseType.allExercises,
   });
 
   final bool hasCompletedOnboarding;
@@ -22,8 +25,22 @@ class AppPreferencesState {
   final ReadingThemeMode readingThemeMode;
   final double fontScale;
   final int paragraphsPerPart;
+  final ExerciseMode exerciseMode;
+  final Set<ExerciseType> advancedEnabledExercises;
 
   Locale get uiLocale => Locale(uiLocaleCode);
+
+  Set<ExerciseType> get activeExerciseTypes =>
+      exerciseMode == ExerciseMode.simple
+          ? ExerciseType.simpleDefaults
+          : (advancedEnabledExercises.isEmpty
+              ? ExerciseType.allExercises
+              : advancedEnabledExercises);
+
+  List<ExerciseType> get activeExerciseTypeList {
+    final active = activeExerciseTypes;
+    return ExerciseType.values.where(active.contains).toList();
+  }
 
   Map<String, dynamic> toBackupMap() => {
         'hasCompletedOnboarding': hasCompletedOnboarding,
@@ -33,6 +50,9 @@ class AppPreferencesState {
         'readingThemeMode': readingThemeMode.name,
         'fontScale': fontScale,
         'paragraphsPerPart': paragraphsPerPart,
+        'exerciseMode': exerciseMode.name,
+        'advancedEnabledExercises':
+            advancedEnabledExercises.map((e) => e.name).toList(),
       };
 
   AppPreferencesState copyWith({
@@ -43,6 +63,8 @@ class AppPreferencesState {
     ReadingThemeMode? readingThemeMode,
     double? fontScale,
     int? paragraphsPerPart,
+    ExerciseMode? exerciseMode,
+    Set<ExerciseType>? advancedEnabledExercises,
   }) {
     return AppPreferencesState(
       hasCompletedOnboarding:
@@ -53,6 +75,9 @@ class AppPreferencesState {
       readingThemeMode: readingThemeMode ?? this.readingThemeMode,
       fontScale: fontScale ?? this.fontScale,
       paragraphsPerPart: paragraphsPerPart ?? this.paragraphsPerPart,
+      exerciseMode: exerciseMode ?? this.exerciseMode,
+      advancedEnabledExercises:
+          advancedEnabledExercises ?? this.advancedEnabledExercises,
     );
   }
 }
@@ -65,6 +90,22 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
   static const _kThemeMode = 'reading_theme_mode';
   static const _kFontScale = 'font_scale';
   static const _kParagraphsPerPart = 'paragraphs_per_part';
+  static const _kExerciseMode = 'exercise_mode';
+  static const _kAdvancedExercises = 'advanced_enabled_exercises';
+
+  static final Map<String, ExerciseType> _exerciseByName = {
+    for (final t in ExerciseType.values) t.name: t,
+  };
+
+  static Set<ExerciseType> _parseExerciseSet(List<String>? raw) {
+    if (raw == null) return ExerciseType.allExercises;
+    final parsed = <ExerciseType>{};
+    for (final name in raw) {
+      final type = _exerciseByName[name];
+      if (type != null) parsed.add(type);
+    }
+    return parsed.isEmpty ? ExerciseType.allExercises : parsed;
+  }
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -83,6 +124,9 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
           (rawParagraphs != null && rawParagraphs >= 0 && rawParagraphs <= 20)
               ? rawParagraphs
               : 3,
+      exerciseMode: ExerciseMode.fromName(prefs.getString(_kExerciseMode)),
+      advancedEnabledExercises:
+          _parseExerciseSet(prefs.getStringList(_kAdvancedExercises)),
     );
   }
 
@@ -90,16 +134,19 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
     required String uiLocaleCode,
     required String targetLanguageCode,
     required String cefrLevel,
+    ExerciseMode exerciseMode = ExerciseMode.simple,
   }) async {
     await _prefs.setBool(_kOnboarding, true);
     await _prefs.setString(_kUiLocale, uiLocaleCode);
     await _prefs.setString(_kTargetLang, targetLanguageCode);
     await _prefs.setString(_kCefrLevel, cefrLevel);
+    await _prefs.setString(_kExerciseMode, exerciseMode.name);
     state = state.copyWith(
       hasCompletedOnboarding: true,
       uiLocaleCode: uiLocaleCode,
       targetLanguageCode: targetLanguageCode,
       preferredCefrLevel: cefrLevel,
+      exerciseMode: exerciseMode,
     );
   }
 
@@ -135,6 +182,30 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
     state = state.copyWith(paragraphsPerPart: clamped);
   }
 
+  Future<void> setExerciseMode(ExerciseMode mode) async {
+    await _prefs.setString(_kExerciseMode, mode.name);
+    state = state.copyWith(exerciseMode: mode);
+  }
+
+  Future<void> setAdvancedExerciseEnabled(
+    ExerciseType type,
+    bool enabled,
+  ) async {
+    final next = Set<ExerciseType>.from(state.advancedEnabledExercises);
+    if (enabled) {
+      next.add(type);
+    } else {
+      if (next.length <= 1 && next.contains(type)) return;
+      next.remove(type);
+    }
+    final orderedNames = ExerciseType.values
+        .where(next.contains)
+        .map((e) => e.name)
+        .toList();
+    await _prefs.setStringList(_kAdvancedExercises, orderedNames);
+    state = state.copyWith(advancedEnabledExercises: Set.unmodifiable(next));
+  }
+
   Future<void> restoreFromBackupMap(Map<String, dynamic> data) async {
     final hasOnboarded = data['hasCompletedOnboarding'] is bool
         ? data['hasCompletedOnboarding'] as bool
@@ -166,6 +237,23 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
         ? (data['paragraphsPerPart'] as num).toInt().clamp(0, 20)
         : state.paragraphsPerPart;
 
+    final exerciseMode = data['exerciseMode'] is String
+        ? ExerciseMode.fromName(data['exerciseMode'] as String)
+        : state.exerciseMode;
+
+    final advancedExercises = data['advancedEnabledExercises'] is List
+        ? _parseExerciseSet(
+            (data['advancedEnabledExercises'] as List)
+                .whereType<String>()
+                .toList(),
+          )
+        : state.advancedEnabledExercises;
+
+    final orderedAdvancedNames = ExerciseType.values
+        .where(advancedExercises.contains)
+        .map((e) => e.name)
+        .toList();
+
     await _prefs.setBool(_kOnboarding, hasOnboarded);
     await _prefs.setString(_kUiLocale, uiLocale);
     await _prefs.setString(_kTargetLang, targetLang);
@@ -173,6 +261,8 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
     await _prefs.setString(_kThemeMode, themeMode.name);
     await _prefs.setDouble(_kFontScale, fontScale);
     await _prefs.setInt(_kParagraphsPerPart, paragraphsPerPart);
+    await _prefs.setString(_kExerciseMode, exerciseMode.name);
+    await _prefs.setStringList(_kAdvancedExercises, orderedAdvancedNames);
 
     state = AppPreferencesState(
       hasCompletedOnboarding: hasOnboarded,
@@ -182,6 +272,8 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
       readingThemeMode: themeMode,
       fontScale: fontScale,
       paragraphsPerPart: paragraphsPerPart,
+      exerciseMode: exerciseMode,
+      advancedEnabledExercises: Set.unmodifiable(advancedExercises),
     );
   }
 }

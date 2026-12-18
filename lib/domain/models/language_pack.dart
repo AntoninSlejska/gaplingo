@@ -84,6 +84,7 @@ class LanguagePack {
     required this.readabilityMetric,
     required this.abbreviations,
     required this.wordlists,
+    this.confusionGroups = const {},
     required this.sources,
   });
 
@@ -101,6 +102,20 @@ class LanguagePack {
       parsedLists[entry.key] = list;
     }
 
+    final rawGroups =
+        json['confusionGroups'] as Map<String, dynamic>? ?? const {};
+    final parsedGroups = <String, List<List<String>>>{};
+    for (final entry in rawGroups.entries) {
+      final groups = (entry.value as List<dynamic>)
+          .map(
+            (g) => (g as List<dynamic>)
+                .map((w) => (w as String).toLowerCase())
+                .toList(),
+          )
+          .toList();
+      parsedGroups[entry.key] = groups;
+    }
+
     return LanguagePack(
       code: json['code'] as String,
       nativeName: json['nativeName'] as String,
@@ -112,6 +127,7 @@ class LanguagePack {
       abbreviations: (json['abbreviations'] as List<dynamic>? ?? const [])
           .cast<String>(),
       wordlists: parsedLists,
+      confusionGroups: parsedGroups,
       sources: (json['sources'] as List<dynamic>? ?? const [])
           .map((e) => LanguageSourceConfig.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -126,7 +142,11 @@ class LanguagePack {
   final String readabilityMetric;
   final List<String> abbreviations;
   final Map<String, Set<String>> wordlists;
+  final Map<String, List<List<String>>> confusionGroups;
   final List<LanguageSourceConfig> sources;
 
   Set<String> wordlistFor(String key) => wordlists[key] ?? const {};
+
+  List<List<String>> confusionGroupsFor(String key) =>
+      confusionGroups[key] ?? const [];
 }

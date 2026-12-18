@@ -7,6 +7,7 @@ import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../library/presentation/exercise_settings_sheet.dart';
 
 final _progressStatsProvider = StreamProvider<ProgressStats>((ref) {
   final db = ref.watch(appDatabaseProvider);
@@ -100,7 +101,7 @@ class ProgressScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               ...stats.byExerciseType.map(
                 (b) => _AccuracyBarRow(
-                  label: _exerciseLabel(l10n, ExerciseType.fromName(b.key)),
+                  label: exerciseTypeLabel(l10n, ExerciseType.fromName(b.key)),
                   percent: b.avgAccuracyPercent,
                   count: b.sessionsCount,
                 ),
@@ -146,7 +147,7 @@ class ProgressScreen extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: Text(
-                          '${_exerciseLabel(l10n, ExerciseType.fromName(s.exerciseType))} · ${s.cefrLevel.toUpperCase()}',
+                          '${exerciseTypeLabel(l10n, ExerciseType.fromName(s.exerciseType))} · ${s.cefrLevel.toUpperCase()}',
                         ),
                         trailing: Text(
                           '$pct%',
@@ -166,16 +167,6 @@ class ProgressScreen extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  String _exerciseLabel(AppLocalizations l10n, ExerciseType type) {
-    return switch (type) {
-      ExerciseType.articles => l10n.pickerExerciseArticles,
-      ExerciseType.prepositions => l10n.pickerExercisePrepositions,
-      ExerciseType.missingWords => l10n.pickerExerciseMissingWords,
-      ExerciseType.paragraphOrder => l10n.pickerExerciseParagraphOrder,
-      ExerciseType.wordOrder => l10n.pickerExerciseWordOrder,
-    };
   }
 }
 

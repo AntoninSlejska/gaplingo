@@ -31,6 +31,8 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
     required this.activeBlankBorder,
     required this.highlightArticleBg,
     required this.highlightPrepositionBg,
+    required this.highlightConjunctionBg,
+    required this.highlightAuxiliaryBg,
   });
 
   final Color paperBg;
@@ -46,6 +48,8 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
   final Color activeBlankBorder;
   final Color highlightArticleBg;
   final Color highlightPrepositionBg;
+  final Color highlightConjunctionBg;
+  final Color highlightAuxiliaryBg;
 
   static const light = ReadingThemeExtension(
     paperBg: Color(0xFFFCFBF8),
@@ -61,6 +65,8 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
     activeBlankBorder: Color(0xFF0F6B8C),
     highlightArticleBg: Color(0xFFDCEEF8),
     highlightPrepositionBg: Color(0xFFFFEAC7),
+    highlightConjunctionBg: Color(0xFFE5DEF8),
+    highlightAuxiliaryBg: Color(0xFFD9F0E3),
   );
 
   static const sepia = ReadingThemeExtension(
@@ -77,6 +83,8 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
     activeBlankBorder: Color(0xFF3E6B5C),
     highlightArticleBg: Color(0xFFD6E6DF),
     highlightPrepositionBg: Color(0xFFF3DDB3),
+    highlightConjunctionBg: Color(0xFFE7DFEA),
+    highlightAuxiliaryBg: Color(0xFFD8E8D9),
   );
 
   static const dark = ReadingThemeExtension(
@@ -93,6 +101,8 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
     activeBlankBorder: Color(0xFF5FC2E8),
     highlightArticleBg: Color(0xFF1A3A4A),
     highlightPrepositionBg: Color(0xFF463519),
+    highlightConjunctionBg: Color(0xFF33284A),
+    highlightAuxiliaryBg: Color(0xFF1B3B2E),
   );
 
   @override
@@ -110,6 +120,8 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
     Color? activeBlankBorder,
     Color? highlightArticleBg,
     Color? highlightPrepositionBg,
+    Color? highlightConjunctionBg,
+    Color? highlightAuxiliaryBg,
   }) {
     return ReadingThemeExtension(
       paperBg: paperBg ?? this.paperBg,
@@ -126,6 +138,9 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
       highlightArticleBg: highlightArticleBg ?? this.highlightArticleBg,
       highlightPrepositionBg:
           highlightPrepositionBg ?? this.highlightPrepositionBg,
+      highlightConjunctionBg:
+          highlightConjunctionBg ?? this.highlightConjunctionBg,
+      highlightAuxiliaryBg: highlightAuxiliaryBg ?? this.highlightAuxiliaryBg,
     );
   }
 
@@ -152,6 +167,10 @@ class ReadingThemeExtension extends ThemeExtension<ReadingThemeExtension> {
           Color.lerp(highlightArticleBg, other.highlightArticleBg, t)!,
       highlightPrepositionBg:
           Color.lerp(highlightPrepositionBg, other.highlightPrepositionBg, t)!,
+      highlightConjunctionBg:
+          Color.lerp(highlightConjunctionBg, other.highlightConjunctionBg, t)!,
+      highlightAuxiliaryBg:
+          Color.lerp(highlightAuxiliaryBg, other.highlightAuxiliaryBg, t)!,
     );
   }
 }

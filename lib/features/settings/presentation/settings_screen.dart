@@ -5,11 +5,13 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../backup/data/backup_file_transfer.dart';
 import '../../backup/data/backup_models.dart';
 import '../../backup/data/backup_service.dart';
+import '../../library/presentation/exercise_settings_sheet.dart';
 import '../data/app_release_service.dart';
 import '../data/web_update_service.dart';
 
@@ -313,6 +315,112 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Text(
+                    l10n.settingsExerciseSection,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.settingsExerciseMode,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ExerciseMode>(
+                          segments: [
+                            ButtonSegment(
+                              value: ExerciseMode.simple,
+                              label: Text(l10n.exerciseModeSimple),
+                            ),
+                            ButtonSegment(
+                              value: ExerciseMode.advanced,
+                              label: Text(l10n.exerciseModeAdvanced),
+                            ),
+                          ],
+                          selected: {prefs.exerciseMode},
+                          onSelectionChanged: (values) {
+                            notifier.setExerciseMode(values.first);
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        prefs.exerciseMode == ExerciseMode.simple
+                            ? l10n.exerciseModeSimpleDesc
+                            : l10n.exerciseModeAdvancedDesc,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (prefs.exerciseMode == ExerciseMode.advanced) ...[
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.settingsAvailableExercises,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.settingsAvailableExercisesHint,
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  for (final type in ExerciseType.values)
+                    Builder(
+                      builder: (context) {
+                        final isEnabled =
+                            prefs.advancedEnabledExercises.contains(type);
+                        final canDisable =
+                            prefs.advancedEnabledExercises.length > 1;
+                        return SwitchListTile.adaptive(
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          title: Text(exerciseTypeLabel(l10n, type)),
+                          value: isEnabled,
+                          onChanged: (isEnabled && !canDisable)
+                              ? null
+                              : (v) =>
+                                  notifier.setAdvancedExerciseEnabled(type, v),
+                        );
+                      },
+                    ),
+                  const SizedBox(height: 4),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 12),

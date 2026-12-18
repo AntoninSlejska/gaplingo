@@ -11,6 +11,11 @@
   "onboardingUiLanguage": "App interface language",
   "onboardingTargetLanguage": "Language you want to practice",
   "onboardingCefrLevel": "Your current level",
+  "onboardingExerciseMode": "Exercise mode",
+  "exerciseModeSimple": "Simple",
+  "exerciseModeAdvanced": "Advanced",
+  "exerciseModeSimpleDesc": "4 core exercises: Articles, Prepositions, Missing Words, Word Order",
+  "exerciseModeAdvancedDesc": "All 9 exercises, customizable in Settings",
   "onboardingGetStarted": "Start Learning",
 
   "cefrAll": "All",
@@ -74,6 +79,8 @@
   "readerHighlightOff": "Off",
   "readerHighlightArticles": "Articles",
   "readerHighlightPrepositions": "Prepositions",
+  "readerHighlightConjunctions": "Conjunctions",
+  "readerHighlightAuxiliaries": "Auxiliaries",
   "readerTestHighlighted": "Test Highlighted Words",
   "readerSourceAttribution": "Source: {source} ({license})",
   "@readerSourceAttribution": {
@@ -88,10 +95,18 @@
   "pickerExerciseArticlesDesc": "Fill in missing articles in context",
   "pickerExercisePrepositions": "Preposition Gap Fill",
   "pickerExercisePrepositionsDesc": "Practice prepositions in real sentences",
+  "pickerExerciseConjunctions": "Conjunctions & Connectors",
+  "pickerExerciseConjunctionsDesc": "Connect clauses with the right linking word",
+  "pickerExerciseAuxiliaries": "Auxiliary & Modal Verbs",
+  "pickerExerciseAuxiliariesDesc": "Practice tense, passive, and modal verbs",
   "pickerExerciseMissingWords": "Missing Words",
   "pickerExerciseMissingWordsDesc": "Place key vocabulary back into the text",
+  "pickerExerciseCTest": "C-Test (Word Endings)",
+  "pickerExerciseCTestDesc": "Complete the second half of words in context",
   "pickerExerciseParagraphOrder": "Paragraph Sequence",
   "pickerExerciseParagraphOrderDesc": "Arrange shuffled paragraphs in order",
+  "pickerExerciseSentenceOrder": "Sentence Sequence",
+  "pickerExerciseSentenceOrderDesc": "Arrange shuffled sentences in order",
   "pickerExerciseWordOrder": "Word Order",
   "pickerExerciseWordOrderDesc": "Rebuild each sentence word by word",
   "pickerItemsCount": "{count} items",
@@ -101,6 +116,7 @@
     }
   },
   "pickerNeedsMoreParagraphs": "Needs at least 2 paragraphs",
+  "pickerNeedsMoreSentences": "Needs at least 2 sentences",
   "pickerNotEnoughItems": "Not enough matching items in this text",
   "pickerInputMode": "Input Mode",
   "pickerModeMultipleChoice": "Easy (Choice)",
@@ -129,12 +145,22 @@
   "exerciseNext": "Next",
   "exercisePrev": "Prev",
   "exerciseTypeAnswerHint": "Type missing word...",
+  "exerciseTypeEndingHint": "Type missing ending...",
   "exerciseTapBlankHint": "Tap any blank to start",
   "exerciseWordBankEmpty": "All words placed!",
   "exerciseParagraphInstruction": "Drag paragraphs or use arrows to put the text in the right order.",
   "exerciseParagraphPerfect": "All paragraphs are in the correct order!",
   "exerciseParagraphWrongCount": "{wrong} of {total} paragraphs are out of place.",
   "@exerciseParagraphWrongCount": {
+    "placeholders": {
+      "wrong": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "exerciseSentenceOrderInstruction": "Drag sentences or use arrows to put them in the right order.",
+  "exerciseSentenceOrderPerfect": "All sentences are in the correct order!",
+  "exerciseSentenceOrderWrongCount": "{wrong} of {total} sentences are out of place.",
+  "@exerciseSentenceOrderWrongCount": {
     "placeholders": {
       "wrong": { "type": "int" },
       "total": { "type": "int" }
@@ -296,6 +322,10 @@
   "settingsRepositorySubtitle": "github.com/AntoninSlejska/gaplingo",
   "settingsReportIssue": "Report a Problem or Suggest an Improvement",
   "settingsReportIssueSubtitle": "Open GitHub Issues for bug reports and ideas",
+  "settingsExerciseSection": "Exercises",
+  "settingsExerciseMode": "Exercise Mode",
+  "settingsAvailableExercises": "Available Exercises",
+  "settingsAvailableExercisesHint": "Select at least one exercise type",
 
   "cancel": "Cancel",
   "save": "Save",
@@ -459,7 +489,7 @@
   "collectionSettingsSaved": "Collection settings saved",
   "collectionSettingsReset": "Reset to defaults",
   "collectionSettingsExerciseType": "Default exercise type",
-  "collectionSettingsAutoType": "Auto (first available)",
+  "collectionSettingsAutoType": "Auto (random)",
   "collectionSettingsUseAppDefault": "App default ({value})",
   "@collectionSettingsUseAppDefault": {
     "placeholders": {

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gaplingo/core/database/app_database.dart';
 import 'package:gaplingo/core/database/database_providers.dart';
 import 'package:gaplingo/core/preferences/app_preferences.dart';
+import 'package:gaplingo/domain/models/exercise_config.dart';
 import 'package:gaplingo/features/backup/data/backup_models.dart';
 import 'package:gaplingo/features/backup/data/backup_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +27,8 @@ void main() {
       'reading_theme_mode': 'sepia',
       'font_scale': 1.2,
       'paragraphs_per_part': 5,
+      'exercise_mode': 'advanced',
+      'advanced_enabled_exercises': ['articles', 'cTest', 'wordOrder'],
     });
     final sourcePrefs = await SharedPreferences.getInstance();
     final sourceDb = AppDatabase(NativeDatabase.memory());
@@ -130,6 +133,11 @@ void main() {
     expect(restoredPrefsState.uiLocaleCode, 'de');
     expect(restoredPrefsState.paragraphsPerPart, 5);
     expect(restoredPrefsState.fontScale, 1.2);
+    expect(restoredPrefsState.exerciseMode, ExerciseMode.advanced);
+    expect(
+      restoredPrefsState.advancedEnabledExercises,
+      {ExerciseType.articles, ExerciseType.cTest, ExerciseType.wordOrder},
+    );
 
     // Repeating merge deduplicates cleanly (0 new inserts).
     final mergeResult2 = await targetService.restoreBackup(

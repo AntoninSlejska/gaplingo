@@ -44,6 +44,7 @@ class ClozeBlank {
     required this.choices,
     required this.paragraphIndex,
     required this.sentenceContext,
+    this.visiblePrefix = '',
   });
 
   factory ClozeBlank.fromJson(Map<String, dynamic> json) {
@@ -54,6 +55,7 @@ class ClozeBlank {
       choices: (json['ch'] as List<dynamic>? ?? const []).cast<String>(),
       paragraphIndex: json['p'] as int,
       sentenceContext: json['sc'] as String? ?? '',
+      visiblePrefix: json['vp'] as String? ?? '',
     );
   }
 
@@ -63,6 +65,7 @@ class ClozeBlank {
   final List<String> choices;
   final int paragraphIndex;
   final String sentenceContext;
+  final String visiblePrefix;
 
   Map<String, dynamic> toJson() => {
         'i': index,
@@ -71,6 +74,7 @@ class ClozeBlank {
         'ch': choices,
         'p': paragraphIndex,
         'sc': sentenceContext,
+        if (visiblePrefix.isNotEmpty) 'vp': visiblePrefix,
       };
 }
 
@@ -117,6 +121,7 @@ sealed class ExercisePayload {
     return switch (kind) {
       'cloze' => ClozeExercise.fromJson(map),
       'paragraphOrder' => ParagraphOrderExercise.fromJson(map),
+      'sentenceOrder' => SentenceOrderExercise.fromJson(map),
       'wordOrder' => WordOrderExercise.fromJson(map),
       _ => throw FormatException('Unknown exercise payload kind: $kind'),
     };
@@ -198,6 +203,37 @@ class ParagraphOrderExercise extends ExercisePayload {
   String toJsonString() => jsonEncode({
         'kind': 'paragraphOrder',
         'originalParagraphs': originalParagraphs,
+        'shuffledOrder': shuffledOrder,
+      });
+}
+
+class SentenceOrderExercise extends ExercisePayload {
+  const SentenceOrderExercise({
+    required this.originalSentences,
+    required this.shuffledOrder,
+  });
+
+  factory SentenceOrderExercise.fromJson(Map<String, dynamic> json) {
+    return SentenceOrderExercise(
+      originalSentences:
+          (json['originalSentences'] as List<dynamic>).cast<String>(),
+      shuffledOrder: (json['shuffledOrder'] as List<dynamic>).cast<int>(),
+    );
+  }
+
+  final List<String> originalSentences;
+  final List<int> shuffledOrder;
+
+  @override
+  ExerciseType get type => ExerciseType.sentenceOrder;
+
+  @override
+  int get itemCount => originalSentences.length;
+
+  @override
+  String toJsonString() => jsonEncode({
+        'kind': 'sentenceOrder',
+        'originalSentences': originalSentences,
         'shuffledOrder': shuffledOrder,
       });
 }

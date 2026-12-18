@@ -26,6 +26,41 @@
       "throughout", "till", "times", "to", "toward", "towards", "under",
       "underneath", "unlike", "until", "unto", "up", "upon", "versus", "via",
       "with", "within", "without", "worth"
+    ],
+    "conjunctions": [
+      "after", "although", "and", "as", "because", "before", "besides", "but",
+      "consequently", "furthermore", "hence", "however", "if", "instead",
+      "meanwhile", "moreover", "nevertheless", "nonetheless", "nor", "or",
+      "otherwise", "provided", "since", "so", "than", "that", "therefore",
+      "though", "thus", "unless", "until", "when", "whenever", "whereas",
+      "wherever", "whether", "while", "yet"
+    ],
+    "auxiliaries": [
+      "am", "is", "are", "was", "were", "be", "been", "being", "have", "has",
+      "had", "do", "does", "did", "can", "could", "may", "might", "must",
+      "shall", "should", "will", "would", "aren't", "isn't", "wasn't",
+      "weren't", "haven't", "hasn't", "hadn't", "don't", "doesn't", "didn't",
+      "can't", "couldn't", "mightn't", "mustn't", "shouldn't", "won't",
+      "wouldn't"
+    ]
+  },
+  "confusionGroups": {
+    "conjunctions": [
+      ["and", "but", "or", "nor", "so", "yet"],
+      ["because", "although", "though", "unless", "if", "whether", "whereas", "since", "while"],
+      ["before", "after", "until", "while", "since", "when", "whenever"],
+      ["however", "therefore", "moreover", "nevertheless", "furthermore", "meanwhile", "otherwise", "instead", "consequently", "nonetheless", "besides", "thus", "hence"]
+    ],
+    "auxiliaries": [
+      ["am", "is", "are", "was", "were"],
+      ["be", "been", "being"],
+      ["have", "has", "had"],
+      ["do", "does", "did"],
+      ["can", "could", "may", "might", "must", "shall", "should", "will", "would"],
+      ["isn't", "aren't", "wasn't", "weren't"],
+      ["haven't", "hasn't", "hadn't"],
+      ["don't", "doesn't", "didn't"],
+      ["can't", "couldn't", "shouldn't", "won't", "wouldn't", "mustn't"]
     ]
   },
   "sources": [

@@ -40,6 +40,62 @@
       "wegen", "weniger", "westlich", "wider", "wie", "willen", "zeit", "zu",
       "zufolge", "zugunsten", "zulasten", "zulieb", "zuliebe", "zum", "zur",
       "zusätzlich", "zuungunsten", "zuwider", "zuzüglich", "zwecks", "zwischen"
+    ],
+    "conjunctions": [
+      "aber", "allerdings", "als", "also", "außerdem", "bevor", "bis", "da",
+      "daher", "damit", "danach", "dennoch", "denn", "deshalb", "deswegen",
+      "doch", "ehe", "falls", "folglich", "hingegen", "indem", "indes",
+      "indessen", "insoweit", "jedoch", "nachdem", "noch", "ob", "obgleich",
+      "obwohl", "oder", "seit", "seitdem", "sobald", "sodass", "sofern",
+      "solange", "sondern", "sowie", "sowohl", "trotzdem", "und", "während",
+      "weder", "weil", "wenn", "wenngleich", "weshalb", "weswegen", "wie",
+      "wobei", "woher", "wohingegen", "zudem", "zwar"
+    ],
+    "auxiliaries": [
+      "bin", "bist", "ist", "sind", "seid", "war", "warst", "wart", "waren",
+      "sei", "seist", "seien", "wäre", "wärst", "wären", "wäret", "gewesen",
+      "sein", "habe", "hast", "hat", "haben", "habt", "hatte", "hattest",
+      "hattet", "hatten", "hätte", "hättest", "hätten", "hättet", "gehabt",
+      "werde", "wirst", "wird", "werden", "werdet", "wurde", "wurdest", "wurdet",
+      "wurden", "ward", "würde", "würdest", "würden", "würdet", "worden",
+      "geworden", "kann", "kannst", "können", "könnt", "konnte", "konntest",
+      "konntet", "konnten", "könnte", "könntest", "könnten", "gekonnt", "muss",
+      "musst", "müssen", "müsst", "musste", "musstest", "musstet", "mussten",
+      "müsste", "müsstest", "müssten", "gemusst", "darf", "darfst", "dürfen",
+      "dürft", "durfte", "durftest", "durftet", "durften", "dürfte", "dürftest",
+      "dürften", "gedurft", "soll", "sollst", "sollen", "sollt", "sollte",
+      "solltest", "solltet", "sollten", "will", "willst", "wollen", "wollt",
+      "wollte", "wolltest", "wolltet", "wollten", "mag", "magst", "mögen",
+      "mögt", "mochte", "mochtest", "mochtet", "mochten", "möchte", "möchtest",
+      "möchten", "möchtet", "gemocht"
+    ]
+  },
+  "confusionGroups": {
+    "articles": [
+      ["der", "die", "das", "den", "dem", "des"],
+      ["ein", "eine", "einen", "einem", "einer", "eines"]
+    ],
+    "conjunctions": [
+      ["und", "aber", "oder", "denn", "sondern"],
+      ["weil", "obwohl", "wenn", "dass", "ob", "falls", "damit", "sodass", "da"],
+      ["als", "wenn", "während", "bevor", "nachdem", "seitdem", "bis", "solange", "sobald"],
+      ["deshalb", "trotzdem", "jedoch", "allerdings", "außerdem", "deswegen", "dennoch", "daher", "folglich", "zudem", "hingegen"]
+    ],
+    "auxiliaries": [
+      ["bin", "bist", "ist", "sind", "seid"],
+      ["habe", "hast", "hat", "haben", "habt"],
+      ["werde", "wirst", "wird", "werden", "werdet"],
+      ["ist", "hat", "wird", "war", "hatte", "wurde"],
+      ["sind", "haben", "werden", "waren", "hatten", "wurden"],
+      ["war", "warst", "wart", "waren", "wäre", "wären"],
+      ["hatte", "hattest", "hattet", "hatten", "hätte", "hätten"],
+      ["wurde", "wurdest", "wurdet", "wurden", "würde", "würden"],
+      ["kann", "muss", "darf", "soll", "will", "mag"],
+      ["kannst", "musst", "darfst", "sollst", "willst", "magst"],
+      ["können", "müssen", "dürfen", "sollen", "wollen", "mögen"],
+      ["konnte", "musste", "durfte", "sollte", "wollte", "mochte"],
+      ["konnten", "mussten", "durften", "sollten", "wollten", "mochten"],
+      ["könnte", "müsste", "dürfte", "sollte", "wollte", "möchte"]
     ]
   },
   "sources": [
