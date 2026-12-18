@@ -14,6 +14,16 @@ class ExerciseGenerationException implements Exception {
 }
 
 class ExerciseGenerator {
+  static const int maxSentenceOrderItems = 8;
+
+  static final RegExp _pureLetterWord = RegExp(
+    r'^[\p{L}\p{M}]+$',
+    unicode: true,
+  );
+
+  static String _normalizeWord(String word) =>
+      word.toLowerCase().replaceAll('’', "'");
+
   static ExercisePayload generate({
     required String text,
     required LanguagePack pack,
@@ -22,20 +32,15 @@ class ExerciseGenerator {
   }) {
     final rng = random ?? Random();
     return switch (config.type) {
-      ExerciseType.articles => _generateWordlistCloze(
+      ExerciseType.articles ||
+      ExerciseType.prepositions ||
+      ExerciseType.conjunctions ||
+      ExerciseType.auxiliaries =>
+        _generateWordlistCloze(
           text: text,
           pack: pack,
-          type: ExerciseType.articles,
-          wordlistKey: 'articles',
-          inputMode: config.effectiveInputMode,
-          density: config.density,
-          random: rng,
-        ),
-      ExerciseType.prepositions => _generateWordlistCloze(
-          text: text,
-          pack: pack,
-          type: ExerciseType.prepositions,
-          wordlistKey: 'prepositions',
+          type: config.type,
+          wordlistKey: config.type.wordlistKey!,
           inputMode: config.effectiveInputMode,
           density: config.density,
           random: rng,
@@ -46,8 +51,18 @@ class ExerciseGenerator {
           density: config.density,
           random: rng,
         ),
+      ExerciseType.cTest => _generateCTestCloze(
+          text: text,
+          pack: pack,
+          density: config.density,
+        ),
       ExerciseType.paragraphOrder => _generateParagraphOrder(
           text: text,
+          random: rng,
+        ),
+      ExerciseType.sentenceOrder => _generateSentenceOrder(
+          text: text,
+          pack: pack,
           random: rng,
         ),
       ExerciseType.wordOrder => _generateWordOrder(
@@ -66,28 +81,48 @@ class ExerciseGenerator {
     required ExerciseType type,
     required GapDensity density,
   }) {
+    final wordlistKey = type.wordlistKey;
+    if (wordlistKey != null) {
+      final wordlist = pack.wordlistFor(wordlistKey);
+      final tokens = UnicodeTokenizer.tokenize(text);
+      final matchCount = tokens
+          .where((t) => t.isWord && wordlist.contains(_normalizeWord(t.text)))
+          .length;
+      return _applyDensitySelection(
+        List.generate(matchCount, (i) => i),
+        density,
+      ).length;
+    }
+
     switch (type) {
       case ExerciseType.articles:
       case ExerciseType.prepositions:
-        final key = type == ExerciseType.articles ? 'articles' : 'prepositions';
-        final wordlist = pack.wordlistFor(key);
-        final tokens = UnicodeTokenizer.tokenize(text);
-        final matchCount = tokens
-            .where((t) => t.isWord && wordlist.contains(t.text.toLowerCase()))
-            .length;
-        return _applyDensitySelection(
-          List.generate(matchCount, (i) => i),
-          density,
-        ).length;
+      case ExerciseType.conjunctions:
+      case ExerciseType.auxiliaries:
+        return 0;
 
       case ExerciseType.missingWords:
         final tokens = UnicodeTokenizer.tokenize(text);
         final candidates = _collectMissingWordCandidateIndices(tokens);
         return _applyMissingWordDensity(candidates, density).length;
 
+      case ExerciseType.cTest:
+        final tokens = UnicodeTokenizer.tokenize(text);
+        final candidates = _collectCTestCandidateIndices(text, tokens, pack);
+        return _applyDensitySelection(candidates, density).length;
+
       case ExerciseType.paragraphOrder:
         final paragraphs = UnicodeTokenizer.splitParagraphs(text);
         return paragraphs.length >= 2 ? paragraphs.length : 0;
+
+      case ExerciseType.sentenceOrder:
+        final sentences = UnicodeTokenizer.splitSentences(
+          text,
+          abbreviations: pack.abbreviations,
+        );
+        return sentences.length >= 2
+            ? min(sentences.length, maxSentenceOrderItems)
+            : 0;
 
       case ExerciseType.wordOrder:
         final sentences = UnicodeTokenizer.splitSentences(
@@ -98,6 +133,32 @@ class ExerciseGenerator {
             .where((s) => UnicodeTokenizer.extractWords(s).length >= 2)
             .length;
     }
+  }
+
+  /// Picks a random exercise type from [enabledTypes] that can generate at
+  /// least one item for [text], or returns `null` if none are eligible.
+  static ExerciseType? pickRandomEligibleType({
+    required String text,
+    required LanguagePack pack,
+    required List<ExerciseType> enabledTypes,
+    required GapDensity density,
+    Random? random,
+  }) {
+    final eligible = <ExerciseType>[];
+    for (final type in enabledTypes) {
+      final count = previewItemCount(
+        text: text,
+        pack: pack,
+        type: type,
+        density: density,
+      );
+      if (count > 0) {
+        eligible.add(type);
+      }
+    }
+    if (eligible.isEmpty) return null;
+    final rng = random ?? Random();
+    return eligible[rng.nextInt(eligible.length)];
   }
 
   static bool checkAnswer(
@@ -113,6 +174,24 @@ class ExerciseGenerator {
     return cleanUser.toLowerCase() == cleanExpected.toLowerCase();
   }
 
+  static bool checkBlankAnswer(
+    String userInput,
+    ClozeBlank blank, {
+    bool caseSensitive = false,
+  }) {
+    if (checkAnswer(userInput, blank.expected, caseSensitive: caseSensitive)) {
+      return true;
+    }
+    if (blank.visiblePrefix.isNotEmpty) {
+      return checkAnswer(
+        userInput,
+        '${blank.visiblePrefix}${blank.expected}',
+        caseSensitive: caseSensitive,
+      );
+    }
+    return false;
+  }
+
   static ClozeExercise _generateWordlistCloze({
     required String text,
     required LanguagePack pack,
@@ -123,12 +202,13 @@ class ExerciseGenerator {
     required Random random,
   }) {
     final wordlist = pack.wordlistFor(wordlistKey);
+    final confusionGroups = pack.confusionGroupsFor(wordlistKey);
     final tokens = UnicodeTokenizer.tokenize(text);
     final matchingTokenIndices = <int>[];
 
     for (var i = 0; i < tokens.length; i++) {
       final token = tokens[i];
-      if (token.isWord && wordlist.contains(token.text.toLowerCase())) {
+      if (token.isWord && wordlist.contains(_normalizeWord(token.text))) {
         matchingTokenIndices.add(i);
       }
     }
@@ -150,6 +230,7 @@ class ExerciseGenerator {
           ? _buildMultipleChoiceOptions(
               expected: expected,
               pool: wordListPool,
+              confusionGroups: confusionGroups,
               random: random,
             )
           : const <String>[];
@@ -281,25 +362,141 @@ class ExerciseGenerator {
     return result;
   }
 
+  static ClozeExercise _generateCTestCloze({
+    required String text,
+    required LanguagePack pack,
+    required GapDensity density,
+  }) {
+    final tokens = UnicodeTokenizer.tokenize(text);
+    final candidates = _collectCTestCandidateIndices(text, tokens, pack);
+    final selected = _applyDensitySelection(candidates, density);
+
+    if (selected.isEmpty) {
+      throw const ExerciseGenerationException(
+        'Not enough eligible words to create a C-Test exercise.',
+      );
+    }
+
+    final blanks = <ClozeBlank>[];
+    for (var i = 0; i < selected.length; i++) {
+      final tokenIdx = selected[i];
+      final word = tokens[tokenIdx].text;
+      final runes = word.runes.toList();
+      final prefixLen = runes.length ~/ 2;
+      final prefix = String.fromCharCodes(runes.sublist(0, prefixLen));
+      final suffix = String.fromCharCodes(runes.sublist(prefixLen));
+      blanks.add(
+        ClozeBlank(
+          index: i,
+          tokenIndex: tokenIdx,
+          expected: suffix,
+          choices: const [],
+          paragraphIndex: tokens[tokenIdx].paragraphIndex,
+          sentenceContext: _extractSentenceContext(
+            tokens,
+            tokenIdx,
+            visiblePrefix: prefix,
+          ),
+          visiblePrefix: prefix,
+        ),
+      );
+    }
+
+    return ClozeExercise(
+      type: ExerciseType.cTest,
+      inputMode: ClozeInputMode.typeIn,
+      originalText: text,
+      tokens: tokens,
+      blanks: blanks,
+      wordBank: const [],
+    );
+  }
+
+  static List<int> _collectCTestCandidateIndices(
+    String text,
+    List<TextToken> tokens,
+    LanguagePack pack,
+  ) {
+    final sentences = UnicodeTokenizer.splitSentences(
+      text,
+      abbreviations: pack.abbreviations,
+    );
+    final skipWords = sentences.length >= 2
+        ? UnicodeTokenizer.extractWords(sentences.first).length
+        : 2;
+
+    var candidates = _scanCTestCandidates(tokens, skipWordCount: skipWords);
+    if (candidates.isEmpty && skipWords > 2) {
+      candidates = _scanCTestCandidates(tokens, skipWordCount: 2);
+    }
+    return candidates;
+  }
+
+  static List<int> _scanCTestCandidates(
+    List<TextToken> tokens, {
+    required int skipWordCount,
+  }) {
+    final candidates = <int>[];
+    var wordCount = 0;
+    var eligibleCount = 0;
+
+    for (var i = 0; i < tokens.length; i++) {
+      final token = tokens[i];
+      if (!token.isWord) continue;
+      if (wordCount < skipWordCount) {
+        wordCount++;
+        continue;
+      }
+      wordCount++;
+
+      if (_pureLetterWord.hasMatch(token.text) && token.text.runes.length >= 4) {
+        if (eligibleCount.isEven) {
+          candidates.add(i);
+        }
+        eligibleCount++;
+      }
+    }
+
+    return candidates;
+  }
+
   static List<String> _buildMultipleChoiceOptions({
     required String expected,
     required List<String> pool,
+    List<List<String>> confusionGroups = const [],
     required Random random,
   }) {
     final isCapitalized = _startsWithUpperCase(expected);
-    final expectedLower = expected.toLowerCase();
-    final distractors = pool
-        .where((w) => w.toLowerCase() != expectedLower)
+    final expectedNorm = _normalizeWord(expected);
+
+    final groupMatches = <String>[];
+    for (final group in confusionGroups) {
+      if (group.any((w) => _normalizeWord(w) == expectedNorm)) {
+        for (final candidate in group) {
+          if (_normalizeWord(candidate) != expectedNorm &&
+              !groupMatches.contains(candidate)) {
+            groupMatches.add(candidate);
+          }
+        }
+      }
+    }
+    groupMatches.shuffle(random);
+
+    final fallbackPool = pool
+        .where((w) => _normalizeWord(w) != expectedNorm)
         .toList()
       ..shuffle(random);
 
     final options = <String>[expected];
-    for (final raw in distractors) {
+    final seenNormalized = <String>{expectedNorm};
+
+    for (final raw in [...groupMatches, ...fallbackPool]) {
       if (options.length >= 4) break;
+      final norm = _normalizeWord(raw);
+      if (seenNormalized.contains(norm)) continue;
+      seenNormalized.add(norm);
       final formatted = isCapitalized ? _capitalizeFirst(raw) : raw;
-      if (!options.contains(formatted)) {
-        options.add(formatted);
-      }
+      options.add(formatted);
     }
 
     options.shuffle(random);
@@ -317,7 +514,11 @@ class ExerciseGenerator {
     return value[0].toUpperCase() + value.substring(1);
   }
 
-  static String _extractSentenceContext(List<TextToken> tokens, int tokenIdx) {
+  static String _extractSentenceContext(
+    List<TextToken> tokens,
+    int tokenIdx, {
+    String visiblePrefix = '',
+  }) {
     const startIdxOffset = 7;
     const endIdxOffset = 7;
     final start = max(0, tokenIdx - startIdxOffset);
@@ -325,7 +526,7 @@ class ExerciseGenerator {
     final buffer = StringBuffer();
     for (var i = start; i < end; i++) {
       if (i == tokenIdx) {
-        buffer.write('_____');
+        buffer.write('${visiblePrefix}_____');
       } else {
         buffer.write(tokens[i].text.replaceAll('\n', ' '));
       }
@@ -345,7 +546,42 @@ class ExerciseGenerator {
       );
     }
 
-    final indices = List<int>.generate(paragraphs.length, (i) => i);
+    final indices = _shuffledNonIdentityIndices(paragraphs.length, random);
+
+    return ParagraphOrderExercise(
+      originalParagraphs: paragraphs,
+      shuffledOrder: indices,
+    );
+  }
+
+  static SentenceOrderExercise _generateSentenceOrder({
+    required String text,
+    required LanguagePack pack,
+    required Random random,
+  }) {
+    final sentences = UnicodeTokenizer.splitSentences(
+      text,
+      abbreviations: pack.abbreviations,
+    );
+    if (sentences.length < 2) {
+      throw const ExerciseGenerationException(
+        'Sentence Order requires at least 2 sentences.',
+      );
+    }
+
+    final selected = sentences.length <= maxSentenceOrderItems
+        ? sentences
+        : sentences.sublist(0, maxSentenceOrderItems);
+    final indices = _shuffledNonIdentityIndices(selected.length, random);
+
+    return SentenceOrderExercise(
+      originalSentences: selected,
+      shuffledOrder: indices,
+    );
+  }
+
+  static List<int> _shuffledNonIdentityIndices(int length, Random random) {
+    final indices = List<int>.generate(length, (i) => i);
     var attempts = 0;
     do {
       indices.shuffle(random);
@@ -357,11 +593,7 @@ class ExerciseGenerator {
       final first = indices.removeAt(0);
       indices.add(first);
     }
-
-    return ParagraphOrderExercise(
-      originalParagraphs: paragraphs,
-      shuffledOrder: indices,
-    );
+    return indices;
   }
 
   static bool _isIdentityOrder(List<int> list) {

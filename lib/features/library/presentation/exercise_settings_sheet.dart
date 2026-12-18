@@ -58,8 +58,12 @@ String exerciseTypeLabel(AppLocalizations l10n, ExerciseType type) {
   return switch (type) {
     ExerciseType.articles => l10n.pickerExerciseArticles,
     ExerciseType.prepositions => l10n.pickerExercisePrepositions,
+    ExerciseType.conjunctions => l10n.pickerExerciseConjunctions,
+    ExerciseType.auxiliaries => l10n.pickerExerciseAuxiliaries,
     ExerciseType.missingWords => l10n.pickerExerciseMissingWords,
+    ExerciseType.cTest => l10n.pickerExerciseCTest,
     ExerciseType.paragraphOrder => l10n.pickerExerciseParagraphOrder,
+    ExerciseType.sentenceOrder => l10n.pickerExerciseSentenceOrder,
     ExerciseType.wordOrder => l10n.pickerExerciseWordOrder,
   };
 }
@@ -209,6 +213,14 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
     final appParagraphs = ref.watch(
       appPreferencesProvider.select((s) => s.paragraphsPerPart),
     );
+    final activeTypeList = ref.watch(
+      appPreferencesProvider.select((s) => s.activeExerciseTypeList),
+    );
+    final visibleTypes = [
+      ...activeTypeList,
+      if (_exerciseType != null && !activeTypeList.contains(_exerciseType))
+        _exerciseType!,
+    ];
     final appDefaultLabel =
         appParagraphs == 0 ? l10n.settingsParagraphsAll : '$appParagraphs';
 
@@ -226,6 +238,7 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
     final showDensity = _exerciseType == null || _exerciseType!.isCloze;
     final showCaseSensitive =
         _exerciseType == null ||
+        _exerciseType == ExerciseType.cTest ||
         (_exerciseType!.supportsInputModes &&
             _inputMode == ClozeInputMode.typeIn);
 
@@ -236,10 +249,12 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
         maxChildSize: 0.92,
         minChildSize: 0.5,
         builder: (context, scrollController) {
-          return ListView(
+          return SingleChildScrollView(
             controller: scrollController,
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               Center(
                 child: Container(
                   width: 36,
@@ -279,12 +294,14 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
+                    visualDensity: VisualDensity.compact,
                     label: Text(l10n.collectionSettingsAutoType),
                     selected: _exerciseType == null,
                     onSelected: (_) => setState(() => _exerciseType = null),
                   ),
-                  for (final type in ExerciseType.values)
+                  for (final type in visibleTypes)
                     ChoiceChip(
+                      visualDensity: VisualDensity.compact,
                       label: Text(exerciseTypeLabel(l10n, type)),
                       selected: _exerciseType == type,
                       onSelected: (_) => setState(() => _exerciseType = type),
@@ -391,6 +408,7 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
                 ],
               ),
             ],
+            ),
           );
         },
       ),

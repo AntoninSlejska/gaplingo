@@ -41,6 +41,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingCefrLevel => 'Dein aktuelles Niveau';
 
   @override
+  String get onboardingExerciseMode => 'Übungsmodus';
+
+  @override
+  String get exerciseModeSimple => 'Einfach';
+
+  @override
+  String get exerciseModeAdvanced => 'Erweitert';
+
+  @override
+  String get exerciseModeSimpleDesc =>
+      '4 Basisübungen: Artikel, Präpositionen, Sätze vervollständigen, Wörter ordnen';
+
+  @override
+  String get exerciseModeAdvancedDesc =>
+      'Alle 9 Übungen, in den Einstellungen anpassbar';
+
+  @override
   String get onboardingGetStarted => 'Jetzt starten';
 
   @override
@@ -167,6 +184,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerHighlightPrepositions => 'Präpositionen';
 
   @override
+  String get readerHighlightConjunctions => 'Konjunktionen';
+
+  @override
+  String get readerHighlightAuxiliaries => 'Hilfsverben';
+
+  @override
   String get readerTestHighlighted => 'Markierte Wörter testen';
 
   @override
@@ -192,6 +215,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Präpositionen in echten Sätzen üben';
 
   @override
+  String get pickerExerciseConjunctions => 'Konjunktionen & Verbinder';
+
+  @override
+  String get pickerExerciseConjunctionsDesc =>
+      'Sätze mit dem passenden Bindewort verbinden';
+
+  @override
+  String get pickerExerciseAuxiliaries => 'Hilfs- & Modalverben';
+
+  @override
+  String get pickerExerciseAuxiliariesDesc =>
+      'Zeitformen, Passiv und Modalverben üben';
+
+  @override
   String get pickerExerciseMissingWords => 'Sätze vervollständigen';
 
   @override
@@ -199,11 +236,24 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schlüsselwörter zurück in den Text setzen';
 
   @override
+  String get pickerExerciseCTest => 'C-Test (Wortenden)';
+
+  @override
+  String get pickerExerciseCTestDesc => 'Zweite Worthälfte im Kontext ergänzen';
+
+  @override
   String get pickerExerciseParagraphOrder => 'Abschnitte ordnen';
 
   @override
   String get pickerExerciseParagraphOrderDesc =>
       'Gemischte Absätze in die richtige Reihenfolge bringen';
+
+  @override
+  String get pickerExerciseSentenceOrder => 'Sätze ordnen';
+
+  @override
+  String get pickerExerciseSentenceOrderDesc =>
+      'Gemischte Sätze in die richtige Reihenfolge bringen';
 
   @override
   String get pickerExerciseWordOrder => 'Wörter ordnen';
@@ -219,6 +269,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pickerNeedsMoreParagraphs => 'Mindestens 2 Absätze erforderlich';
+
+  @override
+  String get pickerNeedsMoreSentences => 'Mindestens 2 Sätze erforderlich';
 
   @override
   String get pickerNotEnoughItems => 'Nicht genügend passende Wörter im Text';
@@ -286,6 +339,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exerciseTypeAnswerHint => 'Fehlendes Wort eingeben...';
 
   @override
+  String get exerciseTypeEndingHint => 'Fehlendes Wortende eingeben...';
+
+  @override
   String get exerciseTapBlankHint => 'Tippe auf eine Lücke';
 
   @override
@@ -302,6 +358,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String exerciseParagraphWrongCount(int wrong, int total) {
     return '$wrong von $total Absätzen sind noch falsch platziert.';
+  }
+
+  @override
+  String get exerciseSentenceOrderInstruction =>
+      'Ziehe die Sätze oder nutze die Pfeile für die richtige Reihenfolge.';
+
+  @override
+  String get exerciseSentenceOrderPerfect =>
+      'Alle Sätze sind in der richtigen Reihenfolge!';
+
+  @override
+  String exerciseSentenceOrderWrongCount(int wrong, int total) {
+    return '$wrong von $total Sätzen sind noch falsch platziert.';
   }
 
   @override
@@ -557,6 +626,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsReportIssueSubtitle =>
       'GitHub Issues für Fehlermeldungen und Ideen öffnen';
+
+  @override
+  String get settingsExerciseSection => 'Übungen';
+
+  @override
+  String get settingsExerciseMode => 'Übungsmodus';
+
+  @override
+  String get settingsAvailableExercises => 'Verfügbare Übungen';
+
+  @override
+  String get settingsAvailableExercisesHint =>
+      'Wähle mindestens einen Übungstyp aus';
 
   @override
   String get cancel => 'Abbrechen';
@@ -850,7 +932,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get collectionSettingsExerciseType => 'Standard-Übungstyp';
 
   @override
-  String get collectionSettingsAutoType => 'Automatisch (erster verfügbarer)';
+  String get collectionSettingsAutoType => 'Automatisch (zufällig)';
 
   @override
   String collectionSettingsUseAppDefault(String value) {

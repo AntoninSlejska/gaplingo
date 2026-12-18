@@ -16,7 +16,13 @@ import '../../dictionary/presentation/interactive_reader_text.dart';
 import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
 import '../../library/presentation/exercise_settings_sheet.dart';
 
-enum _StudyHighlightMode { off, articles, prepositions }
+enum _StudyHighlightMode {
+  off,
+  articles,
+  prepositions,
+  conjunctions,
+  auxiliaries,
+}
 
 final textByIdProvider =
     StreamProvider.autoDispose.family<TextEntry?, int>((ref, id) {
@@ -93,6 +99,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         final activePartIndex =
             _currentPartIndex.clamp(0, safeParts.length - 1);
         final activeBody = safeParts[activePartIndex];
+        final activeTypes = prefs.activeExerciseTypes;
+        final activeTypeList = prefs.activeExerciseTypeList;
+        final visibleHighlightModes = const [
+          _StudyHighlightMode.articles,
+          _StudyHighlightMode.prepositions,
+          _StudyHighlightMode.conjunctions,
+          _StudyHighlightMode.auxiliaries,
+        ].where((mode) => activeTypes.contains(_exerciseTypeForHighlight(mode))).toList();
+        final effectiveHighlightMode =
+            _highlightMode == _StudyHighlightMode.off ||
+                    visibleHighlightModes.contains(_highlightMode)
+                ? _highlightMode
+                : _StudyHighlightMode.off;
 
         return Scaffold(
           backgroundColor: readingTheme.paperBg,
@@ -167,14 +186,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Row(
                 children: [
-                  if (_highlightMode != _StudyHighlightMode.off && pack != null)
+                  if (effectiveHighlightMode != _StudyHighlightMode.off &&
+                      pack != null)
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
                           final type =
-                              _highlightMode == _StudyHighlightMode.articles
-                                  ? ExerciseType.articles
-                                  : ExerciseType.prepositions;
+                              _exerciseTypeForHighlight(effectiveHighlightMode) ??
+                                  ExerciseType.articles;
                           context.push(
                             '/exercise/${entry.id}',
                             extra: ExerciseConfig(
@@ -201,7 +220,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                         label: Text(l10n.readerTestHighlighted),
                       ),
                     ),
-                  if (_highlightMode != _StudyHighlightMode.off && pack != null)
+                  if (effectiveHighlightMode != _StudyHighlightMode.off &&
+                      pack != null)
                     const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton.icon(
@@ -213,6 +233,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                                 pack,
                                 partText: activeBody,
                                 partIndex: activePartIndex,
+                                enabledTypes: activeTypeList,
                                 collection: collection,
                               ),
                       icon: const Icon(Icons.play_arrow_rounded),
@@ -375,7 +396,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     ),
               ),
               const SizedBox(height: 14),
-              if (pack != null)
+              if (pack != null && visibleHighlightModes.isNotEmpty)
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -389,30 +410,21 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       const SizedBox(width: 8),
                       ChoiceChip(
                         label: Text(l10n.readerHighlightOff),
-                        selected: _highlightMode == _StudyHighlightMode.off,
+                        selected:
+                            effectiveHighlightMode == _StudyHighlightMode.off,
                         onSelected: (_) => setState(
                           () => _highlightMode = _StudyHighlightMode.off,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      ChoiceChip(
-                        label: Text(l10n.readerHighlightArticles),
-                        selected:
-                            _highlightMode == _StudyHighlightMode.articles,
-                        onSelected: (_) => setState(
-                          () => _highlightMode = _StudyHighlightMode.articles,
+                      for (final mode in visibleHighlightModes) ...[
+                        const SizedBox(width: 6),
+                        ChoiceChip(
+                          label: Text(_highlightLabel(l10n, mode)),
+                          selected: effectiveHighlightMode == mode,
+                          onSelected: (_) =>
+                              setState(() => _highlightMode = mode),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      ChoiceChip(
-                        label: Text(l10n.readerHighlightPrepositions),
-                        selected:
-                            _highlightMode == _StudyHighlightMode.prepositions,
-                        onSelected: (_) => setState(
-                          () =>
-                              _highlightMode = _StudyHighlightMode.prepositions,
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -451,7 +463,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               _HighlightedBodyText(
                 body: activeBody,
                 pack: pack,
-                highlightMode: _highlightMode,
+                highlightMode: effectiveHighlightMode,
                 fontScale: prefs.fontScale,
                 onWordTap: (word) => showWiktionaryDefinitionSheet(
                   context,
@@ -550,12 +562,33 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     );
   }
 
+  ExerciseType? _exerciseTypeForHighlight(_StudyHighlightMode mode) {
+    return switch (mode) {
+      _StudyHighlightMode.articles => ExerciseType.articles,
+      _StudyHighlightMode.prepositions => ExerciseType.prepositions,
+      _StudyHighlightMode.conjunctions => ExerciseType.conjunctions,
+      _StudyHighlightMode.auxiliaries => ExerciseType.auxiliaries,
+      _StudyHighlightMode.off => null,
+    };
+  }
+
+  String _highlightLabel(AppLocalizations l10n, _StudyHighlightMode mode) {
+    return switch (mode) {
+      _StudyHighlightMode.articles => l10n.readerHighlightArticles,
+      _StudyHighlightMode.prepositions => l10n.readerHighlightPrepositions,
+      _StudyHighlightMode.conjunctions => l10n.readerHighlightConjunctions,
+      _StudyHighlightMode.auxiliaries => l10n.readerHighlightAuxiliaries,
+      _StudyHighlightMode.off => l10n.readerHighlightOff,
+    };
+  }
+
   void _showExercisePickerSheet(
     BuildContext context,
     TextEntry entry,
     LanguagePack pack, {
     required String partText,
     required int partIndex,
+    required List<ExerciseType> enabledTypes,
     CollectionEntry? collection,
   }) {
     showModalBottomSheet<void>(
@@ -566,6 +599,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         pack: pack,
         partText: partText,
         partIndex: partIndex,
+        enabledTypes: enabledTypes,
         collection: collection,
       ),
     );
@@ -669,13 +703,26 @@ class _HighlightedBodyText extends StatelessWidget {
       );
     }
 
-    final key = highlightMode == _StudyHighlightMode.articles
-        ? 'articles'
-        : 'prepositions';
+    final (key, highlightColor) = switch (highlightMode) {
+      _StudyHighlightMode.articles => (
+          'articles',
+          readingTheme.highlightArticleBg,
+        ),
+      _StudyHighlightMode.prepositions => (
+          'prepositions',
+          readingTheme.highlightPrepositionBg,
+        ),
+      _StudyHighlightMode.conjunctions => (
+          'conjunctions',
+          readingTheme.highlightConjunctionBg,
+        ),
+      _StudyHighlightMode.auxiliaries => (
+          'auxiliaries',
+          readingTheme.highlightAuxiliaryBg,
+        ),
+      _StudyHighlightMode.off => ('', readingTheme.highlightArticleBg),
+    };
     final wordlist = pack!.wordlistFor(key);
-    final highlightColor = highlightMode == _StudyHighlightMode.articles
-        ? readingTheme.highlightArticleBg
-        : readingTheme.highlightPrepositionBg;
 
     return InteractiveReaderText(
       body: body,
@@ -693,6 +740,7 @@ class _ExercisePickerSheet extends StatefulWidget {
     required this.pack,
     required this.partText,
     required this.partIndex,
+    required this.enabledTypes,
     this.collection,
   });
 
@@ -700,6 +748,7 @@ class _ExercisePickerSheet extends StatefulWidget {
   final LanguagePack pack;
   final String partText;
   final int partIndex;
+  final List<ExerciseType> enabledTypes;
   final CollectionEntry? collection;
 
   @override
@@ -707,7 +756,7 @@ class _ExercisePickerSheet extends StatefulWidget {
 }
 
 class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
-  ExerciseType _selectedType = ExerciseType.articles;
+  late ExerciseType _selectedType;
   ClozeInputMode _inputMode = ClozeInputMode.multipleChoice;
   GapDensity _density = GapDensity.standard;
   bool _instantFeedback = true;
@@ -716,6 +765,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
   @override
   void initState() {
     super.initState();
+    _selectedType = widget.enabledTypes.first;
     final t = widget.entry;
     final col = widget.collection;
     _inputMode =
@@ -730,19 +780,21 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
     var picked = false;
     if (preferredTypeStr != null) {
       final preferred = ExerciseType.fromName(preferredTypeStr);
-      final preferredCount = ExerciseGenerator.previewItemCount(
-        text: widget.partText,
-        pack: widget.pack,
-        type: preferred,
-        density: _density,
-      );
-      if (preferredCount > 0) {
-        _selectedType = preferred;
-        picked = true;
+      if (widget.enabledTypes.contains(preferred)) {
+        final preferredCount = ExerciseGenerator.previewItemCount(
+          text: widget.partText,
+          pack: widget.pack,
+          type: preferred,
+          density: _density,
+        );
+        if (preferredCount > 0) {
+          _selectedType = preferred;
+          picked = true;
+        }
       }
     }
     if (!picked) {
-      for (final type in ExerciseType.values) {
+      for (final type in widget.enabledTypes) {
         final count = ExerciseGenerator.previewItemCount(
           text: widget.partText,
           pack: widget.pack,
@@ -804,7 +856,7 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                   if (v != null) setState(() => _selectedType = v);
                 },
                 child: Column(
-                  children: ExerciseType.values.map((type) {
+                  children: widget.enabledTypes.map((type) {
                     final count = ExerciseGenerator.previewItemCount(
                       text: widget.partText,
                       pack: widget.pack,
@@ -815,22 +867,28 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                     final isSelected = _selectedType == type;
 
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 6),
                       child: Card(
                         color: isSelected
                             ? theme.colorScheme.primaryContainer
                                 .withValues(alpha: 0.45)
                             : null,
                         child: ListTile(
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
                           enabled: enabled,
                           leading: Icon(_iconForType(type)),
                           title: Text(_titleForType(l10n, type)),
                           subtitle: Text(
                             enabled
                                 ? '${_descForType(l10n, type)} · ${l10n.pickerItemsCount(count)}'
-                                : (type == ExerciseType.paragraphOrder
-                                    ? l10n.pickerNeedsMoreParagraphs
-                                    : l10n.pickerNotEnoughItems),
+                                : switch (type) {
+                                    ExerciseType.paragraphOrder =>
+                                      l10n.pickerNeedsMoreParagraphs,
+                                    ExerciseType.sentenceOrder =>
+                                      l10n.pickerNeedsMoreSentences,
+                                    _ => l10n.pickerNotEnoughItems,
+                                  },
                           ),
                           trailing: Radio<ExerciseType>(
                             value: type,
@@ -898,8 +956,9 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                   value: _instantFeedback,
                   onChanged: (v) => setState(() => _instantFeedback = v),
                 ),
-                if (_selectedType.supportsInputModes &&
-                    _inputMode == ClozeInputMode.typeIn)
+                if (_selectedType == ExerciseType.cTest ||
+                    (_selectedType.supportsInputModes &&
+                        _inputMode == ClozeInputMode.typeIn))
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.pickerCaseSensitive),
@@ -942,28 +1001,29 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
     return switch (type) {
       ExerciseType.articles => Icons.article_outlined,
       ExerciseType.prepositions => Icons.alt_route_rounded,
+      ExerciseType.conjunctions => Icons.link_rounded,
+      ExerciseType.auxiliaries => Icons.bolt_outlined,
       ExerciseType.missingWords => Icons.extension_outlined,
+      ExerciseType.cTest => Icons.short_text_rounded,
       ExerciseType.paragraphOrder => Icons.reorder_rounded,
+      ExerciseType.sentenceOrder => Icons.format_list_numbered_rounded,
       ExerciseType.wordOrder => Icons.sort_by_alpha_rounded,
     };
   }
 
-  String _titleForType(AppLocalizations l10n, ExerciseType type) {
-    return switch (type) {
-      ExerciseType.articles => l10n.pickerExerciseArticles,
-      ExerciseType.prepositions => l10n.pickerExercisePrepositions,
-      ExerciseType.missingWords => l10n.pickerExerciseMissingWords,
-      ExerciseType.paragraphOrder => l10n.pickerExerciseParagraphOrder,
-      ExerciseType.wordOrder => l10n.pickerExerciseWordOrder,
-    };
-  }
+  String _titleForType(AppLocalizations l10n, ExerciseType type) =>
+      exerciseTypeLabel(l10n, type);
 
   String _descForType(AppLocalizations l10n, ExerciseType type) {
     return switch (type) {
       ExerciseType.articles => l10n.pickerExerciseArticlesDesc,
       ExerciseType.prepositions => l10n.pickerExercisePrepositionsDesc,
+      ExerciseType.conjunctions => l10n.pickerExerciseConjunctionsDesc,
+      ExerciseType.auxiliaries => l10n.pickerExerciseAuxiliariesDesc,
       ExerciseType.missingWords => l10n.pickerExerciseMissingWordsDesc,
+      ExerciseType.cTest => l10n.pickerExerciseCTestDesc,
       ExerciseType.paragraphOrder => l10n.pickerExerciseParagraphOrderDesc,
+      ExerciseType.sentenceOrder => l10n.pickerExerciseSentenceOrderDesc,
       ExerciseType.wordOrder => l10n.pickerExerciseWordOrderDesc,
     };
   }

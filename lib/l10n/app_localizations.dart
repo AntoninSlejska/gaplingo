@@ -158,6 +158,36 @@ abstract class AppLocalizations {
   /// **'Your current level'**
   String get onboardingCefrLevel;
 
+  /// No description provided for @onboardingExerciseMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise mode'**
+  String get onboardingExerciseMode;
+
+  /// No description provided for @exerciseModeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get exerciseModeSimple;
+
+  /// No description provided for @exerciseModeAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get exerciseModeAdvanced;
+
+  /// No description provided for @exerciseModeSimpleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'4 core exercises: Articles, Prepositions, Missing Words, Word Order'**
+  String get exerciseModeSimpleDesc;
+
+  /// No description provided for @exerciseModeAdvancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'All 9 exercises, customizable in Settings'**
+  String get exerciseModeAdvancedDesc;
+
   /// No description provided for @onboardingGetStarted.
   ///
   /// In en, this message translates to:
@@ -392,6 +422,18 @@ abstract class AppLocalizations {
   /// **'Prepositions'**
   String get readerHighlightPrepositions;
 
+  /// No description provided for @readerHighlightConjunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conjunctions'**
+  String get readerHighlightConjunctions;
+
+  /// No description provided for @readerHighlightAuxiliaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Auxiliaries'**
+  String get readerHighlightAuxiliaries;
+
   /// No description provided for @readerTestHighlighted.
   ///
   /// In en, this message translates to:
@@ -434,6 +476,30 @@ abstract class AppLocalizations {
   /// **'Practice prepositions in real sentences'**
   String get pickerExercisePrepositionsDesc;
 
+  /// No description provided for @pickerExerciseConjunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conjunctions & Connectors'**
+  String get pickerExerciseConjunctions;
+
+  /// No description provided for @pickerExerciseConjunctionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect clauses with the right linking word'**
+  String get pickerExerciseConjunctionsDesc;
+
+  /// No description provided for @pickerExerciseAuxiliaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Auxiliary & Modal Verbs'**
+  String get pickerExerciseAuxiliaries;
+
+  /// No description provided for @pickerExerciseAuxiliariesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice tense, passive, and modal verbs'**
+  String get pickerExerciseAuxiliariesDesc;
+
   /// No description provided for @pickerExerciseMissingWords.
   ///
   /// In en, this message translates to:
@@ -446,6 +512,18 @@ abstract class AppLocalizations {
   /// **'Place key vocabulary back into the text'**
   String get pickerExerciseMissingWordsDesc;
 
+  /// No description provided for @pickerExerciseCTest.
+  ///
+  /// In en, this message translates to:
+  /// **'C-Test (Word Endings)'**
+  String get pickerExerciseCTest;
+
+  /// No description provided for @pickerExerciseCTestDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the second half of words in context'**
+  String get pickerExerciseCTestDesc;
+
   /// No description provided for @pickerExerciseParagraphOrder.
   ///
   /// In en, this message translates to:
@@ -457,6 +535,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrange shuffled paragraphs in order'**
   String get pickerExerciseParagraphOrderDesc;
+
+  /// No description provided for @pickerExerciseSentenceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence Sequence'**
+  String get pickerExerciseSentenceOrder;
+
+  /// No description provided for @pickerExerciseSentenceOrderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange shuffled sentences in order'**
+  String get pickerExerciseSentenceOrderDesc;
 
   /// No description provided for @pickerExerciseWordOrder.
   ///
@@ -481,6 +571,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs at least 2 paragraphs'**
   String get pickerNeedsMoreParagraphs;
+
+  /// No description provided for @pickerNeedsMoreSentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs at least 2 sentences'**
+  String get pickerNeedsMoreSentences;
 
   /// No description provided for @pickerNotEnoughItems.
   ///
@@ -608,6 +704,12 @@ abstract class AppLocalizations {
   /// **'Type missing word...'**
   String get exerciseTypeAnswerHint;
 
+  /// No description provided for @exerciseTypeEndingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type missing ending...'**
+  String get exerciseTypeEndingHint;
+
   /// No description provided for @exerciseTapBlankHint.
   ///
   /// In en, this message translates to:
@@ -637,6 +739,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{wrong} of {total} paragraphs are out of place.'**
   String exerciseParagraphWrongCount(int wrong, int total);
+
+  /// No description provided for @exerciseSentenceOrderInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag sentences or use arrows to put them in the right order.'**
+  String get exerciseSentenceOrderInstruction;
+
+  /// No description provided for @exerciseSentenceOrderPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'All sentences are in the correct order!'**
+  String get exerciseSentenceOrderPerfect;
+
+  /// No description provided for @exerciseSentenceOrderWrongCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{wrong} of {total} sentences are out of place.'**
+  String exerciseSentenceOrderWrongCount(int wrong, int total);
 
   /// No description provided for @exerciseSentenceProgress.
   ///
@@ -1069,6 +1189,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open GitHub Issues for bug reports and ideas'**
   String get settingsReportIssueSubtitle;
+
+  /// No description provided for @settingsExerciseSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get settingsExerciseSection;
+
+  /// No description provided for @settingsExerciseMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise Mode'**
+  String get settingsExerciseMode;
+
+  /// No description provided for @settingsAvailableExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Exercises'**
+  String get settingsAvailableExercises;
+
+  /// No description provided for @settingsAvailableExercisesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one exercise type'**
+  String get settingsAvailableExercisesHint;
 
   /// No description provided for @cancel.
   ///
@@ -1571,7 +1715,7 @@ abstract class AppLocalizations {
   /// No description provided for @collectionSettingsAutoType.
   ///
   /// In en, this message translates to:
-  /// **'Auto (first available)'**
+  /// **'Auto (random)'**
   String get collectionSettingsAutoType;
 
   /// No description provided for @collectionSettingsUseAppDefault.

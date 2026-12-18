@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,9 +26,14 @@ final collectionDetailProvider =
 });
 
 class CollectionDetailScreen extends ConsumerStatefulWidget {
-  const CollectionDetailScreen({super.key, required this.collectionId});
+  const CollectionDetailScreen({
+    super.key,
+    required this.collectionId,
+    this.random,
+  });
 
   final int collectionId;
+  final Random? random;
 
   @override
   ConsumerState<CollectionDetailScreen> createState() =>
@@ -379,33 +386,30 @@ class _CollectionDetailScreenState
     final preferredTypeStr =
         entry.defaultExerciseType ?? collection.defaultExerciseType;
 
+    final activeTypeList =
+        ref.read(appPreferencesProvider).activeExerciseTypeList;
     ExerciseType? selectedType;
     if (preferredTypeStr != null) {
       final preferred = ExerciseType.fromName(preferredTypeStr);
-      final count = ExerciseGenerator.previewItemCount(
-        text: partText,
-        pack: pack,
-        type: preferred,
-        density: density,
-      );
-      if (count > 0) {
-        selectedType = preferred;
-      }
-    }
-    if (selectedType == null) {
-      for (final type in ExerciseType.values) {
+      if (activeTypeList.contains(preferred)) {
         final count = ExerciseGenerator.previewItemCount(
           text: partText,
           pack: pack,
-          type: type,
+          type: preferred,
           density: density,
         );
         if (count > 0) {
-          selectedType = type;
-          break;
+          selectedType = preferred;
         }
       }
     }
+    selectedType ??= ExerciseGenerator.pickRandomEligibleType(
+      text: partText,
+      pack: pack,
+      enabledTypes: activeTypeList,
+      density: density,
+      random: widget.random,
+    );
 
     if (selectedType == null) {
       context.push('/reader/${entry.id}');

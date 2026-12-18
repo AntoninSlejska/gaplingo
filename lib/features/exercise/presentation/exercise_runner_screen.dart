@@ -19,6 +19,7 @@ import '../../dictionary/presentation/interactive_reader_text.dart';
 import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
 import 'cloze_exercise_view.dart';
 import 'paragraph_order_view.dart';
+import 'sentence_order_view.dart';
 import 'word_order_view.dart';
 
 class ExerciseSubmission {
@@ -342,6 +343,17 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                   ),
                 final ParagraphOrderExercise para => ParagraphOrderView(
                     exercise: para,
+                    fontScale: fontScale,
+                    onWordTap: _lookupWord,
+                    onProgressChanged: (done) {
+                      if (done != _progressDone) {
+                        setState(() => _progressDone = done);
+                      }
+                    },
+                    onComplete: _handleComplete,
+                  ),
+                final SentenceOrderExercise sent => SentenceOrderView(
+                    exercise: sent,
                     fontScale: fontScale,
                     onWordTap: _lookupWord,
                     onProgressChanged: (done) {

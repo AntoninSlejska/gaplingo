@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -11,13 +12,31 @@ import 'package:gaplingo/core/database/app_database.dart';
 import 'package:gaplingo/core/database/database_providers.dart';
 import 'package:gaplingo/core/database/database_seeder.dart';
 import 'package:gaplingo/core/preferences/app_preferences.dart';
+import 'package:gaplingo/core/theme/app_theme.dart';
 import 'package:gaplingo/domain/models/exercise_config.dart';
 import 'package:gaplingo/features/discover/data/source_adapter_registry.dart';
 import 'package:gaplingo/features/discover/data/url_import_service.dart';
 import 'package:gaplingo/features/discover/domain/text_source_adapter.dart';
 import 'package:gaplingo/features/exercise/presentation/exercise_runner_screen.dart';
+import 'package:gaplingo/features/library/presentation/collection_detail_screen.dart';
+import 'package:gaplingo/l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _FixedIndexRandom implements Random {
+  _FixedIndexRandom(this.index);
+  final int index;
+
+  @override
+  int nextInt(int max) => index % max;
+
+  @override
+  double nextDouble() => 0;
+
+  @override
+  bool nextBool() => false;
+}
 
 class _TestAssetBundle extends AssetBundle {
   @override
@@ -741,6 +760,127 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
+    await db.close();
+  });
+
+  testWidgets(
+      'Collection Exercise Settings shows Auto (random) and picks a random enabled exercise when starting',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'has_completed_onboarding': true,
+      'ui_locale_code': 'en',
+      'target_language_code': 'en',
+      'preferred_cefr_level': 'b1',
+      'exercise_mode': 'advanced',
+      'advanced_enabled_exercises': ['prepositions', 'wordOrder'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+    final bundle = _TestAssetBundle();
+    await DatabaseSeeder.seedIfNeeded(db, bundle: bundle);
+    final packs = await DatabaseSeeder.loadLanguagePacks(bundle);
+    final fakeAdapter = _FakeBookSourceAdapter();
+
+    final colId = await db.saveRemoteCollection(
+      languageCode: 'en',
+      title: 'Tales (Poe)',
+      sourceId: 'wikisource_en',
+      sourceName: 'Wikisource (EN)',
+      sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)',
+      license: 'Public Domain / CC BY-SA',
+      chapters: const [
+        (
+          order: 0,
+          title: 'The Gold-Bug',
+          sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)/The_Gold-Bug',
+        ),
+      ],
+    );
+    final chapters = await db.getChaptersForCollection(colId);
+    final ch1Full = await fakeAdapter.fetchByUrl(
+      languageCode: 'en',
+      sourceUrl: chapters[0].sourceUrl!,
+    );
+    await db.saveDownloadedChapterText(
+      collectionId: colId,
+      chapterId: chapters[0].id,
+      chapterOrder: 0,
+      languageCode: 'en',
+      title: 'The Gold-Bug',
+      body: ch1Full.body,
+      cefrLevel: 'b2',
+      wordCount: 40,
+      sourceId: 'wikisource_en',
+      sourceName: 'Wikisource (EN)',
+      sourceUrl: ch1Full.sourceUrl,
+      license: ch1Full.license,
+    );
+
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => CollectionDetailScreen(
+            collectionId: colId,
+            // Always pick index 1 -> Word Order (not the first enabled type, Prepositions)
+            random: _FixedIndexRandom(1),
+          ),
+        ),
+        GoRoute(
+          path: '/exercise/:id',
+          builder: (_, state) => ExerciseRunnerScreen(
+            textId: int.parse(state.pathParameters['id']!),
+            config: state.extra! as ExerciseConfig,
+          ),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
+          languagePacksProvider.overrideWith((ref) async => packs),
+          databaseSeedProvider.overrideWith((ref) async {}),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Ensure languagePacksProvider is resolved (in the real app LibraryScreen watches it)
+    await ProviderScope.containerOf(
+      tester.element(find.byType(CollectionDetailScreen)),
+    ).read(languagePacksProvider.future);
+    await tester.pumpAndSettle();
+
+    // Settings sheet shows "Auto (random)" instead of "Auto (first available)"
+    await tester.tap(find.text('Exercise Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Auto (random)'), findsOneWidget);
+    expect(find.text('Auto (first available)'), findsNothing);
+    Navigator.of(tester.element(find.text('Auto (random)'))).pop();
+    await tester.pumpAndSettle();
+
+    // Starting exercise with Auto (random) selects the random enabled type (Word Order)
+    await tester.tap(find.text('Start Exercise'));
+    await tester.pumpAndSettle();
+
+    final runner = tester.widget<ExerciseRunnerScreen>(
+      find.byType(ExerciseRunnerScreen),
+    );
+    expect(runner.config.type, ExerciseType.wordOrder);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    router.dispose();
     await db.close();
   });
 }

@@ -144,11 +144,26 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       return;
     }
 
-    final isMatch = ExerciseGenerator.checkAnswer(
+    final isMatch = ExerciseGenerator.checkBlankAnswer(
       trimmed,
-      blank.expected,
+      blank,
       caseSensitive: widget.config.caseSensitive,
     );
+
+    final normalizedAnswer = blank.visiblePrefix.isNotEmpty &&
+            !ExerciseGenerator.checkAnswer(
+              trimmed,
+              blank.expected,
+              caseSensitive: widget.config.caseSensitive,
+            ) &&
+            ExerciseGenerator.checkAnswer(
+              trimmed,
+              '${blank.visiblePrefix}${blank.expected}',
+              caseSensitive: widget.config.caseSensitive,
+            ) &&
+            trimmed.length >= blank.visiblePrefix.length
+        ? trimmed.substring(blank.visiblePrefix.length)
+        : trimmed;
 
     setState(() {
       // If replacing a previously placed word-bank chip, release it first.
@@ -162,7 +177,7 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
         }
       }
 
-      _answers[blankIndex] = trimmed;
+      _answers[blankIndex] = normalizedAnswer;
       _placedBankIndex[blankIndex] = bankChipIndex;
       _attempts[blankIndex]++;
 
@@ -245,9 +260,9 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       setState(() {
         _checkedAll = true;
         for (var i = 0; i < blanks.length; i++) {
-          final ok = ExerciseGenerator.checkAnswer(
+          final ok = ExerciseGenerator.checkBlankAnswer(
             _answers[i],
-            blanks[i].expected,
+            blanks[i],
             caseSensitive: widget.config.caseSensitive,
           );
           _firstTryCorrect[i] ??= ok && !_usedHints[i];
@@ -272,9 +287,9 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
     for (var i = 0; i < blanks.length; i++) {
       final blank = blanks[i];
       final answer = _answers[i].trim();
-      final isCorrect = ExerciseGenerator.checkAnswer(
+      final isCorrect = ExerciseGenerator.checkBlankAnswer(
         answer,
-        blank.expected,
+        blank,
         caseSensitive: widget.config.caseSensitive,
       );
       final firstOk = _firstTryCorrect[i] ?? (isCorrect && !_usedHints[i]);
@@ -282,12 +297,25 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       if (isCorrect) finalCount++;
       if (_usedHints[i]) hintsCount++;
 
+      final expectedReport = blank.visiblePrefix.isNotEmpty
+          ? '${blank.visiblePrefix}${blank.expected}'
+          : blank.expected;
+      final userReport = blank.visiblePrefix.isEmpty || answer.isEmpty
+          ? answer
+          : (ExerciseGenerator.checkAnswer(
+                answer,
+                expectedReport,
+                caseSensitive: widget.config.caseSensitive,
+              )
+              ? answer
+              : '${blank.visiblePrefix}$answer');
+
       items.add(
         AttemptItemsCompanion.insert(
           sessionId: 0,
           itemIndex: i,
-          expectedAnswer: blank.expected,
-          userAnswer: answer,
+          expectedAnswer: expectedReport,
+          userAnswer: userReport,
           isCorrect: isCorrect,
           usedHint: Value(_usedHints[i]),
           attemptsCount: Value(_attempts[i] == 0 ? 1 : _attempts[i]),
@@ -354,28 +382,52 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
           spans.add(TextSpan(text: token.text));
         }
       } else {
+        final blank = widget.exercise.blanks[blankIndex];
+        final pill = _BlankPillWidget(
+          index: blankIndex,
+          answer: _answers[blankIndex],
+          state: _states[blankIndex],
+          isActive: blankIndex == _activeBlankIndex,
+          acceptDrop: widget.exercise.inputMode == ClozeInputMode.wordBank,
+          minWidth: blank.visiblePrefix.isEmpty ? 54 : 38,
+          fontScale: widget.fontScale,
+          onTap: () => _selectBlank(blankIndex),
+          onAcceptWordBankDrop: (chipIndex) {
+            final word = widget.exercise.wordBank[chipIndex];
+            _submitAnswerForBlank(
+              blankIndex,
+              word,
+              bankChipIndex: chipIndex,
+            );
+          },
+        );
+
         spans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-              child: _BlankPillWidget(
-                index: blankIndex,
-                answer: _answers[blankIndex],
-                state: _states[blankIndex],
-                isActive: blankIndex == _activeBlankIndex,
-                acceptDrop: widget.exercise.inputMode == ClozeInputMode.wordBank,
-                fontScale: widget.fontScale,
-                onTap: () => _selectBlank(blankIndex),
-                onAcceptWordBankDrop: (chipIndex) {
-                  final word = widget.exercise.wordBank[chipIndex];
-                  _submitAnswerForBlank(
-                    blankIndex,
-                    word,
-                    bankChipIndex: chipIndex,
-                  );
-                },
-              ),
+              child: blank.visiblePrefix.isNotEmpty
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        GestureDetector(
+                          onTap: () => _selectBlank(blankIndex),
+                          child: Text(
+                            blank.visiblePrefix,
+                            style: TextStyle(
+                              fontSize: 17 * widget.fontScale,
+                              height: 1.85,
+                              color: context.readingTheme.paperText,
+                            ),
+                          ),
+                        ),
+                        pill,
+                      ],
+                    )
+                  : pill,
             ),
           ),
         );
@@ -543,6 +595,8 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
 
   Widget _buildTypeInDock(BuildContext context, AppLocalizations l10n) {
     final quickChars = widget.pack.quickChars;
+    final activeBlank = widget.exercise.blanks[_activeBlankIndex];
+    final hasPrefix = activeBlank.visiblePrefix.isNotEmpty;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -590,7 +644,16 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
                 enableSuggestions: false,
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
-                  hintText: l10n.exerciseTypeAnswerHint,
+                  prefixText: hasPrefix ? activeBlank.visiblePrefix : null,
+                  prefixStyle: hasPrefix
+                      ? TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        )
+                      : null,
+                  hintText: hasPrefix
+                      ? l10n.exerciseTypeEndingHint
+                      : l10n.exerciseTypeAnswerHint,
                   isDense: true,
                 ),
                 onChanged: _onTypeChanged,
@@ -613,9 +676,9 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
   void _onTypeChanged(String val) {
     final blank = widget.exercise.blanks[_activeBlankIndex];
     if (widget.config.instantFeedback &&
-        ExerciseGenerator.checkAnswer(
+        ExerciseGenerator.checkBlankAnswer(
           val,
-          blank.expected,
+          blank,
           caseSensitive: widget.config.caseSensitive,
         )) {
       _submitAnswerForBlank(_activeBlankIndex, val);
@@ -637,6 +700,7 @@ class _BlankPillWidget extends StatelessWidget {
     required this.state,
     required this.isActive,
     required this.acceptDrop,
+    this.minWidth = 54,
     required this.fontScale,
     required this.onTap,
     required this.onAcceptWordBankDrop,
@@ -647,6 +711,7 @@ class _BlankPillWidget extends StatelessWidget {
   final _BlankState state;
   final bool isActive;
   final bool acceptDrop;
+  final double minWidth;
   final double fontScale;
   final VoidCallback onTap;
   final ValueChanged<int> onAcceptWordBankDrop;
@@ -687,7 +752,7 @@ class _BlankPillWidget extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        constraints: const BoxConstraints(minWidth: 54),
+        constraints: BoxConstraints(minWidth: minWidth),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         decoration: BoxDecoration(
           color: bg,

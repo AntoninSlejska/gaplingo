@@ -93,6 +93,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Start Exercise'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start Exercise'));
     await tester.pumpAndSettle();
 
@@ -124,6 +126,7 @@ void main() {
       'ui_locale_code': 'en',
       'target_language_code': 'en',
       'preferred_cefr_level': 'a1',
+      'exercise_mode': 'advanced',
     });
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase(NativeDatabase.memory());
@@ -156,6 +159,8 @@ void main() {
       150,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Paragraph Sequence'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Paragraph Sequence'));
     await tester.pumpAndSettle();
 
@@ -164,6 +169,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Start Exercise'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start Exercise'));
     await tester.pumpAndSettle();
 
@@ -293,6 +300,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Start Exercise'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start Exercise'));
     await tester.pumpAndSettle();
 

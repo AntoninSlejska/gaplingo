@@ -1,9 +1,44 @@
+enum ExerciseMode {
+  simple,
+  advanced;
+
+  static ExerciseMode fromName(String? value) {
+    return ExerciseMode.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => ExerciseMode.simple,
+    );
+  }
+}
+
 enum ExerciseType {
   articles,
   prepositions,
+  conjunctions,
+  auxiliaries,
   missingWords,
+  cTest,
   paragraphOrder,
+  sentenceOrder,
   wordOrder;
+
+  static const Set<ExerciseType> simpleDefaults = {
+    ExerciseType.articles,
+    ExerciseType.prepositions,
+    ExerciseType.missingWords,
+    ExerciseType.wordOrder,
+  };
+
+  static const Set<ExerciseType> allExercises = {
+    ExerciseType.articles,
+    ExerciseType.prepositions,
+    ExerciseType.conjunctions,
+    ExerciseType.auxiliaries,
+    ExerciseType.missingWords,
+    ExerciseType.cTest,
+    ExerciseType.paragraphOrder,
+    ExerciseType.sentenceOrder,
+    ExerciseType.wordOrder,
+  };
 
   static ExerciseType fromName(String? value) {
     return ExerciseType.values.firstWhere(
@@ -12,13 +47,20 @@ enum ExerciseType {
     );
   }
 
-  bool get supportsInputModes =>
-      this == ExerciseType.articles || this == ExerciseType.prepositions;
+  String? get wordlistKey => switch (this) {
+        ExerciseType.articles => 'articles',
+        ExerciseType.prepositions => 'prepositions',
+        ExerciseType.conjunctions => 'conjunctions',
+        ExerciseType.auxiliaries => 'auxiliaries',
+        _ => null,
+      };
+
+  bool get supportsInputModes => wordlistKey != null;
 
   bool get isCloze =>
-      this == ExerciseType.articles ||
-      this == ExerciseType.prepositions ||
-      this == ExerciseType.missingWords;
+      wordlistKey != null ||
+      this == ExerciseType.missingWords ||
+      this == ExerciseType.cTest;
 }
 
 enum ClozeInputMode {
@@ -66,6 +108,7 @@ class ExerciseConfig {
 
   ClozeInputMode get effectiveInputMode {
     if (type == ExerciseType.missingWords) return ClozeInputMode.wordBank;
+    if (type == ExerciseType.cTest) return ClozeInputMode.typeIn;
     return inputMode;
   }
 

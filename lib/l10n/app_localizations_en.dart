@@ -41,6 +41,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingCefrLevel => 'Your current level';
 
   @override
+  String get onboardingExerciseMode => 'Exercise mode';
+
+  @override
+  String get exerciseModeSimple => 'Simple';
+
+  @override
+  String get exerciseModeAdvanced => 'Advanced';
+
+  @override
+  String get exerciseModeSimpleDesc =>
+      '4 core exercises: Articles, Prepositions, Missing Words, Word Order';
+
+  @override
+  String get exerciseModeAdvancedDesc =>
+      'All 9 exercises, customizable in Settings';
+
+  @override
   String get onboardingGetStarted => 'Start Learning';
 
   @override
@@ -167,6 +184,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerHighlightPrepositions => 'Prepositions';
 
   @override
+  String get readerHighlightConjunctions => 'Conjunctions';
+
+  @override
+  String get readerHighlightAuxiliaries => 'Auxiliaries';
+
+  @override
   String get readerTestHighlighted => 'Test Highlighted Words';
 
   @override
@@ -192,6 +215,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Practice prepositions in real sentences';
 
   @override
+  String get pickerExerciseConjunctions => 'Conjunctions & Connectors';
+
+  @override
+  String get pickerExerciseConjunctionsDesc =>
+      'Connect clauses with the right linking word';
+
+  @override
+  String get pickerExerciseAuxiliaries => 'Auxiliary & Modal Verbs';
+
+  @override
+  String get pickerExerciseAuxiliariesDesc =>
+      'Practice tense, passive, and modal verbs';
+
+  @override
   String get pickerExerciseMissingWords => 'Missing Words';
 
   @override
@@ -199,11 +236,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Place key vocabulary back into the text';
 
   @override
+  String get pickerExerciseCTest => 'C-Test (Word Endings)';
+
+  @override
+  String get pickerExerciseCTestDesc =>
+      'Complete the second half of words in context';
+
+  @override
   String get pickerExerciseParagraphOrder => 'Paragraph Sequence';
 
   @override
   String get pickerExerciseParagraphOrderDesc =>
       'Arrange shuffled paragraphs in order';
+
+  @override
+  String get pickerExerciseSentenceOrder => 'Sentence Sequence';
+
+  @override
+  String get pickerExerciseSentenceOrderDesc =>
+      'Arrange shuffled sentences in order';
 
   @override
   String get pickerExerciseWordOrder => 'Word Order';
@@ -219,6 +270,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickerNeedsMoreParagraphs => 'Needs at least 2 paragraphs';
+
+  @override
+  String get pickerNeedsMoreSentences => 'Needs at least 2 sentences';
 
   @override
   String get pickerNotEnoughItems => 'Not enough matching items in this text';
@@ -286,6 +340,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseTypeAnswerHint => 'Type missing word...';
 
   @override
+  String get exerciseTypeEndingHint => 'Type missing ending...';
+
+  @override
   String get exerciseTapBlankHint => 'Tap any blank to start';
 
   @override
@@ -302,6 +359,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String exerciseParagraphWrongCount(int wrong, int total) {
     return '$wrong of $total paragraphs are out of place.';
+  }
+
+  @override
+  String get exerciseSentenceOrderInstruction =>
+      'Drag sentences or use arrows to put them in the right order.';
+
+  @override
+  String get exerciseSentenceOrderPerfect =>
+      'All sentences are in the correct order!';
+
+  @override
+  String exerciseSentenceOrderWrongCount(int wrong, int total) {
+    return '$wrong of $total sentences are out of place.';
   }
 
   @override
@@ -557,6 +627,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReportIssueSubtitle =>
       'Open GitHub Issues for bug reports and ideas';
+
+  @override
+  String get settingsExerciseSection => 'Exercises';
+
+  @override
+  String get settingsExerciseMode => 'Exercise Mode';
+
+  @override
+  String get settingsAvailableExercises => 'Available Exercises';
+
+  @override
+  String get settingsAvailableExercisesHint =>
+      'Select at least one exercise type';
 
   @override
   String get cancel => 'Cancel';
@@ -845,7 +928,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionSettingsExerciseType => 'Default exercise type';
 
   @override
-  String get collectionSettingsAutoType => 'Auto (first available)';
+  String get collectionSettingsAutoType => 'Auto (random)';
 
   @override
   String collectionSettingsUseAppDefault(String value) {
