@@ -7,6 +7,7 @@ import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../share/presentation/import_share_dialog.dart';
 
 final _cefrFilterProvider = StateProvider<String?>((ref) {
   final preferred = ref.watch(
@@ -151,6 +152,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ),
               ),
             ),
+          IconButton(
+            icon: const Icon(Icons.link_rounded),
+            tooltip: l10n.shareImportTitle,
+            onPressed: () => showImportShareDialog(context),
+          ),
           IconButton(
             icon: const Icon(Icons.create_new_folder_outlined),
             tooltip: AppLocalizations.of(context).collectionNewButton,

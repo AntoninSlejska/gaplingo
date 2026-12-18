@@ -17,6 +17,7 @@ import '../../../domain/nlp/text_chunker.dart';
 import '../../../domain/nlp/unicode_tokenizer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../discover/data/url_import_service.dart';
+import '../../share/presentation/share_collection_sheet.dart';
 import 'exercise_settings_sheet.dart';
 import 'library_screen.dart';
 
@@ -512,6 +513,18 @@ class _CollectionDetailScreenState
                 icon: const Icon(Icons.tune_rounded),
                 tooltip: l10n.collectionSettingsTitle,
                 onPressed: () => _showSettingsSheet(collection),
+              ),
+              IconButton(
+                icon: const Icon(Icons.share_outlined),
+                tooltip: l10n.shareCollectionTitle,
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => ShareCollectionSheet(
+                    collectionId: collection.id,
+                    title: collection.title,
+                  ),
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.edit_outlined),

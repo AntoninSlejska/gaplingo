@@ -15,22 +15,29 @@ import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/reader/presentation/reader_screen.dart';
 import '../../features/settings/presentation/pwa_update_banner.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/share/presentation/share_import_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../preferences/app_preferences.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final hasOnboarded = ref.watch(
+  final hasOnboardedNotifier = ValueNotifier<bool>(
+    ref.read(appPreferencesProvider.select((s) => s.hasCompletedOnboarding)),
+  );
+  ref.listen<bool>(
     appPreferencesProvider.select((s) => s.hasCompletedOnboarding),
+    (_, next) => hasOnboardedNotifier.value = next,
   );
 
-  return GoRouter(
-    initialLocation: hasOnboarded ? '/library' : '/onboarding',
+  final router = GoRouter(
+    initialLocation: hasOnboardedNotifier.value ? '/library' : '/onboarding',
+    refreshListenable: hasOnboardedNotifier,
     redirect: (context, state) {
+      final hasOnboarded = hasOnboardedNotifier.value;
       final location = state.matchedLocation;
       if (location == '/') {
         return hasOnboarded ? '/library' : '/onboarding';
       }
-      if (!hasOnboarded && location != '/onboarding') {
+      if (!hasOnboarded && location != '/onboarding' && location != '/share') {
         return '/onboarding';
       }
       if (hasOnboarded && location == '/onboarding') {
@@ -131,8 +138,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           return ResultsScreen(sessionId: sessionId);
         },
       ),
+      GoRoute(
+        path: '/share',
+        builder: (context, state) {
+          return ShareImportScreen(
+            encodedData: state.uri.queryParameters['d'],
+            gistId: state.uri.queryParameters['gist'],
+            rawJson: state.extra is String ? state.extra! as String : null,
+          );
+        },
+      ),
     ],
   );
+  ref.onDispose(() {
+    router.dispose();
+    hasOnboardedNotifier.dispose();
+  });
+  return router;
 });
 
 class _AppShellScaffold extends StatelessWidget {
