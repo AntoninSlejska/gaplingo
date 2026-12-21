@@ -351,7 +351,7 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         : segments;
     final title = titleSegments
         .where((s) => s.isNotEmpty)
-        .map((s) => Uri.decodeComponent(s).replaceAll('_', ' '))
+        .map((s) => s.replaceAll('_', ' '))
         .join('/');
     if (title.isEmpty) {
       throw ArgumentError('Cannot determine article title from $sourceUrl');
