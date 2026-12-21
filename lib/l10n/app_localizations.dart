@@ -296,6 +296,12 @@ abstract class AppLocalizations {
   /// **'Title'**
   String get importTitleField;
 
+  /// No description provided for @importLanguageField.
+  ///
+  /// In en, this message translates to:
+  /// **'Article language'**
+  String get importLanguageField;
+
   /// No description provided for @importTitleRequired.
   ///
   /// In en, this message translates to:
@@ -1355,7 +1361,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFromUrlHint.
   ///
   /// In en, this message translates to:
-  /// **'https://en.wikipedia.org/wiki/...'**
+  /// **'https://example.org/article...'**
   String get importFromUrlHint;
 
   /// No description provided for @importFetchButton.
@@ -1387,6 +1393,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid http:// or https:// URL.'**
   String get importInvalidUrl;
+
+  /// No description provided for @importLegalDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported texts are stored locally on your device for personal study only. Only publicly accessible pages are supported. Please respect copyright and source licenses.'**
+  String get importLegalDisclaimer;
+
+  /// No description provided for @importPrivateUrlBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Local and private network addresses are blocked for security.'**
+  String get importPrivateUrlBlocked;
+
+  /// No description provided for @importPaywallOrLoginError.
+  ///
+  /// In en, this message translates to:
+  /// **'This page appears to require a login or subscription. GapLingo only imports publicly accessible pages.'**
+  String get importPaywallOrLoginError;
+
+  /// No description provided for @importCorsBlockedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This website blocks direct browser requests. Use the Bookmarklet or copy and paste the text below.'**
+  String get importCorsBlockedError;
+
+  /// No description provided for @importUnsupportedContentError.
+  ///
+  /// In en, this message translates to:
+  /// **'This URL did not return a supported HTML or plain-text page.'**
+  String get importUnsupportedContentError;
+
+  /// No description provided for @importResponseTooLargeError.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is too large to import (limit: 2 MB).'**
+  String get importResponseTooLargeError;
+
+  /// No description provided for @importEmptyContentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find enough readable text on that page.'**
+  String get importEmptyContentError;
+
+  /// No description provided for @importDuplicateUrlError.
+  ///
+  /// In en, this message translates to:
+  /// **'A text from this URL is already saved in your library.'**
+  String get importDuplicateUrlError;
+
+  /// No description provided for @importBookmarkletButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarklet'**
+  String get importBookmarkletButton;
+
+  /// No description provided for @importBookmarkletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Bookmarklet'**
+  String get importBookmarkletTitle;
+
+  /// No description provided for @importBookmarkletDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Send text from the current browser tab straight to GapLingo on this device using the URL hash fragment.'**
+  String get importBookmarkletDescription;
+
+  /// No description provided for @importBookmarkletSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Copy the code below.\n2. Create a new browser bookmark and paste the code into its URL field.\n3. Open a public article (optionally select text) and click the bookmark.'**
+  String get importBookmarkletSteps;
+
+  /// No description provided for @importBookmarkletCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Bookmarklet'**
+  String get importBookmarkletCopy;
+
+  /// No description provided for @importBookmarkletCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarklet code copied to clipboard'**
+  String get importBookmarkletCopied;
+
+  /// No description provided for @importBookmarkletInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the imported bookmarklet data.'**
+  String get importBookmarkletInvalid;
 
   /// No description provided for @settingsBackupSection.
   ///
@@ -2029,6 +2125,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} texts'**
   String shareItemCount(int count);
+
+  /// No description provided for @shareRightsConfirmationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that I hold the rights to share this text or that it is published under a Creative Commons / open license.'**
+  String get shareRightsConfirmationLabel;
 }
 
 class _AppLocalizationsDelegate

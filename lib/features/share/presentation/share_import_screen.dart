@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
+import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/nlp/unicode_tokenizer.dart';
 import '../../../l10n/app_localizations.dart';
@@ -341,6 +342,15 @@ class _ShareImportScreenState extends ConsumerState<ShareImportScreen> {
             ),
           ),
         ),
+        if ((exercise.sourceUrl?.trim().isNotEmpty ?? false) ||
+            (exercise.sourceName?.trim().isNotEmpty ?? false)) ...[
+          const SizedBox(height: 16),
+          SourceAttributionFooter(
+            sourceName: exercise.sourceName ?? '',
+            license: exercise.license ?? 'Private / Local',
+            sourceUrl: exercise.sourceUrl,
+          ),
+        ],
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: _saving ? null : () => _saveExercise(startPractice: true),

@@ -30,6 +30,7 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
   late int _paragraphsPerPart;
   late bool _instantFeedback;
   late bool _caseSensitive;
+  bool _rightsConfirmed = false;
 
   @override
   void initState() {
@@ -251,9 +252,21 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _rightsConfirmed,
+                onChanged: (v) =>
+                    setState(() => _rightsConfirmed = v ?? false),
+                title: Text(
+                  l10n.shareRightsConfirmationLabel,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: () => _copyLink(shareUrl),
+                onPressed: _rightsConfirmed ? () => _copyLink(shareUrl) : null,
                 icon: const Icon(Icons.copy_rounded),
                 label: Text(l10n.shareCopyLink),
               ),

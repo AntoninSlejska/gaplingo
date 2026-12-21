@@ -227,7 +227,13 @@ class _CollectionDetailScreenState
     );
     if (confirmed == true && mounted) {
       await ref.read(appDatabaseProvider).deleteCollection(collection.id);
-      if (mounted) context.pop();
+      if (mounted) {
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/library');
+        }
+      }
     }
   }
 
@@ -476,13 +482,33 @@ class _CollectionDetailScreenState
         body: Center(child: CircularProgressIndicator()),
       ),
       error: (err, _) => Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          leading: BackButton(
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/library');
+              }
+            },
+          ),
+        ),
         body: Center(child: Text('$err')),
       ),
       data: (detail) {
         if (detail == null) {
           return Scaffold(
-            appBar: AppBar(),
+            appBar: AppBar(
+              leading: BackButton(
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/library');
+                  }
+                },
+              ),
+            ),
             body: const Center(child: Text('Collection not found')),
           );
         }
@@ -501,6 +527,15 @@ class _CollectionDetailScreenState
 
         return Scaffold(
           appBar: AppBar(
+            leading: BackButton(
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/library');
+                }
+              },
+            ),
             actions: [
               IconButton(
                 icon: Icon(

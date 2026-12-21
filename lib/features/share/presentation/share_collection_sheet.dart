@@ -29,6 +29,7 @@ class _ShareCollectionSheetState extends ConsumerState<ShareCollectionSheet> {
   final _tokenController = TextEditingController();
   bool _rememberToken = true;
   bool _isPublic = false;
+  bool _rightsConfirmed = false;
   bool _publishing = false;
   String? _errorMessage;
   GistPublishResult? _result;
@@ -224,6 +225,17 @@ class _ShareCollectionSheetState extends ConsumerState<ShareCollectionSheet> {
                   value: _isPublic,
                   onChanged: (v) => setState(() => _isPublic = v),
                 ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _rightsConfirmed,
+                  onChanged: (v) =>
+                      setState(() => _rightsConfirmed = v ?? false),
+                  title: Text(
+                    l10n.shareRightsConfirmationLabel,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 6),
                   Text(
@@ -235,7 +247,9 @@ class _ShareCollectionSheetState extends ConsumerState<ShareCollectionSheet> {
                 ],
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed: _publishing ? null : _publishGist,
+                  onPressed: (_publishing || !_rightsConfirmed)
+                      ? null
+                      : _publishGist,
                   icon: _publishing
                       ? const SizedBox(
                           width: 16,
@@ -259,7 +273,8 @@ class _ShareCollectionSheetState extends ConsumerState<ShareCollectionSheet> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: _copyCollectionJson,
+                        onPressed:
+                            _rightsConfirmed ? _copyCollectionJson : null,
                         icon: const Icon(Icons.copy_all_outlined),
                         label: Text(l10n.shareCopyJson),
                       ),
