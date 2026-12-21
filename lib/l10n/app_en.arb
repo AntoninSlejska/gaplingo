@@ -200,6 +200,12 @@
     }
   },
   "resultsEmptyAnswer": "(empty)",
+  "resultsAttemptsCount": "Solved in {count} attempts",
+  "@resultsAttemptsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "resultsRetry": "Retry Exercise",
   "resultsTryAnother": "Another Exercise",
   "resultsBackToLibrary": "Back to Library",

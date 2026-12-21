@@ -242,7 +242,12 @@ class ExerciseGenerator {
           expected: expected,
           choices: choices,
           paragraphIndex: tokens[tokenIdx].paragraphIndex,
-          sentenceContext: _extractSentenceContext(tokens, tokenIdx),
+          sentenceContext: _extractSentenceContext(
+            text,
+            tokens,
+            tokenIdx,
+            abbreviations: pack.abbreviations,
+          ),
         ),
       );
     }
@@ -287,7 +292,12 @@ class ExerciseGenerator {
           expected: tokens[tokenIdx].text,
           choices: const [],
           paragraphIndex: tokens[tokenIdx].paragraphIndex,
-          sentenceContext: _extractSentenceContext(tokens, tokenIdx),
+          sentenceContext: _extractSentenceContext(
+            text,
+            tokens,
+            tokenIdx,
+            abbreviations: pack.abbreviations,
+          ),
         ),
       );
     }
@@ -393,9 +403,11 @@ class ExerciseGenerator {
           choices: const [],
           paragraphIndex: tokens[tokenIdx].paragraphIndex,
           sentenceContext: _extractSentenceContext(
+            text,
             tokens,
             tokenIdx,
             visiblePrefix: prefix,
+            abbreviations: pack.abbreviations,
           ),
           visiblePrefix: prefix,
         ),
@@ -515,10 +527,29 @@ class ExerciseGenerator {
   }
 
   static String _extractSentenceContext(
+    String text,
     List<TextToken> tokens,
     int tokenIdx, {
     String visiblePrefix = '',
+    List<String> abbreviations = const [],
   }) {
+    if (tokenIdx >= 0 && tokenIdx < tokens.length && text.isNotEmpty) {
+      final token = tokens[tokenIdx];
+      final sentenceRanges = UnicodeTokenizer.splitSentencesWithOffsets(
+        text,
+        abbreviations: abbreviations,
+      );
+      for (final range in sentenceRanges) {
+        if (token.start >= range.start && token.end <= range.end) {
+          final before =
+              text.substring(range.start, token.start).replaceAll('\n', ' ');
+          final after =
+              text.substring(token.end, range.end).replaceAll('\n', ' ');
+          return '$before${visiblePrefix}_____$after'.trim();
+        }
+      }
+    }
+
     const startIdxOffset = 7;
     const endIdxOffset = 7;
     final start = max(0, tokenIdx - startIdxOffset);
