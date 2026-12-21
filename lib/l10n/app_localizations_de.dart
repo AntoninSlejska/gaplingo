@@ -1178,4 +1178,351 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get shareRightsConfirmationLabel =>
       'Ich bestätige, dass ich die Rechte zum Teilen dieses Textes besitze oder er unter einer Creative-Commons- bzw. offenen Lizenz steht.';
+
+  @override
+  String get navDictionary => 'Wörterbuch';
+
+  @override
+  String get dictionarySaveWord => 'Im Wörterbuch speichern';
+
+  @override
+  String get dictionarySavedWord => 'Gespeichert';
+
+  @override
+  String dictionaryWordSavedSnackbar(String word) {
+    return '„$word“ im Wörterbuch gespeichert';
+  }
+
+  @override
+  String dictionaryWordRemovedSnackbar(String word) {
+    return '„$word“ aus dem Wörterbuch entfernt';
+  }
+
+  @override
+  String get dictionaryUndo => 'Rückgängig';
+
+  @override
+  String get dictionaryAddManual => 'Manuell hinzufügen';
+
+  @override
+  String get dictionaryEditNote => 'Notiz bearbeiten';
+
+  @override
+  String get dictionaryTitle => 'Wörterbuch';
+
+  @override
+  String get dictionarySearchHint =>
+      'Wörter, Bedeutungen oder Notizen suchen...';
+
+  @override
+  String get dictionaryEmptyTitle => 'Noch keine Wörter gespeichert';
+
+  @override
+  String get dictionaryEmptyBody =>
+      'Tippe beim Lesen auf ein Wort, um die Wiktionary-Definition offline zu speichern, oder füge manuell ein Wort hinzu.';
+
+  @override
+  String get dictionaryFilterEmptyTitle => 'Keine passenden Wörter';
+
+  @override
+  String get dictionaryFilterEmptyBody =>
+      'Wähle einen anderen Filter oder leere deine Suche.';
+
+  @override
+  String get dictionaryAddWord => 'Wort hinzufügen';
+
+  @override
+  String get dictionaryFilterAll => 'Alle';
+
+  @override
+  String get dictionaryFilterDue => 'Fällig';
+
+  @override
+  String get dictionaryFilterFavorites => 'Favoriten';
+
+  @override
+  String get dictionaryFilterLearning => 'Am Lernen';
+
+  @override
+  String get dictionaryFilterMastered => 'Gemeistert';
+
+  @override
+  String get dictionarySortRecent => 'Zuletzt hinzugefügt';
+
+  @override
+  String get dictionarySortDue => 'Fällige zuerst';
+
+  @override
+  String get dictionarySortAlpha => 'Alphabetisch';
+
+  @override
+  String get dictionaryStatsSaved => 'Gespeichert';
+
+  @override
+  String get dictionaryStatsDue => 'Fällig';
+
+  @override
+  String get dictionaryStatsMastered => 'Gemeistert';
+
+  @override
+  String get dictionaryDueBadge => 'Fällig';
+
+  @override
+  String get dictionaryMasteryNew => 'Neu';
+
+  @override
+  String get dictionaryMasteryLearning => 'Am Lernen';
+
+  @override
+  String get dictionaryMasteryReviewing => 'Wiederholung';
+
+  @override
+  String get dictionaryMasteryMastered => 'Gemeistert';
+
+  @override
+  String get dictionaryPersonalNoteLabel => 'Eigene Notiz';
+
+  @override
+  String get dictionaryExampleLabel => 'Beispiel';
+
+  @override
+  String get dictionaryReviewStats => 'Lernfortschritt';
+
+  @override
+  String dictionaryAccuracyValue(int percent, int correct, int total) {
+    return '$percent% richtig ($correct/$total)';
+  }
+
+  @override
+  String dictionaryReviewsCount(int count) {
+    return '$count Wiederholungen';
+  }
+
+  @override
+  String get dictionaryNextReviewDueNow => 'Jetzt fällig';
+
+  @override
+  String dictionaryNextReviewInDays(int days) {
+    return 'Nächste in ${days}T';
+  }
+
+  @override
+  String get dictionaryDeleteTitle => 'Wort löschen?';
+
+  @override
+  String dictionaryDeleteBody(String word) {
+    return 'Dadurch werden „$word“ und der Lernverlauf aus deinem lokalen Wörterbuch entfernt.';
+  }
+
+  @override
+  String get dictionaryEditWord => 'Wort bearbeiten';
+
+  @override
+  String get dictionaryFormAddTitle => 'Wort hinzufügen';
+
+  @override
+  String get dictionaryFormEditTitle => 'Wort bearbeiten';
+
+  @override
+  String get dictionaryFormWordLabel => 'Wort oder Wendung';
+
+  @override
+  String get dictionaryFormWordRequired => 'Bitte ein Wort eingeben';
+
+  @override
+  String get dictionaryFormDefinitionLabel => 'Definition';
+
+  @override
+  String get dictionaryFormDefinitionRequired =>
+      'Bitte eine Definition eingeben';
+
+  @override
+  String get dictionaryFormNoteLabel =>
+      'Eigene Notiz oder Übersetzung (optional)';
+
+  @override
+  String get dictionaryFormPosLabel => 'Wortart (optional)';
+
+  @override
+  String get dictionaryFormIpaLabel => 'Aussprache / IPA (optional)';
+
+  @override
+  String get dictionaryFormExampleLabel => 'Beispielsatz (optional)';
+
+  @override
+  String get dictionaryDuplicateWordError =>
+      'Ein anderer Eintrag nutzt dieses Wort bereits.';
+
+  @override
+  String get dictionaryWordUpdatedSnackbar => 'Wort aktualisiert';
+
+  @override
+  String get dictionaryWordAddedSnackbar => 'Wort zum Wörterbuch hinzugefügt';
+
+  @override
+  String get vocabPracticeButton => 'Wörter üben';
+
+  @override
+  String get vocabPracticeSetupTitle => 'Vokabeln üben';
+
+  @override
+  String get vocabPracticeModeLabel => 'Übungsmodus';
+
+  @override
+  String get vocabPracticeModeFlashcards => 'Lernkarten';
+
+  @override
+  String get vocabPracticeModeMultipleChoice => 'Multiple Choice';
+
+  @override
+  String get vocabPracticeModeTypeIn => 'Eintippen';
+
+  @override
+  String get vocabPracticeNeedMoreWords =>
+      'Speichere mindestens 2 Wörter in dieser Sprache für Multiple Choice.';
+
+  @override
+  String get vocabPracticeScopeLabel => 'Auswahl';
+
+  @override
+  String vocabPracticeScopeDue(int count) {
+    return 'Fällig ($count)';
+  }
+
+  @override
+  String vocabPracticeScopeAll(int count) {
+    return 'Alle ($count)';
+  }
+
+  @override
+  String vocabPracticeScopeFavorites(int count) {
+    return 'Favoriten ($count)';
+  }
+
+  @override
+  String vocabPracticeScopeLearning(int count) {
+    return 'Am Lernen ($count)';
+  }
+
+  @override
+  String get vocabPracticeDirectionLabel => 'Richtung';
+
+  @override
+  String get vocabPracticeDirWordToDef => 'Wort zu Definition';
+
+  @override
+  String get vocabPracticeDirDefToWord => 'Definition zu Wort';
+
+  @override
+  String get vocabPracticeSessionSizeLabel => 'Umfang';
+
+  @override
+  String get vocabPracticeSessionAll => 'Alle';
+
+  @override
+  String get vocabPracticeStart => 'Übung starten';
+
+  @override
+  String get vocabPracticeShowAnswer => 'Antwort zeigen';
+
+  @override
+  String get vocabPracticeTapToReveal =>
+      'Karte antippen, um die Antwort zu zeigen';
+
+  @override
+  String get vocabPracticeRatingAgain => 'Nochmal';
+
+  @override
+  String get vocabPracticeRatingHard => 'Schwer';
+
+  @override
+  String get vocabPracticeRatingGood => 'Gut';
+
+  @override
+  String get vocabPracticeRatingEasy => 'Leicht';
+
+  @override
+  String get vocabPracticeIntervalNow => 'Jetzt';
+
+  @override
+  String vocabPracticeIntervalDays(int days) {
+    return '${days}T';
+  }
+
+  @override
+  String get vocabPracticeTypeAnswerHint => 'Wort eintippen...';
+
+  @override
+  String get vocabPracticeRevealAnswer => 'Aufdecken';
+
+  @override
+  String get vocabPracticeCorrectFeedback => 'Richtig';
+
+  @override
+  String vocabPracticeWrongFeedback(String answer) {
+    return 'Antwort: $answer';
+  }
+
+  @override
+  String get vocabPracticeExitTitle => 'Übung verlassen?';
+
+  @override
+  String get vocabPracticeExitBody =>
+      'Bisher abgeschlossene Bewertungen wurden bereits gespeichert.';
+
+  @override
+  String get vocabPracticeSummaryTitle => 'Übung abgeschlossen';
+
+  @override
+  String get vocabPracticeSummaryAccuracy => 'Genauigkeit';
+
+  @override
+  String get vocabPracticeSummaryReviewed => 'Geübt';
+
+  @override
+  String get vocabPracticeMissedWords => 'Zum Wiederholen';
+
+  @override
+  String get vocabPracticeAllCorrect =>
+      'Alle Wörter in dieser Sitzung richtig beantwortet.';
+
+  @override
+  String get vocabPracticePracticeMissed => 'Fehler wiederholen';
+
+  @override
+  String get vocabPracticePracticeAgain => 'Nochmal üben';
+
+  @override
+  String get vocabPracticeBackToDictionary => 'Zurück zum Wörterbuch';
+
+  @override
+  String get vocabPracticeNoWordsForFilter =>
+      'Keine Wörter passen zu dieser Auswahl.';
+
+  @override
+  String get vocabPracticeTitle => 'Vokabeltraining';
+
+  @override
+  String get vocabPracticeRequeuedNotice =>
+      'Am Ende dieser Sitzung erneut eingereiht';
+
+  @override
+  String backupExportSuccessWithWords(int texts, int sessions, int words) {
+    return 'Backup exportiert ($texts Texte, $sessions Sitzungen, $words Wörter)';
+  }
+
+  @override
+  String backupImportSummaryWithWords(
+    String date,
+    int texts,
+    int sessions,
+    int words,
+  ) {
+    return 'Backup vom $date: $texts Texte, $sessions abgeschlossene Sitzungen und $words Wörterbuch-Einträge.';
+  }
+
+  @override
+  String backupImportSuccessWithWords(int texts, int sessions, int words) {
+    return '$texts Texte, $sessions Sitzungen und $words Wörter wiederhergestellt';
+  }
 }

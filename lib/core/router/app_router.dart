@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/engines/vocab_practice_engine.dart';
 import '../../domain/models/exercise_config.dart';
+import '../../features/dictionary/presentation/dictionary_screen.dart';
+import '../../features/dictionary/presentation/vocab_practice_screen.dart';
 import '../../features/discover/presentation/discover_screen.dart';
 import '../../features/exercise/presentation/exercise_runner_screen.dart';
 import '../../features/exercise/presentation/results_screen.dart';
@@ -81,6 +84,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/dictionary',
+                builder: (context, state) => const DictionaryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/progress',
                 builder: (context, state) => const ProgressScreen(),
               ),
@@ -153,6 +164,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/dictionary/practice',
+        builder: (context, state) {
+          final fallbackLang = ref.read(appPreferencesProvider).targetLanguageCode;
+          final config = state.extra is VocabPracticeConfig
+              ? state.extra! as VocabPracticeConfig
+              : VocabPracticeConfig(languageCode: fallbackLang);
+          return VocabPracticeScreen(config: config);
+        },
+      ),
+      GoRoute(
         path: '/share',
         builder: (context, state) {
           return ShareImportScreen(
@@ -204,6 +225,11 @@ class _AppShellScaffold extends StatelessWidget {
             icon: const Icon(Icons.explore_outlined),
             selectedIcon: const Icon(Icons.explore),
             label: l10n.navDiscover,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.book_outlined),
+            selectedIcon: const Icon(Icons.book),
+            label: l10n.navDictionary,
           ),
           NavigationDestination(
             icon: const Icon(Icons.insights_outlined),

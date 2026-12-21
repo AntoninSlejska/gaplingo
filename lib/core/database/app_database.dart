@@ -111,6 +111,7 @@ class ChapterNavigationContext {
     CollectionChapters,
     TestSessions,
     AttemptItems,
+    DictionaryWords,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -118,7 +119,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? openDefaultConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -135,6 +136,12 @@ class AppDatabase extends _$AppDatabase {
           );
           await customStatement(
             'CREATE INDEX IF NOT EXISTS idx_collection_chapters_order ON collection_chapters (collection_id, chapter_order);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_dictionary_words_lang_review ON dictionary_words (language_code, next_review_at);',
+          );
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_dictionary_words_lang_norm ON dictionary_words (language_code, normalized_word);',
           );
         },
         onUpgrade: (m, from, to) async {
@@ -184,6 +191,17 @@ class AppDatabase extends _$AppDatabase {
                 m, texts, texts.defaultInstantFeedback, textCols);
             await _addColumnIfMissing(
                 m, texts, texts.defaultCaseSensitive, textCols);
+          }
+          if (from < 5) {
+            if (!(await _tableExists('dictionary_words'))) {
+              await m.createTable(dictionaryWords);
+            }
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_dictionary_words_lang_review ON dictionary_words (language_code, next_review_at);',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_dictionary_words_lang_norm ON dictionary_words (language_code, normalized_word);',
+            );
           }
         },
         beforeOpen: (details) async {
@@ -1376,6 +1394,405 @@ class AppDatabase extends _$AppDatabase {
       cursor = cursor.subtract(const Duration(days: 1));
     }
     return streak;
+  }
+
+  // --- Local Dictionary ---
+
+  static String normalizeDictionaryWord(String raw) {
+    return raw.trim().toLowerCase();
+  }
+
+  String? _cleanOptional(String? raw) {
+    if (raw == null) return null;
+    final trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  Stream<List<DictionaryWord>> watchDictionaryWords({
+    required String languageCode,
+    String? searchQuery,
+    bool favoritesOnly = false,
+  }) {
+    final normalizedLang = languageCode.trim().toLowerCase();
+    final hasSearch = searchQuery != null && searchQuery.trim().isNotEmpty;
+    final query = select(dictionaryWords)
+      ..where((w) {
+        Expression<bool> predicate = w.languageCode.equals(normalizedLang);
+        if (favoritesOnly) {
+          predicate = predicate & w.isFavorite.equals(true);
+        }
+        if (hasSearch) {
+          final pattern = '%${searchQuery.trim().toLowerCase()}%';
+          predicate = predicate &
+              (w.headword.lower().like(pattern) |
+                  w.primaryDefinition.lower().like(pattern) |
+                  w.personalNote.lower().like(pattern) |
+                  w.contextSentence.lower().like(pattern));
+        }
+        return predicate;
+      })
+      ..orderBy([
+        (w) => OrderingTerm.desc(w.createdAt),
+        (w) => OrderingTerm.desc(w.id),
+      ]);
+    return query.watch();
+  }
+
+  Stream<DictionaryWord?> watchDictionaryWord({
+    required String languageCode,
+    required String normalizedWord,
+  }) {
+    final normalizedLang = languageCode.trim().toLowerCase();
+    final key = normalizeDictionaryWord(normalizedWord);
+    return (select(dictionaryWords)
+          ..where(
+            (w) =>
+                w.languageCode.equals(normalizedLang) &
+                w.normalizedWord.equals(key),
+          ))
+        .watchSingleOrNull();
+  }
+
+  Stream<DictionaryWord?> watchDictionaryWordById(int id) {
+    return (select(dictionaryWords)..where((w) => w.id.equals(id)))
+        .watchSingleOrNull();
+  }
+
+  Future<DictionaryWord?> getDictionaryWordById(int id) {
+    return (select(dictionaryWords)..where((w) => w.id.equals(id)))
+        .getSingleOrNull();
+  }
+
+  Future<DictionaryWord?> getDictionaryWordByKey({
+    required String languageCode,
+    required String normalizedWord,
+  }) {
+    final normalizedLang = languageCode.trim().toLowerCase();
+    final key = normalizeDictionaryWord(normalizedWord);
+    return (select(dictionaryWords)
+          ..where(
+            (w) =>
+                w.languageCode.equals(normalizedLang) &
+                w.normalizedWord.equals(key),
+          ))
+        .getSingleOrNull();
+  }
+
+  Future<List<DictionaryWord>> getAllDictionaryWords() =>
+      select(dictionaryWords).get();
+
+  Future<List<DictionaryWord>> getDictionaryWordsForLanguage(
+    String languageCode,
+  ) {
+    final normalizedLang = languageCode.trim().toLowerCase();
+    return (select(dictionaryWords)
+          ..where((w) => w.languageCode.equals(normalizedLang))
+          ..orderBy([
+            (w) => OrderingTerm.desc(w.createdAt),
+            (w) => OrderingTerm.desc(w.id),
+          ]))
+        .get();
+  }
+
+  Future<int> saveDictionaryWordFromWiktionary({
+    required String languageCode,
+    required String headword,
+    required String primaryDefinition,
+    String? partOfSpeech,
+    String? ipa,
+    String? wiktionaryEdition,
+    String? sourceUrl,
+    String sectionsJson = '[]',
+    String audioUrlsJson = '[]',
+    int? sourceTextId,
+    String? contextSentence,
+    String? personalNote,
+  }) {
+    return transaction(() async {
+      final normalizedLang = _normalizeAndValidateLanguageCode(languageCode);
+      await _ensureLanguageExists(normalizedLang);
+      final cleanHeadword = headword.trim();
+      final key = normalizeDictionaryWord(cleanHeadword);
+      final cleanDef = primaryDefinition.trim();
+      final now = DateTime.now();
+
+      final existing = await getDictionaryWordByKey(
+        languageCode: normalizedLang,
+        normalizedWord: key,
+      );
+      if (existing != null) {
+        final resolvedAudio =
+            audioUrlsJson.trim().isNotEmpty && audioUrlsJson.trim() != '[]'
+                ? audioUrlsJson
+                : existing.audioUrlsJson;
+        await (update(dictionaryWords)..where((w) => w.id.equals(existing.id)))
+            .write(
+          DictionaryWordsCompanion(
+            headword: Value(cleanHeadword),
+            partOfSpeech: Value(_cleanOptional(partOfSpeech) ?? existing.partOfSpeech),
+            ipa: Value(_cleanOptional(ipa) ?? existing.ipa),
+            primaryDefinition: Value(cleanDef),
+            personalNote: personalNote != null
+                ? Value(_cleanOptional(personalNote))
+                : const Value.absent(),
+            wiktionaryEdition:
+                Value(_cleanOptional(wiktionaryEdition) ?? existing.wiktionaryEdition),
+            sourceUrl: Value(_cleanOptional(sourceUrl) ?? existing.sourceUrl),
+            sectionsJson: Value(sectionsJson),
+            audioUrlsJson: Value(resolvedAudio),
+            sourceTextId: sourceTextId != null
+                ? Value(sourceTextId)
+                : const Value.absent(),
+            contextSentence: Value(
+              _cleanOptional(contextSentence) ?? existing.contextSentence,
+            ),
+            updatedAt: Value(now),
+          ),
+        );
+        return existing.id;
+      }
+
+      return into(dictionaryWords).insert(
+        DictionaryWordsCompanion.insert(
+          languageCode: normalizedLang,
+          headword: cleanHeadword,
+          normalizedWord: key,
+          partOfSpeech: Value(_cleanOptional(partOfSpeech)),
+          ipa: Value(_cleanOptional(ipa)),
+          primaryDefinition: cleanDef,
+          personalNote: Value(_cleanOptional(personalNote)),
+          wiktionaryEdition: Value(_cleanOptional(wiktionaryEdition)),
+          sourceUrl: Value(_cleanOptional(sourceUrl)),
+          sectionsJson: Value(sectionsJson),
+          audioUrlsJson: Value(audioUrlsJson),
+          sourceTextId: Value(sourceTextId),
+          contextSentence: Value(_cleanOptional(contextSentence)),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+    });
+  }
+
+  Future<void> updateDictionaryWordAudioUrls({
+    required String languageCode,
+    required String normalizedWord,
+    required String audioUrlsJson,
+  }) async {
+    final cleanAudio = audioUrlsJson.trim();
+    if (cleanAudio.isEmpty || cleanAudio == '[]') return;
+    final normalizedLang = languageCode.trim().toLowerCase();
+    final key = normalizeDictionaryWord(normalizedWord);
+    final existing = await getDictionaryWordByKey(
+      languageCode: normalizedLang,
+      normalizedWord: key,
+    );
+    if (existing == null) return;
+    final currentAudio = existing.audioUrlsJson.trim();
+    if (currentAudio.isNotEmpty && currentAudio != '[]') return;
+    await (update(dictionaryWords)..where((w) => w.id.equals(existing.id)))
+        .write(
+      DictionaryWordsCompanion(
+        audioUrlsJson: Value(cleanAudio),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<int> upsertManualDictionaryWord({
+    required String languageCode,
+    required String headword,
+    required String primaryDefinition,
+    String? partOfSpeech,
+    String? ipa,
+    String? personalNote,
+    String? contextSentence,
+    int? sourceTextId,
+  }) {
+    return transaction(() async {
+      final normalizedLang = _normalizeAndValidateLanguageCode(languageCode);
+      await _ensureLanguageExists(normalizedLang);
+      final cleanHeadword = headword.trim();
+      final key = normalizeDictionaryWord(cleanHeadword);
+      final now = DateTime.now();
+
+      final existing = await getDictionaryWordByKey(
+        languageCode: normalizedLang,
+        normalizedWord: key,
+      );
+      if (existing != null) {
+        await (update(dictionaryWords)..where((w) => w.id.equals(existing.id)))
+            .write(
+          DictionaryWordsCompanion(
+            headword: Value(cleanHeadword),
+            primaryDefinition: Value(primaryDefinition.trim()),
+            partOfSpeech: Value(_cleanOptional(partOfSpeech)),
+            ipa: Value(_cleanOptional(ipa)),
+            personalNote: Value(_cleanOptional(personalNote)),
+            contextSentence: Value(_cleanOptional(contextSentence)),
+            sourceTextId: sourceTextId != null
+                ? Value(sourceTextId)
+                : const Value.absent(),
+            updatedAt: Value(now),
+          ),
+        );
+        return existing.id;
+      }
+
+      return into(dictionaryWords).insert(
+        DictionaryWordsCompanion.insert(
+          languageCode: normalizedLang,
+          headword: cleanHeadword,
+          normalizedWord: key,
+          primaryDefinition: primaryDefinition.trim(),
+          partOfSpeech: Value(_cleanOptional(partOfSpeech)),
+          ipa: Value(_cleanOptional(ipa)),
+          personalNote: Value(_cleanOptional(personalNote)),
+          contextSentence: Value(_cleanOptional(contextSentence)),
+          sourceTextId: Value(sourceTextId),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+    });
+  }
+
+  Future<bool> hasConflictingDictionaryWord({
+    required int excludeWordId,
+    required String languageCode,
+    required String normalizedWord,
+  }) async {
+    final normalizedLang = languageCode.trim().toLowerCase();
+    final key = normalizeDictionaryWord(normalizedWord);
+    if (key.isEmpty) return false;
+    final existing = await (select(dictionaryWords)
+          ..where(
+            (w) =>
+                w.languageCode.equals(normalizedLang) &
+                w.normalizedWord.equals(key) &
+                w.id.equals(excludeWordId).not(),
+          ))
+        .getSingleOrNull();
+    return existing != null;
+  }
+
+  Future<void> updateDictionaryWordDetails({
+    required int wordId,
+    required String headword,
+    required String primaryDefinition,
+    String? partOfSpeech,
+    String? ipa,
+    String? personalNote,
+    String? contextSentence,
+  }) {
+    return transaction(() async {
+      final existing = await getDictionaryWordById(wordId);
+      if (existing == null) return;
+      final cleanHeadword = headword.trim();
+      final key = normalizeDictionaryWord(cleanHeadword);
+      final cleanDef = primaryDefinition.trim();
+      final cleanPos = _cleanOptional(partOfSpeech);
+      final cleanIpa = _cleanOptional(ipa);
+      final snapshotInvalidated = cleanDef != existing.primaryDefinition ||
+          cleanPos != existing.partOfSpeech ||
+          cleanIpa != existing.ipa;
+
+      await (update(dictionaryWords)..where((w) => w.id.equals(wordId))).write(
+        DictionaryWordsCompanion(
+          headword: Value(cleanHeadword),
+          normalizedWord: Value(key),
+          primaryDefinition: Value(cleanDef),
+          partOfSpeech: Value(cleanPos),
+          ipa: Value(cleanIpa),
+          personalNote: Value(_cleanOptional(personalNote)),
+          contextSentence: Value(_cleanOptional(contextSentence)),
+          sectionsJson: snapshotInvalidated
+              ? const Value('[]')
+              : const Value.absent(),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    });
+  }
+
+  Future<void> toggleDictionaryWordFavorite(int wordId) async {
+    final entry = await getDictionaryWordById(wordId);
+    if (entry == null) return;
+    await (update(dictionaryWords)..where((w) => w.id.equals(wordId))).write(
+      DictionaryWordsCompanion(
+        isFavorite: Value(!entry.isFavorite),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<int> deleteDictionaryWord(int wordId) {
+    return (delete(dictionaryWords)..where((w) => w.id.equals(wordId))).go();
+  }
+
+  Future<int> restoreDeletedDictionaryWord(DictionaryWord word) {
+    return transaction(() async {
+      await _ensureLanguageExists(word.languageCode);
+      final existing = await getDictionaryWordByKey(
+        languageCode: word.languageCode,
+        normalizedWord: word.normalizedWord,
+      );
+      if (existing != null) {
+        return existing.id;
+      }
+      return into(dictionaryWords).insert(
+        DictionaryWordsCompanion.insert(
+          languageCode: word.languageCode,
+          headword: word.headword,
+          normalizedWord: word.normalizedWord,
+          partOfSpeech: Value(word.partOfSpeech),
+          ipa: Value(word.ipa),
+          primaryDefinition: word.primaryDefinition,
+          personalNote: Value(word.personalNote),
+          wiktionaryEdition: Value(word.wiktionaryEdition),
+          sourceUrl: Value(word.sourceUrl),
+          sectionsJson: Value(word.sectionsJson),
+          audioUrlsJson: Value(word.audioUrlsJson),
+          sourceTextId: Value(word.sourceTextId),
+          contextSentence: Value(word.contextSentence),
+          isFavorite: Value(word.isFavorite),
+          repetitions: Value(word.repetitions),
+          intervalDays: Value(word.intervalDays),
+          easeFactor: Value(word.easeFactor),
+          nextReviewAt: Value(word.nextReviewAt),
+          lastReviewedAt: Value(word.lastReviewedAt),
+          correctCount: Value(word.correctCount),
+          incorrectCount: Value(word.incorrectCount),
+          createdAt: Value(word.createdAt),
+          updatedAt: Value(word.updatedAt),
+        ),
+      );
+    });
+  }
+
+  Future<void> recordDictionaryWordReview({
+    required int wordId,
+    required int repetitions,
+    required int intervalDays,
+    required double easeFactor,
+    required DateTime nextReviewAt,
+    required DateTime reviewedAt,
+    required bool wasCorrect,
+  }) async {
+    final entry = await getDictionaryWordById(wordId);
+    if (entry == null) return;
+    await (update(dictionaryWords)..where((w) => w.id.equals(wordId))).write(
+      DictionaryWordsCompanion(
+        repetitions: Value(repetitions),
+        intervalDays: Value(intervalDays),
+        easeFactor: Value(easeFactor),
+        nextReviewAt: Value(nextReviewAt),
+        lastReviewedAt: Value(reviewedAt),
+        correctCount: Value(entry.correctCount + (wasCorrect ? 1 : 0)),
+        incorrectCount: Value(entry.incorrectCount + (wasCorrect ? 0 : 1)),
+        updatedAt: Value(reviewedAt),
+      ),
+    );
   }
 }
 

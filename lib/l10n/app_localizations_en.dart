@@ -1170,4 +1170,348 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareRightsConfirmationLabel =>
       'I confirm that I hold the rights to share this text or that it is published under a Creative Commons / open license.';
+
+  @override
+  String get navDictionary => 'Dictionary';
+
+  @override
+  String get dictionarySaveWord => 'Save to Dictionary';
+
+  @override
+  String get dictionarySavedWord => 'Saved';
+
+  @override
+  String dictionaryWordSavedSnackbar(String word) {
+    return 'Saved \"$word\" to your dictionary';
+  }
+
+  @override
+  String dictionaryWordRemovedSnackbar(String word) {
+    return 'Removed \"$word\" from your dictionary';
+  }
+
+  @override
+  String get dictionaryUndo => 'Undo';
+
+  @override
+  String get dictionaryAddManual => 'Add Manually';
+
+  @override
+  String get dictionaryEditNote => 'Edit note';
+
+  @override
+  String get dictionaryTitle => 'Dictionary';
+
+  @override
+  String get dictionarySearchHint => 'Search words, definitions, or notes...';
+
+  @override
+  String get dictionaryEmptyTitle => 'No saved words yet';
+
+  @override
+  String get dictionaryEmptyBody =>
+      'Tap any word while reading to save its Wiktionary definition offline, or add a word manually.';
+
+  @override
+  String get dictionaryFilterEmptyTitle => 'No words match your filter';
+
+  @override
+  String get dictionaryFilterEmptyBody =>
+      'Try another filter or clear your search query.';
+
+  @override
+  String get dictionaryAddWord => 'Add Word';
+
+  @override
+  String get dictionaryFilterAll => 'All';
+
+  @override
+  String get dictionaryFilterDue => 'Due';
+
+  @override
+  String get dictionaryFilterFavorites => 'Favorites';
+
+  @override
+  String get dictionaryFilterLearning => 'Learning';
+
+  @override
+  String get dictionaryFilterMastered => 'Mastered';
+
+  @override
+  String get dictionarySortRecent => 'Recently added';
+
+  @override
+  String get dictionarySortDue => 'Due first';
+
+  @override
+  String get dictionarySortAlpha => 'Alphabetical';
+
+  @override
+  String get dictionaryStatsSaved => 'Saved';
+
+  @override
+  String get dictionaryStatsDue => 'Due';
+
+  @override
+  String get dictionaryStatsMastered => 'Mastered';
+
+  @override
+  String get dictionaryDueBadge => 'Due';
+
+  @override
+  String get dictionaryMasteryNew => 'New';
+
+  @override
+  String get dictionaryMasteryLearning => 'Learning';
+
+  @override
+  String get dictionaryMasteryReviewing => 'Reviewing';
+
+  @override
+  String get dictionaryMasteryMastered => 'Mastered';
+
+  @override
+  String get dictionaryPersonalNoteLabel => 'Personal note';
+
+  @override
+  String get dictionaryExampleLabel => 'Example';
+
+  @override
+  String get dictionaryReviewStats => 'Review Progress';
+
+  @override
+  String dictionaryAccuracyValue(int percent, int correct, int total) {
+    return '$percent% accuracy ($correct/$total)';
+  }
+
+  @override
+  String dictionaryReviewsCount(int count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get dictionaryNextReviewDueNow => 'Due now';
+
+  @override
+  String dictionaryNextReviewInDays(int days) {
+    return 'Next in ${days}d';
+  }
+
+  @override
+  String get dictionaryDeleteTitle => 'Delete word?';
+
+  @override
+  String dictionaryDeleteBody(String word) {
+    return 'This removes \"$word\" and its review history from your local dictionary.';
+  }
+
+  @override
+  String get dictionaryEditWord => 'Edit word';
+
+  @override
+  String get dictionaryFormAddTitle => 'Add Word';
+
+  @override
+  String get dictionaryFormEditTitle => 'Edit Word';
+
+  @override
+  String get dictionaryFormWordLabel => 'Word or phrase';
+
+  @override
+  String get dictionaryFormWordRequired => 'Please enter a word';
+
+  @override
+  String get dictionaryFormDefinitionLabel => 'Definition';
+
+  @override
+  String get dictionaryFormDefinitionRequired => 'Please enter a definition';
+
+  @override
+  String get dictionaryFormNoteLabel =>
+      'Personal note or translation (optional)';
+
+  @override
+  String get dictionaryFormPosLabel => 'Part of speech (optional)';
+
+  @override
+  String get dictionaryFormIpaLabel => 'Pronunciation / IPA (optional)';
+
+  @override
+  String get dictionaryFormExampleLabel => 'Example sentence (optional)';
+
+  @override
+  String get dictionaryDuplicateWordError =>
+      'Another saved entry already uses this word.';
+
+  @override
+  String get dictionaryWordUpdatedSnackbar => 'Word updated';
+
+  @override
+  String get dictionaryWordAddedSnackbar => 'Word added to dictionary';
+
+  @override
+  String get vocabPracticeButton => 'Practice Words';
+
+  @override
+  String get vocabPracticeSetupTitle => 'Practice Vocabulary';
+
+  @override
+  String get vocabPracticeModeLabel => 'Practice Mode';
+
+  @override
+  String get vocabPracticeModeFlashcards => 'Flashcards';
+
+  @override
+  String get vocabPracticeModeMultipleChoice => 'Multiple Choice';
+
+  @override
+  String get vocabPracticeModeTypeIn => 'Type-in Recall';
+
+  @override
+  String get vocabPracticeNeedMoreWords =>
+      'Save at least 2 words in this language for Multiple Choice.';
+
+  @override
+  String get vocabPracticeScopeLabel => 'Words to Include';
+
+  @override
+  String vocabPracticeScopeDue(int count) {
+    return 'Due ($count)';
+  }
+
+  @override
+  String vocabPracticeScopeAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String vocabPracticeScopeFavorites(int count) {
+    return 'Favorites ($count)';
+  }
+
+  @override
+  String vocabPracticeScopeLearning(int count) {
+    return 'Learning ($count)';
+  }
+
+  @override
+  String get vocabPracticeDirectionLabel => 'Direction';
+
+  @override
+  String get vocabPracticeDirWordToDef => 'Word to definition';
+
+  @override
+  String get vocabPracticeDirDefToWord => 'Definition to word';
+
+  @override
+  String get vocabPracticeSessionSizeLabel => 'Session Size';
+
+  @override
+  String get vocabPracticeSessionAll => 'All';
+
+  @override
+  String get vocabPracticeStart => 'Start Practice';
+
+  @override
+  String get vocabPracticeShowAnswer => 'Show Answer';
+
+  @override
+  String get vocabPracticeTapToReveal => 'Tap card to reveal answer';
+
+  @override
+  String get vocabPracticeRatingAgain => 'Again';
+
+  @override
+  String get vocabPracticeRatingHard => 'Hard';
+
+  @override
+  String get vocabPracticeRatingGood => 'Good';
+
+  @override
+  String get vocabPracticeRatingEasy => 'Easy';
+
+  @override
+  String get vocabPracticeIntervalNow => 'Now';
+
+  @override
+  String vocabPracticeIntervalDays(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String get vocabPracticeTypeAnswerHint => 'Type the word...';
+
+  @override
+  String get vocabPracticeRevealAnswer => 'Reveal';
+
+  @override
+  String get vocabPracticeCorrectFeedback => 'Correct';
+
+  @override
+  String vocabPracticeWrongFeedback(String answer) {
+    return 'Answer: $answer';
+  }
+
+  @override
+  String get vocabPracticeExitTitle => 'Leave practice?';
+
+  @override
+  String get vocabPracticeExitBody =>
+      'Reviews completed so far have already been saved.';
+
+  @override
+  String get vocabPracticeSummaryTitle => 'Session Complete';
+
+  @override
+  String get vocabPracticeSummaryAccuracy => 'Accuracy';
+
+  @override
+  String get vocabPracticeSummaryReviewed => 'Reviewed';
+
+  @override
+  String get vocabPracticeMissedWords => 'Words to Review';
+
+  @override
+  String get vocabPracticeAllCorrect =>
+      'Every word answered correctly in this session.';
+
+  @override
+  String get vocabPracticePracticeMissed => 'Practice Missed Words';
+
+  @override
+  String get vocabPracticePracticeAgain => 'Practice Again';
+
+  @override
+  String get vocabPracticeBackToDictionary => 'Back to Dictionary';
+
+  @override
+  String get vocabPracticeNoWordsForFilter =>
+      'No words match this practice selection.';
+
+  @override
+  String get vocabPracticeTitle => 'Vocabulary Practice';
+
+  @override
+  String get vocabPracticeRequeuedNotice =>
+      'Added back to the end of this session';
+
+  @override
+  String backupExportSuccessWithWords(int texts, int sessions, int words) {
+    return 'Backup exported ($texts texts, $sessions sessions, $words words)';
+  }
+
+  @override
+  String backupImportSummaryWithWords(
+    String date,
+    int texts,
+    int sessions,
+    int words,
+  ) {
+    return 'Backup from $date: $texts texts, $sessions completed sessions, and $words dictionary words.';
+  }
+
+  @override
+  String backupImportSuccessWithWords(int texts, int sessions, int words) {
+    return 'Restored $texts texts, $sessions sessions, and $words words';
+  }
 }

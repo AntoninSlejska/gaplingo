@@ -72,7 +72,16 @@ class SettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final message = savedPath != null
         ? l10n.backupExportedToPath(savedPath)
-        : l10n.backupExportSuccess(exported.textsCount, exported.sessionsCount);
+        : (exported.wordsCount > 0
+            ? l10n.backupExportSuccessWithWords(
+                exported.textsCount,
+                exported.sessionsCount,
+                exported.wordsCount,
+              )
+            : l10n.backupExportSuccess(
+                exported.textsCount,
+                exported.sessionsCount,
+              ));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -107,11 +116,18 @@ class SettingsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog.adaptive(
         title: Text(l10n.backupImportTitle),
         content: Text(
-          l10n.backupImportSummary(
-            dateLabel,
-            preview.textsCount,
-            preview.sessionsCount,
-          ),
+          preview.wordsCount > 0
+              ? l10n.backupImportSummaryWithWords(
+                  dateLabel,
+                  preview.textsCount,
+                  preview.sessionsCount,
+                  preview.wordsCount,
+                )
+              : l10n.backupImportSummary(
+                  dateLabel,
+                  preview.textsCount,
+                  preview.sessionsCount,
+                ),
         ),
         actions: [
           TextButton(
@@ -138,7 +154,16 @@ class SettingsScreen extends ConsumerWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            l10n.backupImportSuccess(result.textsImported, result.sessionsImported),
+            result.wordsImported > 0
+                ? l10n.backupImportSuccessWithWords(
+                    result.textsImported,
+                    result.sessionsImported,
+                    result.wordsImported,
+                  )
+                : l10n.backupImportSuccess(
+                    result.textsImported,
+                    result.sessionsImported,
+                  ),
           ),
         ),
       );

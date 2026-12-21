@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
+import '../../dictionary/domain/wiktionary_entry.dart';
 import 'backup_models.dart';
 
 class BackupService {
@@ -16,19 +17,21 @@ class BackupService {
   });
 
   static const String appIdentifier = 'GapLingo';
-  static const int currentSchemaVersion = 2;
+  static const int currentSchemaVersion = 3;
 
   final AppDatabase db;
   final AppPreferencesState prefsState;
   final AppPreferencesNotifier prefsNotifier;
 
-  Future<({String json, int textsCount, int sessionsCount})> exportBackupJson() async {
+  Future<({String json, int textsCount, int sessionsCount, int wordsCount})>
+      exportBackupJson() async {
     final languages = await db.getAllLanguages();
     final collections = await db.getAllCollections();
     final texts = await db.getAllTexts();
     final collectionChapters = await db.getAllCollectionChapters();
     final sessions = await db.getAllSessions();
     final attempts = await db.getAllAttemptItems();
+    final dictionaryWords = await db.getAllDictionaryWords();
 
     final attemptsBySession = <int, List<Map<String, dynamic>>>{};
     for (final item in attempts) {
@@ -143,6 +146,35 @@ class BackupService {
             },
           )
           .toList(),
+      'dictionaryWords': dictionaryWords
+          .map(
+            (w) => {
+              'languageCode': w.languageCode,
+              'headword': w.headword,
+              'normalizedWord': w.normalizedWord,
+              'partOfSpeech': w.partOfSpeech,
+              'ipa': w.ipa,
+              'primaryDefinition': w.primaryDefinition,
+              'personalNote': w.personalNote,
+              'wiktionaryEdition': w.wiktionaryEdition,
+              'sourceUrl': w.sourceUrl,
+              'sectionsJson': w.sectionsJson,
+              'audioUrlsJson': w.audioUrlsJson,
+              'sourceTextId': w.sourceTextId,
+              'contextSentence': w.contextSentence,
+              'isFavorite': w.isFavorite,
+              'repetitions': w.repetitions,
+              'intervalDays': w.intervalDays,
+              'easeFactor': w.easeFactor,
+              'nextReviewAt': w.nextReviewAt?.toUtc().toIso8601String(),
+              'lastReviewedAt': w.lastReviewedAt?.toUtc().toIso8601String(),
+              'correctCount': w.correctCount,
+              'incorrectCount': w.incorrectCount,
+              'createdAt': w.createdAt.toUtc().toIso8601String(),
+              'updatedAt': w.updatedAt.toUtc().toIso8601String(),
+            },
+          )
+          .toList(),
     };
 
     const encoder = JsonEncoder.withIndent('  ');
@@ -150,6 +182,7 @@ class BackupService {
       json: encoder.convert(payload),
       textsCount: texts.length,
       sessionsCount: sessions.length,
+      wordsCount: dictionaryWords.length,
     );
   }
 
@@ -162,7 +195,7 @@ class BackupService {
       throw const FormatException('Not a GapLingo backup file.');
     }
     final version = decoded['schemaVersion'];
-    if (version != 1 && version != currentSchemaVersion) {
+    if (version != 1 && version != 2 && version != currentSchemaVersion) {
       throw const FormatException('Unsupported backup schema version.');
     }
     final texts = decoded['texts'];
@@ -170,11 +203,14 @@ class BackupService {
     if (texts is! List || sessions is! List) {
       throw const FormatException('Backup is missing texts or sessions arrays.');
     }
+    final rawWords = decoded['dictionaryWords'];
+    final wordsCount = rawWords is List ? rawWords.length : 0;
 
     return BackupPreview(
       exportedAt: _parseDateTime(decoded['exportedAt']),
       textsCount: texts.length,
       sessionsCount: sessions.length,
+      wordsCount: wordsCount,
       rawJson: decoded,
     );
   }
@@ -189,14 +225,17 @@ class BackupService {
     final rawTexts = raw['texts'] as List<dynamic>;
     final rawChapters = raw['collectionChapters'] as List<dynamic>? ?? const [];
     final rawSessions = raw['sessions'] as List<dynamic>;
+    final rawWords = raw['dictionaryWords'] as List<dynamic>? ?? const [];
 
     var textsImported = 0;
     var sessionsImported = 0;
+    var wordsImported = 0;
 
     await db.transaction(() async {
       if (mode == BackupImportMode.replace) {
         await db.delete(db.attemptItems).go();
         await db.delete(db.testSessions).go();
+        await db.delete(db.dictionaryWords).go();
         await db.delete(db.collectionChapters).go();
         await db.delete(db.texts).go();
         await db.delete(db.collections).go();
@@ -498,6 +537,96 @@ class BackupService {
 
         sessionsImported++;
       }
+
+      final existingWords =
+          List<DictionaryWord>.from(await db.getAllDictionaryWords());
+      final seenWordKeys = existingWords
+          .map((w) => '${w.languageCode}|${w.normalizedWord}')
+          .toSet();
+
+      for (final item in rawWords) {
+        if (item is! Map) continue;
+        final languageCode =
+            (item['languageCode'] ?? '').toString().trim().toLowerCase();
+        final headword = (item['headword'] ?? '').toString().trim();
+        final primaryDef = (item['primaryDefinition'] ?? '').toString().trim();
+        if (languageCode.length < 2 ||
+            languageCode.length > 10 ||
+            headword.isEmpty ||
+            primaryDef.isEmpty) {
+          continue;
+        }
+        final rawNorm = (item['normalizedWord'] ?? '').toString();
+        final normalizedWord = AppDatabase.normalizeDictionaryWord(
+          rawNorm.trim().isEmpty ? headword : rawNorm,
+        );
+        final key = '$languageCode|$normalizedWord';
+        if (seenWordKeys.contains(key)) continue;
+
+        final existingLang = await (db.select(db.languages)
+              ..where((l) => l.code.equals(languageCode)))
+            .getSingleOrNull();
+        if (existingLang == null) {
+          await db.upsertLanguage(
+            code: languageCode,
+            nativeName: languageCode.toUpperCase(),
+            englishName: languageCode.toUpperCase(),
+          );
+        }
+
+        final backupTextId = (item['sourceTextId'] as num?)?.toInt();
+        final localTextId =
+            backupTextId != null ? backupIdToLocalId[backupTextId] : null;
+        final createdAt = _parseDateTime(item['createdAt']) ?? DateTime.now();
+        final updatedAt = _parseDateTime(item['updatedAt']) ?? createdAt;
+        final sanitizedSourceUrl =
+            WiktionaryEntry.sanitizeExternalHttpUrl(_optString(item['sourceUrl']));
+        final sanitizedAudioJson = WiktionaryEntry.encodeAudioUrls(
+          WiktionaryEntry.decodeAudioUrls((item['audioUrlsJson'] ?? '[]').toString()),
+        );
+        final safeRepetitions =
+            ((item['repetitions'] as num?)?.toInt() ?? 0).clamp(0, 1000000);
+        final safeIntervalDays =
+            ((item['intervalDays'] as num?)?.toInt() ?? 0).clamp(0, 36500);
+        final safeEaseFactor =
+            ((item['easeFactor'] as num?)?.toDouble() ?? 2.5).clamp(1.3, 10.0);
+        final safeCorrect =
+            ((item['correctCount'] as num?)?.toInt() ?? 0).clamp(0, 1000000);
+        final safeIncorrect =
+            ((item['incorrectCount'] as num?)?.toInt() ?? 0).clamp(0, 1000000);
+
+        await db.into(db.dictionaryWords).insert(
+              DictionaryWordsCompanion.insert(
+                languageCode: languageCode,
+                headword: headword,
+                normalizedWord: normalizedWord,
+                partOfSpeech: Value(_optString(item['partOfSpeech'])),
+                ipa: Value(_optString(item['ipa'])),
+                primaryDefinition: primaryDef,
+                personalNote: Value(_optString(item['personalNote'])),
+                wiktionaryEdition: Value(_optString(item['wiktionaryEdition'])),
+                sourceUrl: Value(sanitizedSourceUrl),
+                sectionsJson: Value((item['sectionsJson'] ?? '[]').toString()),
+                audioUrlsJson: Value(sanitizedAudioJson),
+                sourceTextId: Value(localTextId),
+                contextSentence: Value(_optString(item['contextSentence'])),
+                isFavorite: Value(item['isFavorite'] is bool
+                    ? item['isFavorite'] as bool
+                    : false),
+                repetitions: Value(safeRepetitions),
+                intervalDays: Value(safeIntervalDays),
+                easeFactor: Value(safeEaseFactor),
+                nextReviewAt: Value(_parseDateTime(item['nextReviewAt'])),
+                lastReviewedAt: Value(_parseDateTime(item['lastReviewedAt'])),
+                correctCount: Value(safeCorrect),
+                incorrectCount: Value(safeIncorrect),
+                createdAt: Value(createdAt),
+                updatedAt: Value(updatedAt),
+              ),
+            );
+        seenWordKeys.add(key);
+        wordsImported++;
+      }
     });
 
     final rawPrefs = raw['preferences'];
@@ -508,6 +637,7 @@ class BackupService {
     return BackupImportSummary(
       textsImported: textsImported,
       sessionsImported: sessionsImported,
+      wordsImported: wordsImported,
       exportedAt: preview.exportedAt,
     );
   }
@@ -515,6 +645,12 @@ class BackupService {
   static DateTime? _parseDateTime(Object? raw) {
     if (raw is! String || raw.trim().isEmpty) return null;
     return DateTime.tryParse(raw.trim());
+  }
+
+  static String? _optString(Object? raw) {
+    if (raw is! String) return null;
+    final trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 }
 

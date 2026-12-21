@@ -15,7 +15,7 @@ void main() {
       nativeName: 'English',
       englishName: 'English',
     );
-    expect(db.schemaVersion, 4);
+    expect(db.schemaVersion, 5);
 
     final colId = await db.saveRemoteCollection(
       languageCode: 'en',

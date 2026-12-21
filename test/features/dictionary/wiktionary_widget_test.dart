@@ -4,11 +4,15 @@ import 'dart:typed_data';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/core/database/app_database.dart';
+import 'package:gaplingo/core/database/database_providers.dart';
 import 'package:gaplingo/core/preferences/app_preferences.dart';
 import 'package:gaplingo/core/theme/app_theme.dart';
 import 'package:gaplingo/domain/models/exercise_config.dart';
@@ -87,12 +91,19 @@ Widget _wrap({
   required SharedPreferences prefs,
   required WiktionaryService service,
   PronunciationPlayer? player,
+  AppDatabase? db,
   required Widget child,
 }) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       wiktionaryServiceProvider.overrideWithValue(service),
+      appDatabaseProvider.overrideWith((ref) {
+        if (db != null) return db;
+        final mem = AppDatabase(NativeDatabase.memory());
+        ref.onDispose(mem.close);
+        return mem;
+      }),
       pronunciationPlayerProvider.overrideWith(
         (ref) => player ?? _FakePronunciationPlayer(),
       ),
@@ -217,6 +228,8 @@ void main() {
       launchedUri,
       Uri.parse('https://en.wiktionary.org/wiki/serendipity'),
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('WiktionaryDefinitionSheet handles not-found and retry after error',
@@ -259,6 +272,8 @@ void main() {
       find.text('No Wiktionary definition found for "blorb".'),
       findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('tapping a linked word loads its definition and supports Back navigation',
@@ -350,6 +365,8 @@ void main() {
     expect(find.text('sins'), findsOneWidget);
     expect(find.text('1. plural of sin', findRichText: true), findsOneWidget);
     expect(find.byIcon(Icons.arrow_back), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('ClozeExerciseView invokes onWordTap when tapping non-blank words',
@@ -667,6 +684,8 @@ void main() {
     );
     expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
     expect(find.byIcon(Icons.stop_rounded), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
@@ -725,6 +744,11 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           wiktionaryServiceProvider.overrideWithValue(service),
+          appDatabaseProvider.overrideWith((ref) {
+            final mem = AppDatabase(NativeDatabase.memory());
+            ref.onDispose(mem.close);
+            return mem;
+          }),
           pronunciationPlayerProvider.overrideWith((ref) {
             final player = _FakePronunciationPlayer();
             createdPlayer = player;
@@ -769,5 +793,109 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(createdPlayer.stopCalls, greaterThan(stopCallsBeforeDismiss));
+  });
+
+  testWidgets('WiktionaryDefinitionSheet saves offline snapshot, toggles removal with Undo, and supports manual add on 404',
+      (tester) async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        if (options.path.contains('/page/definition/serendipity')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'en': [
+                {
+                  'partOfSpeech': 'Noun',
+                  'definitions': [
+                    {
+                      'definition': 'A fortunate discovery made by chance.',
+                      'examples': ['Finding that book was serendipity.'],
+                    },
+                  ],
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString('{}', 404);
+      });
+
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        db: db,
+        child: const WiktionaryDefinitionSheet(
+          word: 'serendipity',
+          textLanguageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Save to Dictionary'), findsOneWidget);
+    await tester.tap(find.text('Save to Dictionary'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved'), findsOneWidget);
+    final savedWords = await db.getDictionaryWordsForLanguage('en');
+    expect(savedWords.length, 1);
+    expect(savedWords.single.headword, 'serendipity');
+    expect(
+      savedWords.single.primaryDefinition,
+      'A fortunate discovery made by chance.',
+    );
+
+    // Tap Saved to remove, then tap Undo to restore.
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    expect(await db.getDictionaryWordsForLanguage('en'), isEmpty);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect((await db.getDictionaryWordsForLanguage('en')).length, 1);
+    expect(find.text('Saved'), findsOneWidget);
+
+    // Not-found word shows Add Manually button and saves manual entry.
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        db: db,
+        child: const WiktionaryDefinitionSheet(
+          key: ValueKey('blorb'),
+          word: 'blorb',
+          textLanguageCode: 'en',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Manually'), findsOneWidget);
+    await tester.tap(find.text('Add Manually'));
+    await tester.pumpAndSettle();
+
+    final defField = find.widgetWithText(TextFormField, 'Definition');
+    await tester.enterText(defField, 'A fictional creature.');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final afterManual = await db.getDictionaryWordByKey(
+      languageCode: 'en',
+      normalizedWord: 'blorb',
+    );
+    expect(afterManual, isNotNull);
+    expect(afterManual!.primaryDefinition, 'A fictional creature.');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 }

@@ -5,18 +5,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/pronunciation_player.dart';
 import '../data/wiktionary_service.dart';
 import '../domain/wiktionary_entry.dart';
+import 'edit_word_sheet.dart';
+
+typedef DictionaryWordKey = ({String languageCode, String normalizedWord});
+
+final savedDictionaryWordProvider =
+    StreamProvider.autoDispose.family<DictionaryWord?, DictionaryWordKey>(
+  (ref, key) {
+    return ref.watch(appDatabaseProvider).watchDictionaryWord(
+          languageCode: key.languageCode,
+          normalizedWord: key.normalizedWord,
+        );
+  },
+);
 
 /// Opens a modal bottom sheet displaying Wiktionary definitions for [word].
 Future<void> showWiktionaryDefinitionSheet(
   BuildContext context, {
   required String word,
   required String textLanguageCode,
+  int? sourceTextId,
+  String? contextSentence,
   Future<bool> Function(Uri uri)? onLaunchUrl,
 }) {
   return showModalBottomSheet<void>(
@@ -26,6 +43,8 @@ Future<void> showWiktionaryDefinitionSheet(
     builder: (_) => WiktionaryDefinitionSheet(
       word: word,
       textLanguageCode: textLanguageCode,
+      sourceTextId: sourceTextId,
+      contextSentence: contextSentence,
       onLaunchUrl: onLaunchUrl,
     ),
   );
@@ -48,11 +67,15 @@ class WiktionaryDefinitionSheet extends ConsumerStatefulWidget {
     super.key,
     required this.word,
     required this.textLanguageCode,
+    this.sourceTextId,
+    this.contextSentence,
     this.onLaunchUrl,
   });
 
   final String word;
   final String textLanguageCode;
+  final int? sourceTextId;
+  final String? contextSentence;
   final Future<bool> Function(Uri uri)? onLaunchUrl;
 
   @override
@@ -171,6 +194,70 @@ class _WiktionaryDefinitionSheetState
     setState(() {
       _audioUrls = urls;
     });
+    final db = ref.read(appDatabaseProvider);
+    await db.updateDictionaryWordAudioUrls(
+      languageCode: entry.languageCode,
+      normalizedWord: WiktionaryService.normalizeWord(entry.headword),
+      audioUrlsJson: WiktionaryEntry.encodeAudioUrls(urls),
+    );
+  }
+
+  Future<void> _saveCurrentEntry(WiktionaryEntry entry) async {
+    final l10n = AppLocalizations.of(context);
+    final db = ref.read(appDatabaseProvider);
+    final savedId = await db.saveDictionaryWordFromWiktionary(
+      languageCode: entry.languageCode,
+      headword: entry.headword,
+      primaryDefinition: entry.primaryDefinitionText,
+      partOfSpeech: entry.primaryPartOfSpeech,
+      ipa: entry.primaryIpa,
+      wiktionaryEdition: entry.wiktionaryEdition,
+      sourceUrl: entry.sourceUrl,
+      sectionsJson: WiktionaryEntry.encodeSections(entry.sections),
+      audioUrlsJson: WiktionaryEntry.encodeAudioUrls(_audioUrls),
+      sourceTextId: widget.sourceTextId,
+      contextSentence: widget.contextSentence ?? entry.primaryExample,
+    );
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.dictionaryWordSavedSnackbar(entry.headword)),
+          action: SnackBarAction(
+            label: l10n.dictionaryEditNote,
+            onPressed: () async {
+              final word = await db.getDictionaryWordById(savedId);
+              if (word != null && mounted) {
+                await showEditWordSheet(
+                  context,
+                  languageCode: word.languageCode,
+                  existingWord: word,
+                );
+              }
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<void> _removeSavedWord(DictionaryWord savedWord) async {
+    final l10n = AppLocalizations.of(context);
+    final db = ref.read(appDatabaseProvider);
+    await db.deleteDictionaryWord(savedWord.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.dictionaryWordRemovedSnackbar(savedWord.headword)),
+          action: SnackBarAction(
+            label: l10n.dictionaryUndo,
+            onPressed: () => db.restoreDeletedDictionaryWord(savedWord),
+          ),
+        ),
+      );
   }
 
   Future<void> _toggleAudioPlayback() async {
@@ -249,6 +336,18 @@ class _WiktionaryDefinitionSheetState
     final target = _current;
     final displayWord = _entry?.headword ?? target.word;
     final displayLanguageCode = _entry?.languageCode ?? target.textLanguageCode;
+    final normalizedKeyWord =
+        WiktionaryService.normalizeWord(displayWord).toLowerCase();
+    final savedWord = ref
+        .watch(
+          savedDictionaryWordProvider(
+            (
+              languageCode: displayLanguageCode.toLowerCase(),
+              normalizedWord: normalizedKeyWord,
+            ),
+          ),
+        )
+        .valueOrNull;
     final externalUrl = _entry != null
         ? Uri.parse(_entry!.sourceUrl)
         : WiktionaryService.fallbackWebUrl(
@@ -385,6 +484,18 @@ class _WiktionaryDefinitionSheetState
                         color: readingTheme.paperMuted,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed: () => showEditWordSheet(
+                        context,
+                        languageCode: target.textLanguageCode,
+                        initialHeadword:
+                            WiktionaryService.normalizeWord(target.word),
+                        sourceTextId: widget.sourceTextId,
+                      ),
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l10n.dictionaryAddManual),
+                    ),
                   ],
                 ),
               )
@@ -428,10 +539,41 @@ class _WiktionaryDefinitionSheetState
                     color: readingTheme.paperMuted,
                   ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => _openWiktionary(externalUrl),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: Text(l10n.dictionaryOpenWiktionary),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (_entry != null) ...[
+                      if (savedWord != null) ...[
+                        IconButton.outlined(
+                          tooltip: l10n.dictionaryEditNote,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => showEditWordSheet(
+                            context,
+                            languageCode: savedWord.languageCode,
+                            existingWord: savedWord,
+                          ),
+                          icon: const Icon(Icons.edit_note_rounded, size: 18),
+                        ),
+                        FilledButton.icon(
+                          onPressed: () => _removeSavedWord(savedWord),
+                          icon: const Icon(Icons.bookmark_added, size: 16),
+                          label: Text(l10n.dictionarySavedWord),
+                        ),
+                      ] else
+                        FilledButton.tonalIcon(
+                          onPressed: () => _saveCurrentEntry(_entry!),
+                          icon: const Icon(Icons.bookmark_add_outlined, size: 16),
+                          label: Text(l10n.dictionarySaveWord),
+                        ),
+                    ],
+                    OutlinedButton.icon(
+                      onPressed: () => _openWiktionary(externalUrl),
+                      icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                      label: Text(l10n.dictionaryOpenWiktionary),
+                    ),
+                  ],
                 ),
               ],
             ),
