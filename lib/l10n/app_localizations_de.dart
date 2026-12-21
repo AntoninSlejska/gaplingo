@@ -1530,4 +1530,173 @@ class AppLocalizationsDe extends AppLocalizations {
   String backupImportSuccessWithWords(int texts, int sessions, int words) {
     return '$texts Texte, $sessions Sitzungen und $words Wörter wiederhergestellt';
   }
+
+  @override
+  String get onboardingOpenTutorial => 'Interaktives Tutorial';
+
+  @override
+  String get settingsHelpSection => 'Hilfe';
+
+  @override
+  String get settingsTutorialTitle => 'Interaktives Tutorial';
+
+  @override
+  String get settingsTutorialSubtitle =>
+      'Geführte Einführung und interaktive Demos erneut öffnen';
+
+  @override
+  String get tutorialTitle => 'Interaktives Tutorial';
+
+  @override
+  String tutorialStepProgress(int current, int total) {
+    return 'Schritt $current von $total';
+  }
+
+  @override
+  String get tutorialSkip => 'Überspringen';
+
+  @override
+  String get tutorialBack => 'Zurück';
+
+  @override
+  String get tutorialNext => 'Weiter';
+
+  @override
+  String get tutorialDone => 'Fertig';
+
+  @override
+  String get tutorialBackToSetup => 'Zurück zur Einrichtung';
+
+  @override
+  String get tutorialTryItLabel => 'Hier ausprobieren';
+
+  @override
+  String get tutorialResetDemo => 'Zurücksetzen';
+
+  @override
+  String get tutorialIntroTitle => 'Willkommen bei GapLingo';
+
+  @override
+  String get tutorialIntroBody =>
+      'Mit GapLingo lernst du Deutsch und Englisch anhand echter Texte mit interaktiven Übungen und Vokabeltraining.';
+
+  @override
+  String get tutorialIntroPointRealTexts =>
+      'Lies und übe mit enthaltenen Beispielgeschichten, freien Artikeln, Büchern mit Kapiteln oder eigenen Texten.';
+
+  @override
+  String get tutorialIntroPointExercises =>
+      'Trainiere Grammatik und Textverständnis mit Lückentexten, Wortstellungs- und Reihenfolgeübungen passend zu deinem GER-Niveau (A1 bis C2).';
+
+  @override
+  String get tutorialIntroPointVocab =>
+      'Tippe beim Lesen auf unbekannte Wörter, um Definitionen nachzuschlagen und sie für das Vokabeltraining zu speichern.';
+
+  @override
+  String get tutorialIntroPointOffline =>
+      'Funktioniert offline und speichert deine Bibliothek, dein Wörterbuch und deinen Fortschritt lokal auf deinem Gerät.';
+
+  @override
+  String get tutorialStep1Title => 'Das Hauptmenü im Überblick';
+
+  @override
+  String get tutorialStep1Body =>
+      'Tippe unten auf einen Bereich, um zu sehen, was du in Bibliothek, Entdecken, Wörterbuch, Fortschritt und Einstellungen tun kannst.';
+
+  @override
+  String get tutorialWorkflowLibraryDesc =>
+      'Öffne deine gespeicherten Texte und Übungen. Einige Beispieltexte sind bereits enthalten, damit du direkt loslegen kannst.';
+
+  @override
+  String get tutorialWorkflowDiscoverDesc =>
+      'Finde und lade neue Artikel und mehrkapitelige Bücher aus Wikipedia, Wikisource, Klexikon und Global Voices oder importiere per URL.';
+
+  @override
+  String get tutorialWorkflowDictionaryDesc =>
+      'Speichere Vokabeln beim Lesen und übe sie mit Lernkarten, Multiple Choice und Eintippen.';
+
+  @override
+  String get tutorialWorkflowProgressDesc =>
+      'Verfolge deine Genauigkeit, abgeschlossenen Sitzungen und Lernserien im Überblick.';
+
+  @override
+  String get tutorialWorkflowSettingsDesc =>
+      'Passe Sprachen, GER-Niveau, Lesedesign, Übungsmodus und JSON-Backups an oder öffne dieses Tutorial erneut.';
+
+  @override
+  String get tutorialStep2Title => 'Texte finden und ordnen';
+
+  @override
+  String get tutorialStep2Body =>
+      'Filtere deine Bibliothek nach GER-Niveau, bündle mehrkapitelige Bücher in Sammlungen oder lade Artikel über Entdecken und URLs.';
+
+  @override
+  String get tutorialSampleStarterTitle => 'Starter-Geschichte';
+
+  @override
+  String get tutorialSampleStarterMeta => 'Integrierter Offline-Text';
+
+  @override
+  String get tutorialSampleCollectionTitle => 'Fabel-Sammlung';
+
+  @override
+  String get tutorialSampleCollectionMeta => 'Wikisource-Buch mit Kapiteln';
+
+  @override
+  String get tutorialSamplePastedTitle => 'Importierter Nachrichtenartikel';
+
+  @override
+  String get tutorialSamplePastedMeta => 'Eingefügt oder per URL geladen';
+
+  @override
+  String get tutorialStep3Title => 'Mit interaktiven Übungen trainieren';
+
+  @override
+  String get tutorialStep3Body =>
+      'Probiere unten eine kurze Lückentext-Demo aus. Nutze Hinweis für einen Tipp oder blende mit Original den ganzen Satz ein.';
+
+  @override
+  String get tutorialExerciseTryAgain =>
+      'Probiere eine andere Option oder tippe auf Hinweis.';
+
+  @override
+  String get tutorialExerciseSolved => 'Alle Lücken gelöst.';
+
+  @override
+  String get tutorialExerciseOriginal => 'Original';
+
+  @override
+  String get tutorialStep4Title => 'Gespeicherte Vokabeln wiederholen';
+
+  @override
+  String get tutorialStep4Body =>
+      'Beim Lesen gespeicherte Wörter werden zu Lernkarten. Decke die Bedeutung auf und bewerte, wie gut du das Wort kanntest.';
+
+  @override
+  String tutorialVocabScheduledFeedback(String interval) {
+    return 'Nächste Wiederholung (Demo): $interval';
+  }
+
+  @override
+  String get tutorialStep5Title => 'Bereit zum Start';
+
+  @override
+  String get tutorialStep5Body =>
+      'Alle Daten bleiben standardmäßig auf deinem Gerät. Übungsmodus, Design und Backups kannst du jederzeit in den Einstellungen anpassen.';
+
+  @override
+  String get tutorialSummaryProgress =>
+      'Verfolge Genauigkeit, Sitzungen und Serien unter Fortschritt.';
+
+  @override
+  String get tutorialSummaryShare =>
+      'Teile Übungen oder Sammlungen per Link oder GitHub Gist.';
+
+  @override
+  String get tutorialSummaryBackup =>
+      'Exportiere und importiere JSON-Backups jederzeit in den Einstellungen.';
+
+  @override
+  String get tutorialSummaryReopen =>
+      'Öffne dieses Tutorial jederzeit unter Hilfe in den Einstellungen.';
 }

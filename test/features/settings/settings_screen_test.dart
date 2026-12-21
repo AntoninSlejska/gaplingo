@@ -57,6 +57,7 @@ void main() {
     required bool isPlayStoreBuild,
     required AppReleaseService releaseService,
     List<Uri>? launchedUris,
+    VoidCallback? onOpenTutorial,
   }) async {
     SharedPreferences.setMockInitialValues({
       'has_completed_onboarding': true,
@@ -91,6 +92,7 @@ void main() {
               launchedUris?.add(uri);
               return true;
             },
+            onOpenTutorial: onOpenTutorial,
           ),
         ),
       ),
@@ -161,6 +163,29 @@ void main() {
       expect(launchedUris, [
         Uri.parse('https://www.slejska.eu/gaplingo/privacy.html'),
       ]);
+    });
+
+    testWidgets('Interactive Tutorial tile renders and triggers callback',
+        (tester) async {
+      final adapter = _CountingHttpClientAdapter();
+      final service = AppReleaseService(dio: Dio()..httpClientAdapter = adapter);
+      var opened = false;
+
+      await pumpSettings(
+        tester,
+        isPlayStoreBuild: true,
+        releaseService: service,
+        onOpenTutorial: () => opened = true,
+      );
+
+      await tester.scrollUntilVisible(find.text('Interactive Tutorial'), 200);
+      await tester.ensureVisible(find.text('Interactive Tutorial'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Interactive Tutorial'));
+      await tester.pump();
+
+      expect(opened, isTrue);
     });
   });
 }

@@ -768,6 +768,64 @@
       "sessions": { "type": "int" },
       "words": { "type": "int" }
     }
-  }
+  },
+  "onboardingOpenTutorial": "Interactive Tutorial",
+  "settingsHelpSection": "Help",
+  "settingsTutorialTitle": "Interactive Tutorial",
+  "settingsTutorialSubtitle": "Revisit the guided walkthrough and practice demos",
+  "tutorialTitle": "Interactive Tutorial",
+  "tutorialStepProgress": "Step {current} of {total}",
+  "@tutorialStepProgress": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "tutorialSkip": "Skip",
+  "tutorialBack": "Back",
+  "tutorialNext": "Next",
+  "tutorialDone": "Done",
+  "tutorialBackToSetup": "Back to Setup",
+  "tutorialTryItLabel": "Try it here",
+  "tutorialResetDemo": "Reset",
+  "tutorialIntroTitle": "Welcome to GapLingo",
+  "tutorialIntroBody": "GapLingo helps you learn German and English from real texts using interactive exercises and spaced-repetition vocabulary review.",
+  "tutorialIntroPointRealTexts": "Read and practice with built-in example stories, open-licensed articles, multi-chapter books, or your own pasted texts.",
+  "tutorialIntroPointExercises": "Train grammar and comprehension with gap-fill, word order, and sequence exercises matched to your CEFR level (A1 to C2).",
+  "tutorialIntroPointVocab": "Tap unfamiliar words while reading to look up definitions and save them for later vocabulary practice.",
+  "tutorialIntroPointOffline": "Works offline and keeps your library, dictionary, and progress privately on your device.",
+  "tutorialStep1Title": "Explore the main menu",
+  "tutorialStep1Body": "Tap any tab below to see what you can do in Library, Discover, Dictionary, Progress, and Settings.",
+  "tutorialWorkflowLibraryDesc": "Open your saved texts and exercises. Several example texts are already included so you can start right away.",
+  "tutorialWorkflowDiscoverDesc": "Find and download new articles and multi-chapter books from Wikipedia, Wikisource, Klexikon, and Global Voices, or import from a URL.",
+  "tutorialWorkflowDictionaryDesc": "Store vocabulary words from your reading and practice them with flashcards, multiple choice, and type-in review.",
+  "tutorialWorkflowProgressDesc": "Track your exercise accuracy, completed sessions, and learning streaks over time.",
+  "tutorialWorkflowSettingsDesc": "Change languages, CEFR level, reading theme, exercise mode, JSON backups, or reopen this tutorial anytime.",
+  "tutorialStep2Title": "Find and organize texts",
+  "tutorialStep2Body": "Filter your Library by CEFR level, group multi-chapter books into Collections, or fetch articles from Discover and public URLs.",
+  "tutorialSampleStarterTitle": "Starter Story",
+  "tutorialSampleStarterMeta": "Built-in offline text",
+  "tutorialSampleCollectionTitle": "Classic Fables Collection",
+  "tutorialSampleCollectionMeta": "Wikisource book with chapters",
+  "tutorialSamplePastedTitle": "Imported News Article",
+  "tutorialSamplePastedMeta": "Pasted or fetched from URL",
+  "tutorialStep3Title": "Practice with interactive exercises",
+  "tutorialStep3Body": "Try a short gap-fill demo below. Use Hint when you need a clue, or toggle Original to check the full sentence.",
+  "tutorialExerciseTryAgain": "Try another option or tap Hint.",
+  "tutorialExerciseSolved": "All gaps solved.",
+  "tutorialExerciseOriginal": "Original",
+  "tutorialStep4Title": "Review saved vocabulary",
+  "tutorialStep4Body": "Words you save while reading become review cards. Reveal the meaning and rate how well you knew it to schedule the next review.",
+  "tutorialVocabScheduledFeedback": "Sample next review: {interval}",
+  "@tutorialVocabScheduledFeedback": {
+    "placeholders": {
+      "interval": { "type": "String" }
+    }
+  },
+  "tutorialStep5Title": "Ready to start",
+  "tutorialStep5Body": "Everything stays on your device by default. You can always customize exercise modes, themes, and backups in Settings.",
+  "tutorialSummaryProgress": "Track accuracy, completed sessions, and streaks in Progress.",
+  "tutorialSummaryShare": "Share exercises or collections via link or GitHub Gist.",
+  "tutorialSummaryBackup": "Export and import full JSON backups anytime in Settings.",
+  "tutorialSummaryReopen": "Reopen this tutorial anytime under Help in Settings."
 }
-

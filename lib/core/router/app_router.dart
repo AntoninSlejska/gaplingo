@@ -19,6 +19,8 @@ import '../../features/reader/presentation/reader_screen.dart';
 import '../../features/settings/presentation/pwa_update_banner.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/share/presentation/share_import_screen.dart';
+import '../../features/tutorial/domain/tutorial_content.dart';
+import '../../features/tutorial/presentation/tutorial_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../preferences/app_preferences.dart';
 
@@ -40,7 +42,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (location == '/') {
         return hasOnboarded ? '/library' : '/onboarding';
       }
-      if (!hasOnboarded && location != '/onboarding' && location != '/share') {
+      if (!hasOnboarded &&
+          location != '/onboarding' &&
+          location != '/tutorial' &&
+          location != '/share') {
         final params = state.uri.queryParameters;
         final isIncomingImport = location == '/import-text' &&
             ((params['url']?.trim().isNotEmpty ?? false) ||
@@ -59,6 +64,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/tutorial',
+        builder: (context, state) {
+          final args = state.extra is TutorialLaunchArgs
+              ? state.extra! as TutorialLaunchArgs
+              : const TutorialLaunchArgs();
+          return TutorialScreen(args: args);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/database/database_providers.dart';
@@ -16,7 +17,7 @@ import '../data/app_release_service.dart';
 import '../data/web_update_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key, this.onLaunchUrl});
+  const SettingsScreen({super.key, this.onLaunchUrl, this.onOpenTutorial});
 
   static final Uri repositoryUri =
       Uri.parse('https://github.com/AntoninSlejska/gaplingo');
@@ -28,6 +29,9 @@ class SettingsScreen extends ConsumerWidget {
 
   /// Optional override for external URL launches, primarily for testing.
   final Future<bool> Function(Uri uri)? onLaunchUrl;
+
+  /// Optional override for opening the interactive tutorial, primarily for testing.
+  final VoidCallback? onOpenTutorial;
 
   Future<void> _openExternal(Uri uri) async {
     final launcher = onLaunchUrl ??
@@ -481,6 +485,33 @@ class SettingsScreen extends ConsumerWidget {
                   title: Text(l10n.settingsImportBackup),
                   subtitle: Text(l10n.settingsImportSubtitle),
                   onTap: () => _importBackup(context, ref),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Text(
+                    l10n.settingsHelpSection,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: Text(l10n.settingsTutorialTitle),
+                  subtitle: Text(l10n.settingsTutorialSubtitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => onOpenTutorial != null
+                      ? onOpenTutorial!()
+                      : context.push('/tutorial'),
                 ),
               ],
             ),
