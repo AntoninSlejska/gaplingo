@@ -517,6 +517,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   context,
                   word: word,
                   textLanguageCode: entry.languageCode,
+                  sourceTextId: entry.id,
                 ),
               ),
               const SizedBox(height: 24),

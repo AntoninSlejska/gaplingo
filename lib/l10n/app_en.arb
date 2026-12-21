@@ -578,6 +578,190 @@
       "count": { "type": "int" }
     }
   },
-  "shareRightsConfirmationLabel": "I confirm that I hold the rights to share this text or that it is published under a Creative Commons / open license."
+  "shareRightsConfirmationLabel": "I confirm that I hold the rights to share this text or that it is published under a Creative Commons / open license.",
+  "navDictionary": "Dictionary",
+  "dictionarySaveWord": "Save to Dictionary",
+  "dictionarySavedWord": "Saved",
+  "dictionaryWordSavedSnackbar": "Saved \"{word}\" to your dictionary",
+  "@dictionaryWordSavedSnackbar": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "dictionaryWordRemovedSnackbar": "Removed \"{word}\" from your dictionary",
+  "@dictionaryWordRemovedSnackbar": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "dictionaryUndo": "Undo",
+  "dictionaryAddManual": "Add Manually",
+  "dictionaryEditNote": "Edit note",
+  "dictionaryTitle": "Dictionary",
+  "dictionarySearchHint": "Search words, definitions, or notes...",
+  "dictionaryEmptyTitle": "No saved words yet",
+  "dictionaryEmptyBody": "Tap any word while reading to save its Wiktionary definition offline, or add a word manually.",
+  "dictionaryFilterEmptyTitle": "No words match your filter",
+  "dictionaryFilterEmptyBody": "Try another filter or clear your search query.",
+  "dictionaryAddWord": "Add Word",
+  "dictionaryFilterAll": "All",
+  "dictionaryFilterDue": "Due",
+  "dictionaryFilterFavorites": "Favorites",
+  "dictionaryFilterLearning": "Learning",
+  "dictionaryFilterMastered": "Mastered",
+  "dictionarySortRecent": "Recently added",
+  "dictionarySortDue": "Due first",
+  "dictionarySortAlpha": "Alphabetical",
+  "dictionaryStatsSaved": "Saved",
+  "dictionaryStatsDue": "Due",
+  "dictionaryStatsMastered": "Mastered",
+  "dictionaryDueBadge": "Due",
+  "dictionaryMasteryNew": "New",
+  "dictionaryMasteryLearning": "Learning",
+  "dictionaryMasteryReviewing": "Reviewing",
+  "dictionaryMasteryMastered": "Mastered",
+  "dictionaryPersonalNoteLabel": "Personal note",
+  "dictionaryExampleLabel": "Example",
+  "dictionaryReviewStats": "Review Progress",
+  "dictionaryAccuracyValue": "{percent}% accuracy ({correct}/{total})",
+  "@dictionaryAccuracyValue": {
+    "placeholders": {
+      "percent": { "type": "int" },
+      "correct": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "dictionaryReviewsCount": "{count} reviews",
+  "@dictionaryReviewsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dictionaryNextReviewDueNow": "Due now",
+  "dictionaryNextReviewInDays": "Next in {days}d",
+  "@dictionaryNextReviewInDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "dictionaryDeleteTitle": "Delete word?",
+  "dictionaryDeleteBody": "This removes \"{word}\" and its review history from your local dictionary.",
+  "@dictionaryDeleteBody": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "dictionaryEditWord": "Edit word",
+  "dictionaryFormAddTitle": "Add Word",
+  "dictionaryFormEditTitle": "Edit Word",
+  "dictionaryFormWordLabel": "Word or phrase",
+  "dictionaryFormWordRequired": "Please enter a word",
+  "dictionaryFormDefinitionLabel": "Definition",
+  "dictionaryFormDefinitionRequired": "Please enter a definition",
+  "dictionaryFormNoteLabel": "Personal note or translation (optional)",
+  "dictionaryFormPosLabel": "Part of speech (optional)",
+  "dictionaryFormIpaLabel": "Pronunciation / IPA (optional)",
+  "dictionaryFormExampleLabel": "Example sentence (optional)",
+  "dictionaryDuplicateWordError": "Another saved entry already uses this word.",
+  "dictionaryWordUpdatedSnackbar": "Word updated",
+  "dictionaryWordAddedSnackbar": "Word added to dictionary",
+  "vocabPracticeButton": "Practice Words",
+  "vocabPracticeSetupTitle": "Practice Vocabulary",
+  "vocabPracticeModeLabel": "Practice Mode",
+  "vocabPracticeModeFlashcards": "Flashcards",
+  "vocabPracticeModeMultipleChoice": "Multiple Choice",
+  "vocabPracticeModeTypeIn": "Type-in Recall",
+  "vocabPracticeNeedMoreWords": "Save at least 2 words in this language for Multiple Choice.",
+  "vocabPracticeScopeLabel": "Words to Include",
+  "vocabPracticeScopeDue": "Due ({count})",
+  "@vocabPracticeScopeDue": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "vocabPracticeScopeAll": "All ({count})",
+  "@vocabPracticeScopeAll": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "vocabPracticeScopeFavorites": "Favorites ({count})",
+  "@vocabPracticeScopeFavorites": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "vocabPracticeScopeLearning": "Learning ({count})",
+  "@vocabPracticeScopeLearning": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "vocabPracticeDirectionLabel": "Direction",
+  "vocabPracticeDirWordToDef": "Word to definition",
+  "vocabPracticeDirDefToWord": "Definition to word",
+  "vocabPracticeSessionSizeLabel": "Session Size",
+  "vocabPracticeSessionAll": "All",
+  "vocabPracticeStart": "Start Practice",
+  "vocabPracticeShowAnswer": "Show Answer",
+  "vocabPracticeTapToReveal": "Tap card to reveal answer",
+  "vocabPracticeRatingAgain": "Again",
+  "vocabPracticeRatingHard": "Hard",
+  "vocabPracticeRatingGood": "Good",
+  "vocabPracticeRatingEasy": "Easy",
+  "vocabPracticeIntervalNow": "Now",
+  "vocabPracticeIntervalDays": "{days}d",
+  "@vocabPracticeIntervalDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "vocabPracticeTypeAnswerHint": "Type the word...",
+  "vocabPracticeRevealAnswer": "Reveal",
+  "vocabPracticeCorrectFeedback": "Correct",
+  "vocabPracticeWrongFeedback": "Answer: {answer}",
+  "@vocabPracticeWrongFeedback": {
+    "placeholders": {
+      "answer": { "type": "String" }
+    }
+  },
+  "vocabPracticeExitTitle": "Leave practice?",
+  "vocabPracticeExitBody": "Reviews completed so far have already been saved.",
+  "vocabPracticeSummaryTitle": "Session Complete",
+  "vocabPracticeSummaryAccuracy": "Accuracy",
+  "vocabPracticeSummaryReviewed": "Reviewed",
+  "vocabPracticeMissedWords": "Words to Review",
+  "vocabPracticeAllCorrect": "Every word answered correctly in this session.",
+  "vocabPracticePracticeMissed": "Practice Missed Words",
+  "vocabPracticePracticeAgain": "Practice Again",
+  "vocabPracticeBackToDictionary": "Back to Dictionary",
+  "vocabPracticeNoWordsForFilter": "No words match this practice selection.",
+  "vocabPracticeTitle": "Vocabulary Practice",
+  "vocabPracticeRequeuedNotice": "Added back to the end of this session",
+  "backupExportSuccessWithWords": "Backup exported ({texts} texts, {sessions} sessions, {words} words)",
+  "@backupExportSuccessWithWords": {
+    "placeholders": {
+      "texts": { "type": "int" },
+      "sessions": { "type": "int" },
+      "words": { "type": "int" }
+    }
+  },
+  "backupImportSummaryWithWords": "Backup from {date}: {texts} texts, {sessions} completed sessions, and {words} dictionary words.",
+  "@backupImportSummaryWithWords": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "texts": { "type": "int" },
+      "sessions": { "type": "int" },
+      "words": { "type": "int" }
+    }
+  },
+  "backupImportSuccessWithWords": "Restored {texts} texts, {sessions} sessions, and {words} words",
+  "@backupImportSuccessWithWords": {
+    "placeholders": {
+      "texts": { "type": "int" },
+      "sessions": { "type": "int" },
+      "words": { "type": "int" }
+    }
+  }
 }
 

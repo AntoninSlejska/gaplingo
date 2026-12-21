@@ -224,6 +224,7 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
       context,
       word: word,
       textLanguageCode: entry.languageCode,
+      sourceTextId: entry.id,
     );
   }
 

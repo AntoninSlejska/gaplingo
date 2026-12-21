@@ -4555,6 +4555,1363 @@ class AttemptItemsCompanion extends UpdateCompanion<AttemptItem> {
   }
 }
 
+class $DictionaryWordsTable extends DictionaryWords
+    with TableInfo<$DictionaryWordsTable, DictionaryWord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DictionaryWordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _headwordMeta = const VerificationMeta(
+    'headword',
+  );
+  @override
+  late final GeneratedColumn<String> headword = GeneratedColumn<String>(
+    'headword',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _normalizedWordMeta = const VerificationMeta(
+    'normalizedWord',
+  );
+  @override
+  late final GeneratedColumn<String> normalizedWord = GeneratedColumn<String>(
+    'normalized_word',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partOfSpeechMeta = const VerificationMeta(
+    'partOfSpeech',
+  );
+  @override
+  late final GeneratedColumn<String> partOfSpeech = GeneratedColumn<String>(
+    'part_of_speech',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ipaMeta = const VerificationMeta('ipa');
+  @override
+  late final GeneratedColumn<String> ipa = GeneratedColumn<String>(
+    'ipa',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _primaryDefinitionMeta = const VerificationMeta(
+    'primaryDefinition',
+  );
+  @override
+  late final GeneratedColumn<String> primaryDefinition =
+      GeneratedColumn<String>(
+        'primary_definition',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _personalNoteMeta = const VerificationMeta(
+    'personalNote',
+  );
+  @override
+  late final GeneratedColumn<String> personalNote = GeneratedColumn<String>(
+    'personal_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _wiktionaryEditionMeta = const VerificationMeta(
+    'wiktionaryEdition',
+  );
+  @override
+  late final GeneratedColumn<String> wiktionaryEdition =
+      GeneratedColumn<String>(
+        'wiktionary_edition',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _sourceUrlMeta = const VerificationMeta(
+    'sourceUrl',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUrl = GeneratedColumn<String>(
+    'source_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sectionsJsonMeta = const VerificationMeta(
+    'sectionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> sectionsJson = GeneratedColumn<String>(
+    'sections_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _audioUrlsJsonMeta = const VerificationMeta(
+    'audioUrlsJson',
+  );
+  @override
+  late final GeneratedColumn<String> audioUrlsJson = GeneratedColumn<String>(
+    'audio_urls_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _sourceTextIdMeta = const VerificationMeta(
+    'sourceTextId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceTextId = GeneratedColumn<int>(
+    'source_text_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contextSentenceMeta = const VerificationMeta(
+    'contextSentence',
+  );
+  @override
+  late final GeneratedColumn<String> contextSentence = GeneratedColumn<String>(
+    'context_sentence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
+  @override
+  late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _repetitionsMeta = const VerificationMeta(
+    'repetitions',
+  );
+  @override
+  late final GeneratedColumn<int> repetitions = GeneratedColumn<int>(
+    'repetitions',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
+    'intervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
+    'interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _easeFactorMeta = const VerificationMeta(
+    'easeFactor',
+  );
+  @override
+  late final GeneratedColumn<double> easeFactor = GeneratedColumn<double>(
+    'ease_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2.5),
+  );
+  static const VerificationMeta _nextReviewAtMeta = const VerificationMeta(
+    'nextReviewAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextReviewAt = GeneratedColumn<DateTime>(
+    'next_review_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastReviewedAtMeta = const VerificationMeta(
+    'lastReviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastReviewedAt =
+      GeneratedColumn<DateTime>(
+        'last_reviewed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _correctCountMeta = const VerificationMeta(
+    'correctCount',
+  );
+  @override
+  late final GeneratedColumn<int> correctCount = GeneratedColumn<int>(
+    'correct_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _incorrectCountMeta = const VerificationMeta(
+    'incorrectCount',
+  );
+  @override
+  late final GeneratedColumn<int> incorrectCount = GeneratedColumn<int>(
+    'incorrect_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    languageCode,
+    headword,
+    normalizedWord,
+    partOfSpeech,
+    ipa,
+    primaryDefinition,
+    personalNote,
+    wiktionaryEdition,
+    sourceUrl,
+    sectionsJson,
+    audioUrlsJson,
+    sourceTextId,
+    contextSentence,
+    isFavorite,
+    repetitions,
+    intervalDays,
+    easeFactor,
+    nextReviewAt,
+    lastReviewedAt,
+    correctCount,
+    incorrectCount,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dictionary_words';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DictionaryWord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_languageCodeMeta);
+    }
+    if (data.containsKey('headword')) {
+      context.handle(
+        _headwordMeta,
+        headword.isAcceptableOrUnknown(data['headword']!, _headwordMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_headwordMeta);
+    }
+    if (data.containsKey('normalized_word')) {
+      context.handle(
+        _normalizedWordMeta,
+        normalizedWord.isAcceptableOrUnknown(
+          data['normalized_word']!,
+          _normalizedWordMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_normalizedWordMeta);
+    }
+    if (data.containsKey('part_of_speech')) {
+      context.handle(
+        _partOfSpeechMeta,
+        partOfSpeech.isAcceptableOrUnknown(
+          data['part_of_speech']!,
+          _partOfSpeechMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ipa')) {
+      context.handle(
+        _ipaMeta,
+        ipa.isAcceptableOrUnknown(data['ipa']!, _ipaMeta),
+      );
+    }
+    if (data.containsKey('primary_definition')) {
+      context.handle(
+        _primaryDefinitionMeta,
+        primaryDefinition.isAcceptableOrUnknown(
+          data['primary_definition']!,
+          _primaryDefinitionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_primaryDefinitionMeta);
+    }
+    if (data.containsKey('personal_note')) {
+      context.handle(
+        _personalNoteMeta,
+        personalNote.isAcceptableOrUnknown(
+          data['personal_note']!,
+          _personalNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('wiktionary_edition')) {
+      context.handle(
+        _wiktionaryEditionMeta,
+        wiktionaryEdition.isAcceptableOrUnknown(
+          data['wiktionary_edition']!,
+          _wiktionaryEditionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_url')) {
+      context.handle(
+        _sourceUrlMeta,
+        sourceUrl.isAcceptableOrUnknown(data['source_url']!, _sourceUrlMeta),
+      );
+    }
+    if (data.containsKey('sections_json')) {
+      context.handle(
+        _sectionsJsonMeta,
+        sectionsJson.isAcceptableOrUnknown(
+          data['sections_json']!,
+          _sectionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('audio_urls_json')) {
+      context.handle(
+        _audioUrlsJsonMeta,
+        audioUrlsJson.isAcceptableOrUnknown(
+          data['audio_urls_json']!,
+          _audioUrlsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_text_id')) {
+      context.handle(
+        _sourceTextIdMeta,
+        sourceTextId.isAcceptableOrUnknown(
+          data['source_text_id']!,
+          _sourceTextIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('context_sentence')) {
+      context.handle(
+        _contextSentenceMeta,
+        contextSentence.isAcceptableOrUnknown(
+          data['context_sentence']!,
+          _contextSentenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_favorite')) {
+      context.handle(
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
+    }
+    if (data.containsKey('repetitions')) {
+      context.handle(
+        _repetitionsMeta,
+        repetitions.isAcceptableOrUnknown(
+          data['repetitions']!,
+          _repetitionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interval_days')) {
+      context.handle(
+        _intervalDaysMeta,
+        intervalDays.isAcceptableOrUnknown(
+          data['interval_days']!,
+          _intervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ease_factor')) {
+      context.handle(
+        _easeFactorMeta,
+        easeFactor.isAcceptableOrUnknown(data['ease_factor']!, _easeFactorMeta),
+      );
+    }
+    if (data.containsKey('next_review_at')) {
+      context.handle(
+        _nextReviewAtMeta,
+        nextReviewAt.isAcceptableOrUnknown(
+          data['next_review_at']!,
+          _nextReviewAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_reviewed_at')) {
+      context.handle(
+        _lastReviewedAtMeta,
+        lastReviewedAt.isAcceptableOrUnknown(
+          data['last_reviewed_at']!,
+          _lastReviewedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correct_count')) {
+      context.handle(
+        _correctCountMeta,
+        correctCount.isAcceptableOrUnknown(
+          data['correct_count']!,
+          _correctCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('incorrect_count')) {
+      context.handle(
+        _incorrectCountMeta,
+        incorrectCount.isAcceptableOrUnknown(
+          data['incorrect_count']!,
+          _incorrectCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {languageCode, normalizedWord},
+  ];
+  @override
+  DictionaryWord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DictionaryWord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      )!,
+      headword: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}headword'],
+      )!,
+      normalizedWord: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normalized_word'],
+      )!,
+      partOfSpeech: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}part_of_speech'],
+      ),
+      ipa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ipa'],
+      ),
+      primaryDefinition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}primary_definition'],
+      )!,
+      personalNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}personal_note'],
+      ),
+      wiktionaryEdition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wiktionary_edition'],
+      ),
+      sourceUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_url'],
+      ),
+      sectionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sections_json'],
+      )!,
+      audioUrlsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_urls_json'],
+      )!,
+      sourceTextId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_text_id'],
+      ),
+      contextSentence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}context_sentence'],
+      ),
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
+      repetitions: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repetitions'],
+      )!,
+      intervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_days'],
+      )!,
+      easeFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ease_factor'],
+      )!,
+      nextReviewAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_review_at'],
+      ),
+      lastReviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_reviewed_at'],
+      ),
+      correctCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct_count'],
+      )!,
+      incorrectCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}incorrect_count'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DictionaryWordsTable createAlias(String alias) {
+    return $DictionaryWordsTable(attachedDatabase, alias);
+  }
+}
+
+class DictionaryWord extends DataClass implements Insertable<DictionaryWord> {
+  final int id;
+  final String languageCode;
+  final String headword;
+  final String normalizedWord;
+  final String? partOfSpeech;
+  final String? ipa;
+  final String primaryDefinition;
+  final String? personalNote;
+  final String? wiktionaryEdition;
+  final String? sourceUrl;
+  final String sectionsJson;
+  final String audioUrlsJson;
+  final int? sourceTextId;
+  final String? contextSentence;
+  final bool isFavorite;
+  final int repetitions;
+  final int intervalDays;
+  final double easeFactor;
+  final DateTime? nextReviewAt;
+  final DateTime? lastReviewedAt;
+  final int correctCount;
+  final int incorrectCount;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const DictionaryWord({
+    required this.id,
+    required this.languageCode,
+    required this.headword,
+    required this.normalizedWord,
+    this.partOfSpeech,
+    this.ipa,
+    required this.primaryDefinition,
+    this.personalNote,
+    this.wiktionaryEdition,
+    this.sourceUrl,
+    required this.sectionsJson,
+    required this.audioUrlsJson,
+    this.sourceTextId,
+    this.contextSentence,
+    required this.isFavorite,
+    required this.repetitions,
+    required this.intervalDays,
+    required this.easeFactor,
+    this.nextReviewAt,
+    this.lastReviewedAt,
+    required this.correctCount,
+    required this.incorrectCount,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['language_code'] = Variable<String>(languageCode);
+    map['headword'] = Variable<String>(headword);
+    map['normalized_word'] = Variable<String>(normalizedWord);
+    if (!nullToAbsent || partOfSpeech != null) {
+      map['part_of_speech'] = Variable<String>(partOfSpeech);
+    }
+    if (!nullToAbsent || ipa != null) {
+      map['ipa'] = Variable<String>(ipa);
+    }
+    map['primary_definition'] = Variable<String>(primaryDefinition);
+    if (!nullToAbsent || personalNote != null) {
+      map['personal_note'] = Variable<String>(personalNote);
+    }
+    if (!nullToAbsent || wiktionaryEdition != null) {
+      map['wiktionary_edition'] = Variable<String>(wiktionaryEdition);
+    }
+    if (!nullToAbsent || sourceUrl != null) {
+      map['source_url'] = Variable<String>(sourceUrl);
+    }
+    map['sections_json'] = Variable<String>(sectionsJson);
+    map['audio_urls_json'] = Variable<String>(audioUrlsJson);
+    if (!nullToAbsent || sourceTextId != null) {
+      map['source_text_id'] = Variable<int>(sourceTextId);
+    }
+    if (!nullToAbsent || contextSentence != null) {
+      map['context_sentence'] = Variable<String>(contextSentence);
+    }
+    map['is_favorite'] = Variable<bool>(isFavorite);
+    map['repetitions'] = Variable<int>(repetitions);
+    map['interval_days'] = Variable<int>(intervalDays);
+    map['ease_factor'] = Variable<double>(easeFactor);
+    if (!nullToAbsent || nextReviewAt != null) {
+      map['next_review_at'] = Variable<DateTime>(nextReviewAt);
+    }
+    if (!nullToAbsent || lastReviewedAt != null) {
+      map['last_reviewed_at'] = Variable<DateTime>(lastReviewedAt);
+    }
+    map['correct_count'] = Variable<int>(correctCount);
+    map['incorrect_count'] = Variable<int>(incorrectCount);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DictionaryWordsCompanion toCompanion(bool nullToAbsent) {
+    return DictionaryWordsCompanion(
+      id: Value(id),
+      languageCode: Value(languageCode),
+      headword: Value(headword),
+      normalizedWord: Value(normalizedWord),
+      partOfSpeech: partOfSpeech == null && nullToAbsent
+          ? const Value.absent()
+          : Value(partOfSpeech),
+      ipa: ipa == null && nullToAbsent ? const Value.absent() : Value(ipa),
+      primaryDefinition: Value(primaryDefinition),
+      personalNote: personalNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personalNote),
+      wiktionaryEdition: wiktionaryEdition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wiktionaryEdition),
+      sourceUrl: sourceUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUrl),
+      sectionsJson: Value(sectionsJson),
+      audioUrlsJson: Value(audioUrlsJson),
+      sourceTextId: sourceTextId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceTextId),
+      contextSentence: contextSentence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contextSentence),
+      isFavorite: Value(isFavorite),
+      repetitions: Value(repetitions),
+      intervalDays: Value(intervalDays),
+      easeFactor: Value(easeFactor),
+      nextReviewAt: nextReviewAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextReviewAt),
+      lastReviewedAt: lastReviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReviewedAt),
+      correctCount: Value(correctCount),
+      incorrectCount: Value(incorrectCount),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DictionaryWord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DictionaryWord(
+      id: serializer.fromJson<int>(json['id']),
+      languageCode: serializer.fromJson<String>(json['languageCode']),
+      headword: serializer.fromJson<String>(json['headword']),
+      normalizedWord: serializer.fromJson<String>(json['normalizedWord']),
+      partOfSpeech: serializer.fromJson<String?>(json['partOfSpeech']),
+      ipa: serializer.fromJson<String?>(json['ipa']),
+      primaryDefinition: serializer.fromJson<String>(json['primaryDefinition']),
+      personalNote: serializer.fromJson<String?>(json['personalNote']),
+      wiktionaryEdition: serializer.fromJson<String?>(
+        json['wiktionaryEdition'],
+      ),
+      sourceUrl: serializer.fromJson<String?>(json['sourceUrl']),
+      sectionsJson: serializer.fromJson<String>(json['sectionsJson']),
+      audioUrlsJson: serializer.fromJson<String>(json['audioUrlsJson']),
+      sourceTextId: serializer.fromJson<int?>(json['sourceTextId']),
+      contextSentence: serializer.fromJson<String?>(json['contextSentence']),
+      isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      repetitions: serializer.fromJson<int>(json['repetitions']),
+      intervalDays: serializer.fromJson<int>(json['intervalDays']),
+      easeFactor: serializer.fromJson<double>(json['easeFactor']),
+      nextReviewAt: serializer.fromJson<DateTime?>(json['nextReviewAt']),
+      lastReviewedAt: serializer.fromJson<DateTime?>(json['lastReviewedAt']),
+      correctCount: serializer.fromJson<int>(json['correctCount']),
+      incorrectCount: serializer.fromJson<int>(json['incorrectCount']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'languageCode': serializer.toJson<String>(languageCode),
+      'headword': serializer.toJson<String>(headword),
+      'normalizedWord': serializer.toJson<String>(normalizedWord),
+      'partOfSpeech': serializer.toJson<String?>(partOfSpeech),
+      'ipa': serializer.toJson<String?>(ipa),
+      'primaryDefinition': serializer.toJson<String>(primaryDefinition),
+      'personalNote': serializer.toJson<String?>(personalNote),
+      'wiktionaryEdition': serializer.toJson<String?>(wiktionaryEdition),
+      'sourceUrl': serializer.toJson<String?>(sourceUrl),
+      'sectionsJson': serializer.toJson<String>(sectionsJson),
+      'audioUrlsJson': serializer.toJson<String>(audioUrlsJson),
+      'sourceTextId': serializer.toJson<int?>(sourceTextId),
+      'contextSentence': serializer.toJson<String?>(contextSentence),
+      'isFavorite': serializer.toJson<bool>(isFavorite),
+      'repetitions': serializer.toJson<int>(repetitions),
+      'intervalDays': serializer.toJson<int>(intervalDays),
+      'easeFactor': serializer.toJson<double>(easeFactor),
+      'nextReviewAt': serializer.toJson<DateTime?>(nextReviewAt),
+      'lastReviewedAt': serializer.toJson<DateTime?>(lastReviewedAt),
+      'correctCount': serializer.toJson<int>(correctCount),
+      'incorrectCount': serializer.toJson<int>(incorrectCount),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DictionaryWord copyWith({
+    int? id,
+    String? languageCode,
+    String? headword,
+    String? normalizedWord,
+    Value<String?> partOfSpeech = const Value.absent(),
+    Value<String?> ipa = const Value.absent(),
+    String? primaryDefinition,
+    Value<String?> personalNote = const Value.absent(),
+    Value<String?> wiktionaryEdition = const Value.absent(),
+    Value<String?> sourceUrl = const Value.absent(),
+    String? sectionsJson,
+    String? audioUrlsJson,
+    Value<int?> sourceTextId = const Value.absent(),
+    Value<String?> contextSentence = const Value.absent(),
+    bool? isFavorite,
+    int? repetitions,
+    int? intervalDays,
+    double? easeFactor,
+    Value<DateTime?> nextReviewAt = const Value.absent(),
+    Value<DateTime?> lastReviewedAt = const Value.absent(),
+    int? correctCount,
+    int? incorrectCount,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => DictionaryWord(
+    id: id ?? this.id,
+    languageCode: languageCode ?? this.languageCode,
+    headword: headword ?? this.headword,
+    normalizedWord: normalizedWord ?? this.normalizedWord,
+    partOfSpeech: partOfSpeech.present ? partOfSpeech.value : this.partOfSpeech,
+    ipa: ipa.present ? ipa.value : this.ipa,
+    primaryDefinition: primaryDefinition ?? this.primaryDefinition,
+    personalNote: personalNote.present ? personalNote.value : this.personalNote,
+    wiktionaryEdition: wiktionaryEdition.present
+        ? wiktionaryEdition.value
+        : this.wiktionaryEdition,
+    sourceUrl: sourceUrl.present ? sourceUrl.value : this.sourceUrl,
+    sectionsJson: sectionsJson ?? this.sectionsJson,
+    audioUrlsJson: audioUrlsJson ?? this.audioUrlsJson,
+    sourceTextId: sourceTextId.present ? sourceTextId.value : this.sourceTextId,
+    contextSentence: contextSentence.present
+        ? contextSentence.value
+        : this.contextSentence,
+    isFavorite: isFavorite ?? this.isFavorite,
+    repetitions: repetitions ?? this.repetitions,
+    intervalDays: intervalDays ?? this.intervalDays,
+    easeFactor: easeFactor ?? this.easeFactor,
+    nextReviewAt: nextReviewAt.present ? nextReviewAt.value : this.nextReviewAt,
+    lastReviewedAt: lastReviewedAt.present
+        ? lastReviewedAt.value
+        : this.lastReviewedAt,
+    correctCount: correctCount ?? this.correctCount,
+    incorrectCount: incorrectCount ?? this.incorrectCount,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DictionaryWord copyWithCompanion(DictionaryWordsCompanion data) {
+    return DictionaryWord(
+      id: data.id.present ? data.id.value : this.id,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      headword: data.headword.present ? data.headword.value : this.headword,
+      normalizedWord: data.normalizedWord.present
+          ? data.normalizedWord.value
+          : this.normalizedWord,
+      partOfSpeech: data.partOfSpeech.present
+          ? data.partOfSpeech.value
+          : this.partOfSpeech,
+      ipa: data.ipa.present ? data.ipa.value : this.ipa,
+      primaryDefinition: data.primaryDefinition.present
+          ? data.primaryDefinition.value
+          : this.primaryDefinition,
+      personalNote: data.personalNote.present
+          ? data.personalNote.value
+          : this.personalNote,
+      wiktionaryEdition: data.wiktionaryEdition.present
+          ? data.wiktionaryEdition.value
+          : this.wiktionaryEdition,
+      sourceUrl: data.sourceUrl.present ? data.sourceUrl.value : this.sourceUrl,
+      sectionsJson: data.sectionsJson.present
+          ? data.sectionsJson.value
+          : this.sectionsJson,
+      audioUrlsJson: data.audioUrlsJson.present
+          ? data.audioUrlsJson.value
+          : this.audioUrlsJson,
+      sourceTextId: data.sourceTextId.present
+          ? data.sourceTextId.value
+          : this.sourceTextId,
+      contextSentence: data.contextSentence.present
+          ? data.contextSentence.value
+          : this.contextSentence,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
+      repetitions: data.repetitions.present
+          ? data.repetitions.value
+          : this.repetitions,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
+      easeFactor: data.easeFactor.present
+          ? data.easeFactor.value
+          : this.easeFactor,
+      nextReviewAt: data.nextReviewAt.present
+          ? data.nextReviewAt.value
+          : this.nextReviewAt,
+      lastReviewedAt: data.lastReviewedAt.present
+          ? data.lastReviewedAt.value
+          : this.lastReviewedAt,
+      correctCount: data.correctCount.present
+          ? data.correctCount.value
+          : this.correctCount,
+      incorrectCount: data.incorrectCount.present
+          ? data.incorrectCount.value
+          : this.incorrectCount,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DictionaryWord(')
+          ..write('id: $id, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('headword: $headword, ')
+          ..write('normalizedWord: $normalizedWord, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
+          ..write('ipa: $ipa, ')
+          ..write('primaryDefinition: $primaryDefinition, ')
+          ..write('personalNote: $personalNote, ')
+          ..write('wiktionaryEdition: $wiktionaryEdition, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('sectionsJson: $sectionsJson, ')
+          ..write('audioUrlsJson: $audioUrlsJson, ')
+          ..write('sourceTextId: $sourceTextId, ')
+          ..write('contextSentence: $contextSentence, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('repetitions: $repetitions, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('nextReviewAt: $nextReviewAt, ')
+          ..write('lastReviewedAt: $lastReviewedAt, ')
+          ..write('correctCount: $correctCount, ')
+          ..write('incorrectCount: $incorrectCount, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    languageCode,
+    headword,
+    normalizedWord,
+    partOfSpeech,
+    ipa,
+    primaryDefinition,
+    personalNote,
+    wiktionaryEdition,
+    sourceUrl,
+    sectionsJson,
+    audioUrlsJson,
+    sourceTextId,
+    contextSentence,
+    isFavorite,
+    repetitions,
+    intervalDays,
+    easeFactor,
+    nextReviewAt,
+    lastReviewedAt,
+    correctCount,
+    incorrectCount,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DictionaryWord &&
+          other.id == this.id &&
+          other.languageCode == this.languageCode &&
+          other.headword == this.headword &&
+          other.normalizedWord == this.normalizedWord &&
+          other.partOfSpeech == this.partOfSpeech &&
+          other.ipa == this.ipa &&
+          other.primaryDefinition == this.primaryDefinition &&
+          other.personalNote == this.personalNote &&
+          other.wiktionaryEdition == this.wiktionaryEdition &&
+          other.sourceUrl == this.sourceUrl &&
+          other.sectionsJson == this.sectionsJson &&
+          other.audioUrlsJson == this.audioUrlsJson &&
+          other.sourceTextId == this.sourceTextId &&
+          other.contextSentence == this.contextSentence &&
+          other.isFavorite == this.isFavorite &&
+          other.repetitions == this.repetitions &&
+          other.intervalDays == this.intervalDays &&
+          other.easeFactor == this.easeFactor &&
+          other.nextReviewAt == this.nextReviewAt &&
+          other.lastReviewedAt == this.lastReviewedAt &&
+          other.correctCount == this.correctCount &&
+          other.incorrectCount == this.incorrectCount &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DictionaryWordsCompanion extends UpdateCompanion<DictionaryWord> {
+  final Value<int> id;
+  final Value<String> languageCode;
+  final Value<String> headword;
+  final Value<String> normalizedWord;
+  final Value<String?> partOfSpeech;
+  final Value<String?> ipa;
+  final Value<String> primaryDefinition;
+  final Value<String?> personalNote;
+  final Value<String?> wiktionaryEdition;
+  final Value<String?> sourceUrl;
+  final Value<String> sectionsJson;
+  final Value<String> audioUrlsJson;
+  final Value<int?> sourceTextId;
+  final Value<String?> contextSentence;
+  final Value<bool> isFavorite;
+  final Value<int> repetitions;
+  final Value<int> intervalDays;
+  final Value<double> easeFactor;
+  final Value<DateTime?> nextReviewAt;
+  final Value<DateTime?> lastReviewedAt;
+  final Value<int> correctCount;
+  final Value<int> incorrectCount;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const DictionaryWordsCompanion({
+    this.id = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.headword = const Value.absent(),
+    this.normalizedWord = const Value.absent(),
+    this.partOfSpeech = const Value.absent(),
+    this.ipa = const Value.absent(),
+    this.primaryDefinition = const Value.absent(),
+    this.personalNote = const Value.absent(),
+    this.wiktionaryEdition = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.sectionsJson = const Value.absent(),
+    this.audioUrlsJson = const Value.absent(),
+    this.sourceTextId = const Value.absent(),
+    this.contextSentence = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.repetitions = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.nextReviewAt = const Value.absent(),
+    this.lastReviewedAt = const Value.absent(),
+    this.correctCount = const Value.absent(),
+    this.incorrectCount = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  DictionaryWordsCompanion.insert({
+    this.id = const Value.absent(),
+    required String languageCode,
+    required String headword,
+    required String normalizedWord,
+    this.partOfSpeech = const Value.absent(),
+    this.ipa = const Value.absent(),
+    required String primaryDefinition,
+    this.personalNote = const Value.absent(),
+    this.wiktionaryEdition = const Value.absent(),
+    this.sourceUrl = const Value.absent(),
+    this.sectionsJson = const Value.absent(),
+    this.audioUrlsJson = const Value.absent(),
+    this.sourceTextId = const Value.absent(),
+    this.contextSentence = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.repetitions = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.nextReviewAt = const Value.absent(),
+    this.lastReviewedAt = const Value.absent(),
+    this.correctCount = const Value.absent(),
+    this.incorrectCount = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : languageCode = Value(languageCode),
+       headword = Value(headword),
+       normalizedWord = Value(normalizedWord),
+       primaryDefinition = Value(primaryDefinition);
+  static Insertable<DictionaryWord> custom({
+    Expression<int>? id,
+    Expression<String>? languageCode,
+    Expression<String>? headword,
+    Expression<String>? normalizedWord,
+    Expression<String>? partOfSpeech,
+    Expression<String>? ipa,
+    Expression<String>? primaryDefinition,
+    Expression<String>? personalNote,
+    Expression<String>? wiktionaryEdition,
+    Expression<String>? sourceUrl,
+    Expression<String>? sectionsJson,
+    Expression<String>? audioUrlsJson,
+    Expression<int>? sourceTextId,
+    Expression<String>? contextSentence,
+    Expression<bool>? isFavorite,
+    Expression<int>? repetitions,
+    Expression<int>? intervalDays,
+    Expression<double>? easeFactor,
+    Expression<DateTime>? nextReviewAt,
+    Expression<DateTime>? lastReviewedAt,
+    Expression<int>? correctCount,
+    Expression<int>? incorrectCount,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (languageCode != null) 'language_code': languageCode,
+      if (headword != null) 'headword': headword,
+      if (normalizedWord != null) 'normalized_word': normalizedWord,
+      if (partOfSpeech != null) 'part_of_speech': partOfSpeech,
+      if (ipa != null) 'ipa': ipa,
+      if (primaryDefinition != null) 'primary_definition': primaryDefinition,
+      if (personalNote != null) 'personal_note': personalNote,
+      if (wiktionaryEdition != null) 'wiktionary_edition': wiktionaryEdition,
+      if (sourceUrl != null) 'source_url': sourceUrl,
+      if (sectionsJson != null) 'sections_json': sectionsJson,
+      if (audioUrlsJson != null) 'audio_urls_json': audioUrlsJson,
+      if (sourceTextId != null) 'source_text_id': sourceTextId,
+      if (contextSentence != null) 'context_sentence': contextSentence,
+      if (isFavorite != null) 'is_favorite': isFavorite,
+      if (repetitions != null) 'repetitions': repetitions,
+      if (intervalDays != null) 'interval_days': intervalDays,
+      if (easeFactor != null) 'ease_factor': easeFactor,
+      if (nextReviewAt != null) 'next_review_at': nextReviewAt,
+      if (lastReviewedAt != null) 'last_reviewed_at': lastReviewedAt,
+      if (correctCount != null) 'correct_count': correctCount,
+      if (incorrectCount != null) 'incorrect_count': incorrectCount,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  DictionaryWordsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? languageCode,
+    Value<String>? headword,
+    Value<String>? normalizedWord,
+    Value<String?>? partOfSpeech,
+    Value<String?>? ipa,
+    Value<String>? primaryDefinition,
+    Value<String?>? personalNote,
+    Value<String?>? wiktionaryEdition,
+    Value<String?>? sourceUrl,
+    Value<String>? sectionsJson,
+    Value<String>? audioUrlsJson,
+    Value<int?>? sourceTextId,
+    Value<String?>? contextSentence,
+    Value<bool>? isFavorite,
+    Value<int>? repetitions,
+    Value<int>? intervalDays,
+    Value<double>? easeFactor,
+    Value<DateTime?>? nextReviewAt,
+    Value<DateTime?>? lastReviewedAt,
+    Value<int>? correctCount,
+    Value<int>? incorrectCount,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return DictionaryWordsCompanion(
+      id: id ?? this.id,
+      languageCode: languageCode ?? this.languageCode,
+      headword: headword ?? this.headword,
+      normalizedWord: normalizedWord ?? this.normalizedWord,
+      partOfSpeech: partOfSpeech ?? this.partOfSpeech,
+      ipa: ipa ?? this.ipa,
+      primaryDefinition: primaryDefinition ?? this.primaryDefinition,
+      personalNote: personalNote ?? this.personalNote,
+      wiktionaryEdition: wiktionaryEdition ?? this.wiktionaryEdition,
+      sourceUrl: sourceUrl ?? this.sourceUrl,
+      sectionsJson: sectionsJson ?? this.sectionsJson,
+      audioUrlsJson: audioUrlsJson ?? this.audioUrlsJson,
+      sourceTextId: sourceTextId ?? this.sourceTextId,
+      contextSentence: contextSentence ?? this.contextSentence,
+      isFavorite: isFavorite ?? this.isFavorite,
+      repetitions: repetitions ?? this.repetitions,
+      intervalDays: intervalDays ?? this.intervalDays,
+      easeFactor: easeFactor ?? this.easeFactor,
+      nextReviewAt: nextReviewAt ?? this.nextReviewAt,
+      lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
+      correctCount: correctCount ?? this.correctCount,
+      incorrectCount: incorrectCount ?? this.incorrectCount,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (headword.present) {
+      map['headword'] = Variable<String>(headword.value);
+    }
+    if (normalizedWord.present) {
+      map['normalized_word'] = Variable<String>(normalizedWord.value);
+    }
+    if (partOfSpeech.present) {
+      map['part_of_speech'] = Variable<String>(partOfSpeech.value);
+    }
+    if (ipa.present) {
+      map['ipa'] = Variable<String>(ipa.value);
+    }
+    if (primaryDefinition.present) {
+      map['primary_definition'] = Variable<String>(primaryDefinition.value);
+    }
+    if (personalNote.present) {
+      map['personal_note'] = Variable<String>(personalNote.value);
+    }
+    if (wiktionaryEdition.present) {
+      map['wiktionary_edition'] = Variable<String>(wiktionaryEdition.value);
+    }
+    if (sourceUrl.present) {
+      map['source_url'] = Variable<String>(sourceUrl.value);
+    }
+    if (sectionsJson.present) {
+      map['sections_json'] = Variable<String>(sectionsJson.value);
+    }
+    if (audioUrlsJson.present) {
+      map['audio_urls_json'] = Variable<String>(audioUrlsJson.value);
+    }
+    if (sourceTextId.present) {
+      map['source_text_id'] = Variable<int>(sourceTextId.value);
+    }
+    if (contextSentence.present) {
+      map['context_sentence'] = Variable<String>(contextSentence.value);
+    }
+    if (isFavorite.present) {
+      map['is_favorite'] = Variable<bool>(isFavorite.value);
+    }
+    if (repetitions.present) {
+      map['repetitions'] = Variable<int>(repetitions.value);
+    }
+    if (intervalDays.present) {
+      map['interval_days'] = Variable<int>(intervalDays.value);
+    }
+    if (easeFactor.present) {
+      map['ease_factor'] = Variable<double>(easeFactor.value);
+    }
+    if (nextReviewAt.present) {
+      map['next_review_at'] = Variable<DateTime>(nextReviewAt.value);
+    }
+    if (lastReviewedAt.present) {
+      map['last_reviewed_at'] = Variable<DateTime>(lastReviewedAt.value);
+    }
+    if (correctCount.present) {
+      map['correct_count'] = Variable<int>(correctCount.value);
+    }
+    if (incorrectCount.present) {
+      map['incorrect_count'] = Variable<int>(incorrectCount.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DictionaryWordsCompanion(')
+          ..write('id: $id, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('headword: $headword, ')
+          ..write('normalizedWord: $normalizedWord, ')
+          ..write('partOfSpeech: $partOfSpeech, ')
+          ..write('ipa: $ipa, ')
+          ..write('primaryDefinition: $primaryDefinition, ')
+          ..write('personalNote: $personalNote, ')
+          ..write('wiktionaryEdition: $wiktionaryEdition, ')
+          ..write('sourceUrl: $sourceUrl, ')
+          ..write('sectionsJson: $sectionsJson, ')
+          ..write('audioUrlsJson: $audioUrlsJson, ')
+          ..write('sourceTextId: $sourceTextId, ')
+          ..write('contextSentence: $contextSentence, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('repetitions: $repetitions, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('nextReviewAt: $nextReviewAt, ')
+          ..write('lastReviewedAt: $lastReviewedAt, ')
+          ..write('correctCount: $correctCount, ')
+          ..write('incorrectCount: $incorrectCount, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4565,6 +5922,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CollectionChaptersTable(this);
   late final $TestSessionsTable testSessions = $TestSessionsTable(this);
   late final $AttemptItemsTable attemptItems = $AttemptItemsTable(this);
+  late final $DictionaryWordsTable dictionaryWords = $DictionaryWordsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4576,6 +5936,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     collectionChapters,
     testSessions,
     attemptItems,
+    dictionaryWords,
   ];
 }
 
@@ -6665,6 +8026,603 @@ typedef $$AttemptItemsTableProcessedTableManager =
       AttemptItem,
       PrefetchHooks Function()
     >;
+typedef $$DictionaryWordsTableCreateCompanionBuilder =
+    DictionaryWordsCompanion Function({
+      Value<int> id,
+      required String languageCode,
+      required String headword,
+      required String normalizedWord,
+      Value<String?> partOfSpeech,
+      Value<String?> ipa,
+      required String primaryDefinition,
+      Value<String?> personalNote,
+      Value<String?> wiktionaryEdition,
+      Value<String?> sourceUrl,
+      Value<String> sectionsJson,
+      Value<String> audioUrlsJson,
+      Value<int?> sourceTextId,
+      Value<String?> contextSentence,
+      Value<bool> isFavorite,
+      Value<int> repetitions,
+      Value<int> intervalDays,
+      Value<double> easeFactor,
+      Value<DateTime?> nextReviewAt,
+      Value<DateTime?> lastReviewedAt,
+      Value<int> correctCount,
+      Value<int> incorrectCount,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$DictionaryWordsTableUpdateCompanionBuilder =
+    DictionaryWordsCompanion Function({
+      Value<int> id,
+      Value<String> languageCode,
+      Value<String> headword,
+      Value<String> normalizedWord,
+      Value<String?> partOfSpeech,
+      Value<String?> ipa,
+      Value<String> primaryDefinition,
+      Value<String?> personalNote,
+      Value<String?> wiktionaryEdition,
+      Value<String?> sourceUrl,
+      Value<String> sectionsJson,
+      Value<String> audioUrlsJson,
+      Value<int?> sourceTextId,
+      Value<String?> contextSentence,
+      Value<bool> isFavorite,
+      Value<int> repetitions,
+      Value<int> intervalDays,
+      Value<double> easeFactor,
+      Value<DateTime?> nextReviewAt,
+      Value<DateTime?> lastReviewedAt,
+      Value<int> correctCount,
+      Value<int> incorrectCount,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$DictionaryWordsTableFilterComposer
+    extends Composer<_$AppDatabase, $DictionaryWordsTable> {
+  $$DictionaryWordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get headword => $composableBuilder(
+    column: $table.headword,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalizedWord => $composableBuilder(
+    column: $table.normalizedWord,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ipa => $composableBuilder(
+    column: $table.ipa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get primaryDefinition => $composableBuilder(
+    column: $table.primaryDefinition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get personalNote => $composableBuilder(
+    column: $table.personalNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wiktionaryEdition => $composableBuilder(
+    column: $table.wiktionaryEdition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sectionsJson => $composableBuilder(
+    column: $table.sectionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audioUrlsJson => $composableBuilder(
+    column: $table.audioUrlsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourceTextId => $composableBuilder(
+    column: $table.sourceTextId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contextSentence => $composableBuilder(
+    column: $table.contextSentence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repetitions => $composableBuilder(
+    column: $table.repetitions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextReviewAt => $composableBuilder(
+    column: $table.nextReviewAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastReviewedAt => $composableBuilder(
+    column: $table.lastReviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctCount => $composableBuilder(
+    column: $table.correctCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get incorrectCount => $composableBuilder(
+    column: $table.incorrectCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DictionaryWordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DictionaryWordsTable> {
+  $$DictionaryWordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get headword => $composableBuilder(
+    column: $table.headword,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalizedWord => $composableBuilder(
+    column: $table.normalizedWord,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ipa => $composableBuilder(
+    column: $table.ipa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get primaryDefinition => $composableBuilder(
+    column: $table.primaryDefinition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get personalNote => $composableBuilder(
+    column: $table.personalNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wiktionaryEdition => $composableBuilder(
+    column: $table.wiktionaryEdition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUrl => $composableBuilder(
+    column: $table.sourceUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sectionsJson => $composableBuilder(
+    column: $table.sectionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audioUrlsJson => $composableBuilder(
+    column: $table.audioUrlsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sourceTextId => $composableBuilder(
+    column: $table.sourceTextId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contextSentence => $composableBuilder(
+    column: $table.contextSentence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repetitions => $composableBuilder(
+    column: $table.repetitions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextReviewAt => $composableBuilder(
+    column: $table.nextReviewAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastReviewedAt => $composableBuilder(
+    column: $table.lastReviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctCount => $composableBuilder(
+    column: $table.correctCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get incorrectCount => $composableBuilder(
+    column: $table.incorrectCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DictionaryWordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DictionaryWordsTable> {
+  $$DictionaryWordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get headword =>
+      $composableBuilder(column: $table.headword, builder: (column) => column);
+
+  GeneratedColumn<String> get normalizedWord => $composableBuilder(
+    column: $table.normalizedWord,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get partOfSpeech => $composableBuilder(
+    column: $table.partOfSpeech,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ipa =>
+      $composableBuilder(column: $table.ipa, builder: (column) => column);
+
+  GeneratedColumn<String> get primaryDefinition => $composableBuilder(
+    column: $table.primaryDefinition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get personalNote => $composableBuilder(
+    column: $table.personalNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get wiktionaryEdition => $composableBuilder(
+    column: $table.wiktionaryEdition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceUrl =>
+      $composableBuilder(column: $table.sourceUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get sectionsJson => $composableBuilder(
+    column: $table.sectionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get audioUrlsJson => $composableBuilder(
+    column: $table.audioUrlsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sourceTextId => $composableBuilder(
+    column: $table.sourceTextId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contextSentence => $composableBuilder(
+    column: $table.contextSentence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get repetitions => $composableBuilder(
+    column: $table.repetitions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get nextReviewAt => $composableBuilder(
+    column: $table.nextReviewAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastReviewedAt => $composableBuilder(
+    column: $table.lastReviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctCount => $composableBuilder(
+    column: $table.correctCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get incorrectCount => $composableBuilder(
+    column: $table.incorrectCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$DictionaryWordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DictionaryWordsTable,
+          DictionaryWord,
+          $$DictionaryWordsTableFilterComposer,
+          $$DictionaryWordsTableOrderingComposer,
+          $$DictionaryWordsTableAnnotationComposer,
+          $$DictionaryWordsTableCreateCompanionBuilder,
+          $$DictionaryWordsTableUpdateCompanionBuilder,
+          (
+            DictionaryWord,
+            BaseReferences<
+              _$AppDatabase,
+              $DictionaryWordsTable,
+              DictionaryWord
+            >,
+          ),
+          DictionaryWord,
+          PrefetchHooks Function()
+        > {
+  $$DictionaryWordsTableTableManager(
+    _$AppDatabase db,
+    $DictionaryWordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DictionaryWordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DictionaryWordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DictionaryWordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> languageCode = const Value.absent(),
+                Value<String> headword = const Value.absent(),
+                Value<String> normalizedWord = const Value.absent(),
+                Value<String?> partOfSpeech = const Value.absent(),
+                Value<String?> ipa = const Value.absent(),
+                Value<String> primaryDefinition = const Value.absent(),
+                Value<String?> personalNote = const Value.absent(),
+                Value<String?> wiktionaryEdition = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<String> sectionsJson = const Value.absent(),
+                Value<String> audioUrlsJson = const Value.absent(),
+                Value<int?> sourceTextId = const Value.absent(),
+                Value<String?> contextSentence = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<int> repetitions = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<DateTime?> nextReviewAt = const Value.absent(),
+                Value<DateTime?> lastReviewedAt = const Value.absent(),
+                Value<int> correctCount = const Value.absent(),
+                Value<int> incorrectCount = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => DictionaryWordsCompanion(
+                id: id,
+                languageCode: languageCode,
+                headword: headword,
+                normalizedWord: normalizedWord,
+                partOfSpeech: partOfSpeech,
+                ipa: ipa,
+                primaryDefinition: primaryDefinition,
+                personalNote: personalNote,
+                wiktionaryEdition: wiktionaryEdition,
+                sourceUrl: sourceUrl,
+                sectionsJson: sectionsJson,
+                audioUrlsJson: audioUrlsJson,
+                sourceTextId: sourceTextId,
+                contextSentence: contextSentence,
+                isFavorite: isFavorite,
+                repetitions: repetitions,
+                intervalDays: intervalDays,
+                easeFactor: easeFactor,
+                nextReviewAt: nextReviewAt,
+                lastReviewedAt: lastReviewedAt,
+                correctCount: correctCount,
+                incorrectCount: incorrectCount,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String languageCode,
+                required String headword,
+                required String normalizedWord,
+                Value<String?> partOfSpeech = const Value.absent(),
+                Value<String?> ipa = const Value.absent(),
+                required String primaryDefinition,
+                Value<String?> personalNote = const Value.absent(),
+                Value<String?> wiktionaryEdition = const Value.absent(),
+                Value<String?> sourceUrl = const Value.absent(),
+                Value<String> sectionsJson = const Value.absent(),
+                Value<String> audioUrlsJson = const Value.absent(),
+                Value<int?> sourceTextId = const Value.absent(),
+                Value<String?> contextSentence = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<int> repetitions = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<DateTime?> nextReviewAt = const Value.absent(),
+                Value<DateTime?> lastReviewedAt = const Value.absent(),
+                Value<int> correctCount = const Value.absent(),
+                Value<int> incorrectCount = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => DictionaryWordsCompanion.insert(
+                id: id,
+                languageCode: languageCode,
+                headword: headword,
+                normalizedWord: normalizedWord,
+                partOfSpeech: partOfSpeech,
+                ipa: ipa,
+                primaryDefinition: primaryDefinition,
+                personalNote: personalNote,
+                wiktionaryEdition: wiktionaryEdition,
+                sourceUrl: sourceUrl,
+                sectionsJson: sectionsJson,
+                audioUrlsJson: audioUrlsJson,
+                sourceTextId: sourceTextId,
+                contextSentence: contextSentence,
+                isFavorite: isFavorite,
+                repetitions: repetitions,
+                intervalDays: intervalDays,
+                easeFactor: easeFactor,
+                nextReviewAt: nextReviewAt,
+                lastReviewedAt: lastReviewedAt,
+                correctCount: correctCount,
+                incorrectCount: incorrectCount,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DictionaryWordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DictionaryWordsTable,
+      DictionaryWord,
+      $$DictionaryWordsTableFilterComposer,
+      $$DictionaryWordsTableOrderingComposer,
+      $$DictionaryWordsTableAnnotationComposer,
+      $$DictionaryWordsTableCreateCompanionBuilder,
+      $$DictionaryWordsTableUpdateCompanionBuilder,
+      (
+        DictionaryWord,
+        BaseReferences<_$AppDatabase, $DictionaryWordsTable, DictionaryWord>,
+      ),
+      DictionaryWord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6681,4 +8639,6 @@ class $AppDatabaseManager {
       $$TestSessionsTableTableManager(_db, _db.testSessions);
   $$AttemptItemsTableTableManager get attemptItems =>
       $$AttemptItemsTableTableManager(_db, _db.attemptItems);
+  $$DictionaryWordsTableTableManager get dictionaryWords =>
+      $$DictionaryWordsTableTableManager(_db, _db.dictionaryWords);
 }

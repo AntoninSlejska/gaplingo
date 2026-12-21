@@ -2131,6 +2131,611 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I confirm that I hold the rights to share this text or that it is published under a Creative Commons / open license.'**
   String get shareRightsConfirmationLabel;
+
+  /// No description provided for @navDictionary.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictionary'**
+  String get navDictionary;
+
+  /// No description provided for @dictionarySaveWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Dictionary'**
+  String get dictionarySaveWord;
+
+  /// No description provided for @dictionarySavedWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get dictionarySavedWord;
+
+  /// No description provided for @dictionaryWordSavedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{word}\" to your dictionary'**
+  String dictionaryWordSavedSnackbar(String word);
+
+  /// No description provided for @dictionaryWordRemovedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed \"{word}\" from your dictionary'**
+  String dictionaryWordRemovedSnackbar(String word);
+
+  /// No description provided for @dictionaryUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get dictionaryUndo;
+
+  /// No description provided for @dictionaryAddManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Manually'**
+  String get dictionaryAddManual;
+
+  /// No description provided for @dictionaryEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get dictionaryEditNote;
+
+  /// No description provided for @dictionaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictionary'**
+  String get dictionaryTitle;
+
+  /// No description provided for @dictionarySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search words, definitions, or notes...'**
+  String get dictionarySearchHint;
+
+  /// No description provided for @dictionaryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved words yet'**
+  String get dictionaryEmptyTitle;
+
+  /// No description provided for @dictionaryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any word while reading to save its Wiktionary definition offline, or add a word manually.'**
+  String get dictionaryEmptyBody;
+
+  /// No description provided for @dictionaryFilterEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No words match your filter'**
+  String get dictionaryFilterEmptyTitle;
+
+  /// No description provided for @dictionaryFilterEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another filter or clear your search query.'**
+  String get dictionaryFilterEmptyBody;
+
+  /// No description provided for @dictionaryAddWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Word'**
+  String get dictionaryAddWord;
+
+  /// No description provided for @dictionaryFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get dictionaryFilterAll;
+
+  /// No description provided for @dictionaryFilterDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get dictionaryFilterDue;
+
+  /// No description provided for @dictionaryFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get dictionaryFilterFavorites;
+
+  /// No description provided for @dictionaryFilterLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get dictionaryFilterLearning;
+
+  /// No description provided for @dictionaryFilterMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get dictionaryFilterMastered;
+
+  /// No description provided for @dictionarySortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get dictionarySortRecent;
+
+  /// No description provided for @dictionarySortDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due first'**
+  String get dictionarySortDue;
+
+  /// No description provided for @dictionarySortAlpha.
+  ///
+  /// In en, this message translates to:
+  /// **'Alphabetical'**
+  String get dictionarySortAlpha;
+
+  /// No description provided for @dictionaryStatsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get dictionaryStatsSaved;
+
+  /// No description provided for @dictionaryStatsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get dictionaryStatsDue;
+
+  /// No description provided for @dictionaryStatsMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get dictionaryStatsMastered;
+
+  /// No description provided for @dictionaryDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get dictionaryDueBadge;
+
+  /// No description provided for @dictionaryMasteryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get dictionaryMasteryNew;
+
+  /// No description provided for @dictionaryMasteryLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get dictionaryMasteryLearning;
+
+  /// No description provided for @dictionaryMasteryReviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewing'**
+  String get dictionaryMasteryReviewing;
+
+  /// No description provided for @dictionaryMasteryMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get dictionaryMasteryMastered;
+
+  /// No description provided for @dictionaryPersonalNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note'**
+  String get dictionaryPersonalNoteLabel;
+
+  /// No description provided for @dictionaryExampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get dictionaryExampleLabel;
+
+  /// No description provided for @dictionaryReviewStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Progress'**
+  String get dictionaryReviewStats;
+
+  /// No description provided for @dictionaryAccuracyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% accuracy ({correct}/{total})'**
+  String dictionaryAccuracyValue(int percent, int correct, int total);
+
+  /// No description provided for @dictionaryReviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String dictionaryReviewsCount(int count);
+
+  /// No description provided for @dictionaryNextReviewDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get dictionaryNextReviewDueNow;
+
+  /// No description provided for @dictionaryNextReviewInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Next in {days}d'**
+  String dictionaryNextReviewInDays(int days);
+
+  /// No description provided for @dictionaryDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete word?'**
+  String get dictionaryDeleteTitle;
+
+  /// No description provided for @dictionaryDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes \"{word}\" and its review history from your local dictionary.'**
+  String dictionaryDeleteBody(String word);
+
+  /// No description provided for @dictionaryEditWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit word'**
+  String get dictionaryEditWord;
+
+  /// No description provided for @dictionaryFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Word'**
+  String get dictionaryFormAddTitle;
+
+  /// No description provided for @dictionaryFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Word'**
+  String get dictionaryFormEditTitle;
+
+  /// No description provided for @dictionaryFormWordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Word or phrase'**
+  String get dictionaryFormWordLabel;
+
+  /// No description provided for @dictionaryFormWordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a word'**
+  String get dictionaryFormWordRequired;
+
+  /// No description provided for @dictionaryFormDefinitionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition'**
+  String get dictionaryFormDefinitionLabel;
+
+  /// No description provided for @dictionaryFormDefinitionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a definition'**
+  String get dictionaryFormDefinitionRequired;
+
+  /// No description provided for @dictionaryFormNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note or translation (optional)'**
+  String get dictionaryFormNoteLabel;
+
+  /// No description provided for @dictionaryFormPosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of speech (optional)'**
+  String get dictionaryFormPosLabel;
+
+  /// No description provided for @dictionaryFormIpaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation / IPA (optional)'**
+  String get dictionaryFormIpaLabel;
+
+  /// No description provided for @dictionaryFormExampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Example sentence (optional)'**
+  String get dictionaryFormExampleLabel;
+
+  /// No description provided for @dictionaryDuplicateWordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Another saved entry already uses this word.'**
+  String get dictionaryDuplicateWordError;
+
+  /// No description provided for @dictionaryWordUpdatedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Word updated'**
+  String get dictionaryWordUpdatedSnackbar;
+
+  /// No description provided for @dictionaryWordAddedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Word added to dictionary'**
+  String get dictionaryWordAddedSnackbar;
+
+  /// No description provided for @vocabPracticeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Words'**
+  String get vocabPracticeButton;
+
+  /// No description provided for @vocabPracticeSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Vocabulary'**
+  String get vocabPracticeSetupTitle;
+
+  /// No description provided for @vocabPracticeModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Mode'**
+  String get vocabPracticeModeLabel;
+
+  /// No description provided for @vocabPracticeModeFlashcards.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcards'**
+  String get vocabPracticeModeFlashcards;
+
+  /// No description provided for @vocabPracticeModeMultipleChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple Choice'**
+  String get vocabPracticeModeMultipleChoice;
+
+  /// No description provided for @vocabPracticeModeTypeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Type-in Recall'**
+  String get vocabPracticeModeTypeIn;
+
+  /// No description provided for @vocabPracticeNeedMoreWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Save at least 2 words in this language for Multiple Choice.'**
+  String get vocabPracticeNeedMoreWords;
+
+  /// No description provided for @vocabPracticeScopeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Words to Include'**
+  String get vocabPracticeScopeLabel;
+
+  /// No description provided for @vocabPracticeScopeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due ({count})'**
+  String vocabPracticeScopeDue(int count);
+
+  /// No description provided for @vocabPracticeScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String vocabPracticeScopeAll(int count);
+
+  /// No description provided for @vocabPracticeScopeFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites ({count})'**
+  String vocabPracticeScopeFavorites(int count);
+
+  /// No description provided for @vocabPracticeScopeLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning ({count})'**
+  String vocabPracticeScopeLearning(int count);
+
+  /// No description provided for @vocabPracticeDirectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get vocabPracticeDirectionLabel;
+
+  /// No description provided for @vocabPracticeDirWordToDef.
+  ///
+  /// In en, this message translates to:
+  /// **'Word to definition'**
+  String get vocabPracticeDirWordToDef;
+
+  /// No description provided for @vocabPracticeDirDefToWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition to word'**
+  String get vocabPracticeDirDefToWord;
+
+  /// No description provided for @vocabPracticeSessionSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Size'**
+  String get vocabPracticeSessionSizeLabel;
+
+  /// No description provided for @vocabPracticeSessionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get vocabPracticeSessionAll;
+
+  /// No description provided for @vocabPracticeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Practice'**
+  String get vocabPracticeStart;
+
+  /// No description provided for @vocabPracticeShowAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Answer'**
+  String get vocabPracticeShowAnswer;
+
+  /// No description provided for @vocabPracticeTapToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap card to reveal answer'**
+  String get vocabPracticeTapToReveal;
+
+  /// No description provided for @vocabPracticeRatingAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get vocabPracticeRatingAgain;
+
+  /// No description provided for @vocabPracticeRatingHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get vocabPracticeRatingHard;
+
+  /// No description provided for @vocabPracticeRatingGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get vocabPracticeRatingGood;
+
+  /// No description provided for @vocabPracticeRatingEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get vocabPracticeRatingEasy;
+
+  /// No description provided for @vocabPracticeIntervalNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get vocabPracticeIntervalNow;
+
+  /// No description provided for @vocabPracticeIntervalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String vocabPracticeIntervalDays(int days);
+
+  /// No description provided for @vocabPracticeTypeAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the word...'**
+  String get vocabPracticeTypeAnswerHint;
+
+  /// No description provided for @vocabPracticeRevealAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal'**
+  String get vocabPracticeRevealAnswer;
+
+  /// No description provided for @vocabPracticeCorrectFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get vocabPracticeCorrectFeedback;
+
+  /// No description provided for @vocabPracticeWrongFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {answer}'**
+  String vocabPracticeWrongFeedback(String answer);
+
+  /// No description provided for @vocabPracticeExitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave practice?'**
+  String get vocabPracticeExitTitle;
+
+  /// No description provided for @vocabPracticeExitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews completed so far have already been saved.'**
+  String get vocabPracticeExitBody;
+
+  /// No description provided for @vocabPracticeSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Complete'**
+  String get vocabPracticeSummaryTitle;
+
+  /// No description provided for @vocabPracticeSummaryAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get vocabPracticeSummaryAccuracy;
+
+  /// No description provided for @vocabPracticeSummaryReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get vocabPracticeSummaryReviewed;
+
+  /// No description provided for @vocabPracticeMissedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words to Review'**
+  String get vocabPracticeMissedWords;
+
+  /// No description provided for @vocabPracticeAllCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Every word answered correctly in this session.'**
+  String get vocabPracticeAllCorrect;
+
+  /// No description provided for @vocabPracticePracticeMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Missed Words'**
+  String get vocabPracticePracticeMissed;
+
+  /// No description provided for @vocabPracticePracticeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice Again'**
+  String get vocabPracticePracticeAgain;
+
+  /// No description provided for @vocabPracticeBackToDictionary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Dictionary'**
+  String get vocabPracticeBackToDictionary;
+
+  /// No description provided for @vocabPracticeNoWordsForFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No words match this practice selection.'**
+  String get vocabPracticeNoWordsForFilter;
+
+  /// No description provided for @vocabPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocabulary Practice'**
+  String get vocabPracticeTitle;
+
+  /// No description provided for @vocabPracticeRequeuedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Added back to the end of this session'**
+  String get vocabPracticeRequeuedNotice;
+
+  /// No description provided for @backupExportSuccessWithWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup exported ({texts} texts, {sessions} sessions, {words} words)'**
+  String backupExportSuccessWithWords(int texts, int sessions, int words);
+
+  /// No description provided for @backupImportSummaryWithWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {date}: {texts} texts, {sessions} completed sessions, and {words} dictionary words.'**
+  String backupImportSummaryWithWords(
+    String date,
+    int texts,
+    int sessions,
+    int words,
+  );
+
+  /// No description provided for @backupImportSuccessWithWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {texts} texts, {sessions} sessions, and {words} words'**
+  String backupImportSuccessWithWords(int texts, int sessions, int words);
 }
 
 class _AppLocalizationsDelegate

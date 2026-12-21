@@ -244,7 +244,7 @@ void main() {
     final exported =
         await sourceContainer.read(backupServiceProvider).exportBackupJson();
     final decoded = jsonDecode(exported.json) as Map<String, dynamic>;
-    expect(decoded['schemaVersion'], 2);
+    expect(decoded['schemaVersion'], 3);
     expect((decoded['collections'] as List).length, 1);
     expect((decoded['collectionChapters'] as List).length, 2);
 
@@ -329,6 +329,190 @@ void main() {
     expect(v1Result.textsImported, 1);
     final allTextsAfterV1 = await targetDb.getAllTexts();
     expect(allTextsAfterV1.any((t) => t.title == 'Legacy v1 Text'), isTrue);
+
+    sourceContainer.dispose();
+    targetContainer.dispose();
+    await sourceDb.close();
+    await targetDb.close();
+  });
+
+  test('BackupService exports/merges/replaces v3 dictionaryWords with sourceTextId remapping and accepts v2 backups',
+      () async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final sourcePrefs = await SharedPreferences.getInstance();
+    final sourceDb = AppDatabase(NativeDatabase.memory());
+    await sourceDb.upsertLanguage(
+      code: 'de',
+      nativeName: 'Deutsch',
+      englishName: 'German',
+    );
+    final sourceTextId = await sourceDb.insertUserText(
+      languageCode: 'de',
+      title: 'Waldgeschichte',
+      body: 'Der alte Wald war ruhig und voller Licht.',
+      cefrLevel: 'a2',
+      wordCount: 8,
+      sourceUrl: 'https://example.org/waldgeschichte',
+    );
+    final wordId = await sourceDb.saveDictionaryWordFromWiktionary(
+      languageCode: 'de',
+      headword: 'Wald',
+      primaryDefinition: 'Ein großes Gebiet mit vielen Bäumen.',
+      partOfSpeech: 'Substantiv',
+      ipa: '/valt/',
+      personalNote: 'Forest',
+      sourceTextId: sourceTextId,
+      contextSentence: 'Der alte Wald war ruhig.',
+    );
+    await sourceDb.toggleDictionaryWordFavorite(wordId);
+    final reviewedAt = DateTime.utc(2026, 6, 1, 10, 0);
+    await sourceDb.recordDictionaryWordReview(
+      wordId: wordId,
+      repetitions: 2,
+      intervalDays: 6,
+      easeFactor: 2.5,
+      nextReviewAt: reviewedAt.add(const Duration(days: 6)),
+      reviewedAt: reviewedAt,
+      wasCorrect: true,
+    );
+
+    final sourceContainer = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sourcePrefs),
+        appDatabaseProvider.overrideWithValue(sourceDb),
+      ],
+    );
+    final exported =
+        await sourceContainer.read(backupServiceProvider).exportBackupJson();
+    expect(exported.wordsCount, 1);
+
+    final decoded = jsonDecode(exported.json) as Map<String, dynamic>;
+    expect(decoded['schemaVersion'], 3);
+    expect((decoded['dictionaryWords'] as List).length, 1);
+
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final targetPrefs = await SharedPreferences.getInstance();
+    final targetDb = AppDatabase(NativeDatabase.memory());
+    final targetContainer = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(targetPrefs),
+        appDatabaseProvider.overrideWithValue(targetDb),
+      ],
+    );
+    final targetService = targetContainer.read(backupServiceProvider);
+
+    // Pre-populate a different local word to verify merge vs replace.
+    await targetDb.upsertManualDictionaryWord(
+      languageCode: 'de',
+      headword: 'Fluss',
+      primaryDefinition: 'Ein fließendes Gewässer.',
+    );
+
+    final preview = targetService.parseAndValidate(exported.json);
+    expect(preview.wordsCount, 1);
+
+    final merge1 = await targetService.restoreBackup(
+      preview: preview,
+      mode: BackupImportMode.merge,
+    );
+    expect(merge1.wordsImported, 1);
+    expect((await targetDb.getAllDictionaryWords()).length, 2);
+
+    final restoredWald = await targetDb.getDictionaryWordByKey(
+      languageCode: 'de',
+      normalizedWord: 'wald',
+    );
+    final restoredText = (await targetDb.getAllTexts()).single;
+    expect(restoredWald, isNotNull);
+    expect(restoredWald!.personalNote, 'Forest');
+    expect(restoredWald.isFavorite, isTrue);
+    expect(restoredWald.repetitions, 2);
+    expect(restoredWald.sourceTextId, restoredText.id);
+
+    // Repeated merge deduplicates.
+    final merge2 = await targetService.restoreBackup(
+      preview: preview,
+      mode: BackupImportMode.merge,
+    );
+    expect(merge2.wordsImported, 0);
+
+    // Replace wipes Fluss and restores only Wald.
+    final replaceRes = await targetService.restoreBackup(
+      preview: preview,
+      mode: BackupImportMode.replace,
+    );
+    expect(replaceRes.wordsImported, 1);
+    expect(
+      (await targetDb.getAllDictionaryWords()).map((w) => w.headword),
+      ['Wald'],
+    );
+
+    // Legacy v2 backup without dictionaryWords imports cleanly.
+    final v2Json = jsonEncode({
+      'app': 'GapLingo',
+      'schemaVersion': 2,
+      'exportedAt': DateTime.utc(2026, 2, 1).toIso8601String(),
+      'languages': [],
+      'collections': [],
+      'texts': [],
+      'collectionChapters': [],
+      'sessions': [],
+    });
+    final v2Preview = targetService.parseAndValidate(v2Json);
+    expect(v2Preview.wordsCount, 0);
+    final v2Res = await targetService.restoreBackup(
+      preview: v2Preview,
+      mode: BackupImportMode.merge,
+    );
+    expect(v2Res.wordsImported, 0);
+
+    // Crafted v3 backup sanitizes unsafe sourceUrl/audioUrls and clamps numeric fields.
+    final unsafeV3 = jsonEncode({
+      'app': 'GapLingo',
+      'schemaVersion': 3,
+      'exportedAt': DateTime.utc(2026, 3, 1).toIso8601String(),
+      'languages': [],
+      'collections': [],
+      'texts': [],
+      'collectionChapters': [],
+      'sessions': [],
+      'dictionaryWords': [
+        {
+          'languageCode': 'de',
+          'headword': 'Stern',
+          'normalizedWord': 'stern',
+          'primaryDefinition': 'A luminous celestial body.',
+          'sourceUrl': 'javascript:alert(1)',
+          'audioUrlsJson': jsonEncode([
+            'file:///etc/passwd',
+            'https://upload.wikimedia.org/stern.ogg',
+          ]),
+          'easeFactor': 0.2,
+          'correctCount': -5,
+          'incorrectCount': -1,
+          'isFavorite': 'yes',
+        },
+      ],
+    });
+    final unsafePreview = targetService.parseAndValidate(unsafeV3);
+    await targetService.restoreBackup(
+      preview: unsafePreview,
+      mode: BackupImportMode.merge,
+    );
+    final stern = await targetDb.getDictionaryWordByKey(
+      languageCode: 'de',
+      normalizedWord: 'stern',
+    );
+    expect(stern, isNotNull);
+    expect(stern!.sourceUrl, isNull);
+    expect(
+      jsonDecode(stern.audioUrlsJson),
+      ['https://upload.wikimedia.org/stern.ogg'],
+    );
+    expect(stern.easeFactor, 1.3);
+    expect(stern.correctCount, 0);
+    expect(stern.incorrectCount, 0);
+    expect(stern.isFavorite, isFalse);
 
     sourceContainer.dispose();
     targetContainer.dispose();

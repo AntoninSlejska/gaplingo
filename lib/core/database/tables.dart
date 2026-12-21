@@ -116,3 +116,39 @@ class AttemptItems extends Table {
   BoolColumn get usedHint => boolean().withDefault(const Constant(false))();
   IntColumn get attemptsCount => integer().withDefault(const Constant(1))();
 }
+
+@DataClassName('DictionaryWord')
+class DictionaryWords extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get languageCode => text().references(Languages, #code)();
+  TextColumn get headword => text()();
+  TextColumn get normalizedWord => text()();
+  TextColumn get partOfSpeech => text().nullable()();
+  TextColumn get ipa => text().nullable()();
+  TextColumn get primaryDefinition => text()();
+  TextColumn get personalNote => text().nullable()();
+  TextColumn get wiktionaryEdition => text().nullable()();
+  TextColumn get sourceUrl => text().nullable()();
+  TextColumn get sectionsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get audioUrlsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get sourceTextId =>
+      integer().nullable().references(Texts, #id, onDelete: KeyAction.setNull)();
+  TextColumn get contextSentence => text().nullable()();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  IntColumn get repetitions => integer().withDefault(const Constant(0))();
+  IntColumn get intervalDays => integer().withDefault(const Constant(0))();
+  RealColumn get easeFactor => real().withDefault(const Constant(2.5))();
+  DateTimeColumn get nextReviewAt => dateTime().nullable()();
+  DateTimeColumn get lastReviewedAt => dateTime().nullable()();
+  IntColumn get correctCount => integer().withDefault(const Constant(0))();
+  IntColumn get incorrectCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {languageCode, normalizedWord},
+      ];
+}
