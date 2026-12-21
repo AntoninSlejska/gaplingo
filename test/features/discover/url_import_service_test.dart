@@ -371,4 +371,61 @@ void main() {
       ),
     );
   });
+
+  test('UrlImportService fetches Wikisource URLs with percent-encoded non-ASCII titles',
+      () async {
+    String? requestedPage;
+    final dio = Dio()
+      ..httpClientAdapter = _UrlFakeAdapter((options) async {
+        expect(options.uri.host, 'en.wikisource.org');
+        expect(options.uri.path, '/w/api.php');
+        expect(options.uri.queryParameters['action'], 'parse');
+        requestedPage = options.uri.queryParameters['page'];
+        return _jsonBody({
+          'parse': {
+            'title': requestedPage,
+            'text': {
+              '*':
+                  '<div class="mw-parser-output"><p>We had now reached the summit of the loftiest crag, and for some minutes the old man seemed too exhausted to speak.</p></div>',
+            },
+          },
+        });
+      });
+
+    final wikisourcePacks = {
+      'en': const LanguagePack(
+        code: 'en',
+        nativeName: 'English',
+        englishName: 'English',
+        textDirection: 'ltr',
+        quickChars: [],
+        readabilityMetric: 'flesch',
+        abbreviations: [],
+        wordlists: {},
+        sources: [
+          LanguageSourceConfig(
+            id: 'wikisource',
+            name: 'Wikisource (EN)',
+            description: 'Public domain books',
+            license: 'Public Domain / CC BY-SA',
+            baseUrl: 'https://en.wikisource.org',
+            adapterType: 'mediawiki',
+            apiPath: '/w/api.php',
+            preferHtmlParse: true,
+          ),
+        ],
+      ),
+    };
+
+    final service = UrlImportService(dio: dio, packs: wikisourcePacks);
+    final chapter = await service.fetchArticleFromUrl(
+      rawUrl:
+          'https://en.wikisource.org/wiki/Tales_(Poe)/A_Descent_into_the_Maelstr%C3%B6m',
+      fallbackLanguageCode: 'en',
+    );
+
+    expect(requestedPage, 'Tales (Poe)/A Descent into the Maelström');
+    expect(chapter.title, 'Tales (Poe)/A Descent into the Maelström');
+    expect(chapter.body, contains('loftiest crag'));
+  });
 }

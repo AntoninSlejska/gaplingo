@@ -420,5 +420,94 @@ void main() {
       expect(results.single.title, 'AC/DC');
       expect(results.single.isCollection, isFalse);
     });
+
+    test('fetchByUrl handles percent-encoded non-ASCII, raw Unicode, and literal percent titles', () async {
+      const tocHtml = '''
+<div class="mw-parser-output">
+  <table>
+    <tr><td><a href="/wiki/Tales_(Poe)/The_Gold-Bug">The Gold-Bug</a></td><td>1</td></tr>
+    <tr><td><a href="/wiki/Tales_(Poe)/A_Descent_into_the_Maelstr%C3%B6m">A Descent into the Maelström</a></td><td>140</td></tr>
+  </table>
+</div>
+''';
+      final extractedChapters = TextCleaner.extractWikisourceChapters(
+        tocHtml,
+        pageTitle: 'Tales (Poe)',
+        baseUrl: 'https://en.wikisource.org',
+      );
+      expect(extractedChapters.length, 2);
+      expect(
+        extractedChapters[1].sourceUrl,
+        'https://en.wikisource.org/wiki/Tales_(Poe)/A_Descent_into_the_Maelstr%C3%B6m',
+      );
+
+      final requestedPages = <String?>[];
+      final dio = Dio();
+      dio.httpClientAdapter = _FakeMediaWikiHttpAdapter((options) {
+        final qp = options.queryParameters;
+        if (qp['action'] == 'parse') {
+          final page = qp['page'] as String?;
+          requestedPages.add(page);
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': page,
+                'text': {
+                  '*':
+                      '<div class="mw-parser-output"><p>We had now reached the summit of the loftiest crag, and for some minutes the old man seemed too exhausted to speak.</p></div>',
+                },
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString('{}', 404);
+      });
+
+      final adapter = MediaWikiSourceAdapter(
+        config: const LanguageSourceConfig(
+          id: 'wikisource',
+          name: 'Wikisource (EN)',
+          description: 'Public domain books',
+          license: 'Public Domain / CC BY-SA',
+          baseUrl: 'https://en.wikisource.org',
+          preferHtmlParse: true,
+        ),
+        languageCode: 'en',
+        dio: dio,
+      );
+
+      final encoded = await adapter.fetchByUrl(
+        languageCode: 'en',
+        sourceUrl: extractedChapters[1].sourceUrl,
+      );
+      expect(encoded.title, 'Tales (Poe)/A Descent into the Maelström');
+      expect(encoded.body, contains('loftiest crag'));
+
+      final rawUnicode = await adapter.fetchByUrl(
+        languageCode: 'en',
+        sourceUrl:
+            'https://en.wikisource.org/wiki/Tales_(Poe)/A_Descent_into_the_Maelström',
+      );
+      expect(rawUnicode.title, 'Tales (Poe)/A Descent into the Maelström');
+
+      final literalPercent = await adapter.fetchByUrl(
+        languageCode: 'en',
+        sourceUrl: 'https://en.wikisource.org/wiki/Tales_(Poe)/100%25_Pure',
+      );
+      expect(literalPercent.title, 'Tales (Poe)/100% Pure');
+
+      expect(
+        requestedPages,
+        [
+          'Tales (Poe)/A Descent into the Maelström',
+          'Tales (Poe)/A Descent into the Maelström',
+          'Tales (Poe)/100% Pure',
+        ],
+      );
+    });
   });
 }
