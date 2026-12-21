@@ -135,6 +135,7 @@
   "resultsYourAnswer": "Deine Antwort: {answer}",
   "resultsCorrectAnswer": "Richtig: {answer}",
   "resultsEmptyAnswer": "(leer)",
+  "resultsAttemptsCount": "In {count} Versuchen gelöst",
   "resultsRetry": "Übung wiederholen",
   "resultsTryAnother": "Andere Übung",
   "resultsBackToLibrary": "Zur Bibliothek",

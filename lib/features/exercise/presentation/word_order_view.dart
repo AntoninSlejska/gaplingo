@@ -35,6 +35,7 @@ class _WordOrderViewState extends State<WordOrderView> {
   int _hintsUsed = 0;
   bool _currentUsedHint = false;
   int _currentAttempts = 0;
+  String? _currentFirstWrongAnswer;
 
   final List<AttemptItemsCompanion> _recordedAttempts = [];
   int _firstTryCount = 0;
@@ -126,6 +127,7 @@ class _WordOrderViewState extends State<WordOrderView> {
     if (_currentSentenceCorrect != true && !isMatch) {
       setState(() {
         _currentAttempts++;
+        _currentFirstWrongAnswer ??= builtWords.join(' ');
         _currentSentenceCorrect = false;
       });
       return;
@@ -135,13 +137,16 @@ class _WordOrderViewState extends State<WordOrderView> {
     final firstOk = _currentAttempts == 1 && !_currentUsedHint && isMatch;
     if (firstOk) _firstTryCount++;
     if (isMatch) _finalCount++;
+    final recordedUserAnswer = isMatch
+        ? (_currentFirstWrongAnswer ?? builtWords.join(' '))
+        : builtWords.join(' ');
 
     _recordedAttempts.add(
       AttemptItemsCompanion.insert(
         sessionId: 0,
         itemIndex: _currentSentenceIdx,
         expectedAnswer: _sentence.expectedWords.join(' '),
-        userAnswer: builtWords.join(' '),
+        userAnswer: recordedUserAnswer,
         isCorrect: isMatch,
         usedHint: Value(_currentUsedHint),
         attemptsCount: Value(_currentAttempts),
@@ -166,6 +171,7 @@ class _WordOrderViewState extends State<WordOrderView> {
         _currentSentenceCorrect = null;
         _currentUsedHint = false;
         _currentAttempts = 0;
+        _currentFirstWrongAnswer = null;
       });
     }
   }

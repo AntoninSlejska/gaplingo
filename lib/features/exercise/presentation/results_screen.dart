@@ -10,7 +10,10 @@ import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/models/exercise_config.dart';
+import '../../../domain/models/exercise_model.dart';
+import '../../../domain/models/mistake_review.dart';
 import '../../../domain/nlp/text_chunker.dart';
+import '../../../domain/nlp/unicode_tokenizer.dart';
 import '../../../l10n/app_localizations.dart';
 
 class ResultsScreen extends ConsumerWidget {
@@ -35,6 +38,10 @@ class ResultsScreen extends ConsumerWidget {
     final paragraphsPerPart = ref.watch(
       appPreferencesProvider.select((s) => s.paragraphsPerPart),
     );
+    final fontScale = ref.watch(
+      appPreferencesProvider.select((s) => s.fontScale),
+    );
+    final packs = ref.watch(languagePacksProvider).valueOrNull ?? const {};
 
     return FutureBuilder<
         (TestSession?, List<AttemptItem>, TextEntry?, ChapterNavigationContext?)>(
@@ -75,6 +82,10 @@ class ResultsScreen extends ConsumerWidget {
             : 0;
         final mistakes =
             items.where((i) => !i.isCorrect || i.attemptsCount > 1).toList();
+        final payload =
+            MistakeReviewResolver.tryParsePayload(session.snapshotJson);
+        final abbreviations =
+            packs[session.languageCode]?.abbreviations ?? const <String>[];
 
         final partIndex = _parsePartIndex(session.snapshotJson);
         final effectiveParagraphsPerPart = textEntry?.defaultParagraphsPerPart ??
@@ -172,23 +183,14 @@ class ResultsScreen extends ConsumerWidget {
                   ),
                 )
               else
-                ...mistakes.map((m) {
-                  final ans = m.userAnswer.isEmpty
-                      ? l10n.resultsEmptyAnswer
-                      : m.userAnswer;
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: readingTheme.wrongBg,
-                        foregroundColor: readingTheme.wrongFg,
-                        child: Text('${m.itemIndex + 1}'),
-                      ),
-                      title: Text(l10n.resultsCorrectAnswer(m.expectedAnswer)),
-                      subtitle: Text(l10n.resultsYourAnswer(ans)),
-                    ),
-                  );
-                }),
+                ...mistakes.map(
+                  (m) => _MistakeReviewCard(
+                    attempt: m,
+                    payload: payload,
+                    abbreviations: abbreviations,
+                    fontScale: fontScale,
+                  ),
+                ),
               const SizedBox(height: 24),
               if (hasNextPart) ...[
                 FilledButton.icon(
@@ -338,6 +340,241 @@ class ResultsScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _MistakeReviewCard extends StatelessWidget {
+  const _MistakeReviewCard({
+    required this.attempt,
+    required this.payload,
+    required this.abbreviations,
+    required this.fontScale,
+  });
+
+  final AttemptItem attempt;
+  final ExercisePayload? payload;
+  final List<String> abbreviations;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final readingTheme = context.readingTheme;
+    final hasDistinctWrong = MistakeReviewResolver.hasDistinctWrongAnswer(
+      expectedAnswer: attempt.expectedAnswer,
+      userAnswer: attempt.userAnswer,
+      isCorrect: attempt.isCorrect,
+    );
+    final displayAnswer = attempt.userAnswer.trim().isEmpty
+        ? l10n.resultsEmptyAnswer
+        : attempt.userAnswer;
+
+    ClozeMistakeSentence? clozeSentence;
+    WordOrderMistakeReview? wordOrderReview;
+    switch (payload) {
+      case final ClozeExercise cloze:
+        clozeSentence = MistakeReviewResolver.resolveClozeSentence(
+          cloze,
+          attempt.itemIndex,
+          abbreviations: abbreviations,
+        );
+      case final WordOrderExercise wordOrder:
+        wordOrderReview = MistakeReviewResolver.resolveWordOrderReview(
+          wordOrder,
+          attempt.itemIndex,
+          attempt.userAnswer,
+        );
+      case ParagraphOrderExercise():
+      case SentenceOrderExercise():
+      case null:
+        break;
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 15,
+                  backgroundColor: readingTheme.wrongBg,
+                  foregroundColor: readingTheme.wrongFg,
+                  child: Text(
+                    '${attempt.itemIndex + 1}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.resultsCorrectAnswer(attempt.expectedAnswer),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: readingTheme.correctFg,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hasDistinctWrong
+                            ? l10n.resultsYourAnswer(displayAnswer)
+                            : l10n.resultsAttemptsCount(attempt.attemptsCount),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: hasDistinctWrong
+                              ? readingTheme.wrongFg
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (clozeSentence != null || wordOrderReview != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: readingTheme.paperBg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant
+                        .withValues(alpha: 0.55),
+                  ),
+                ),
+                child: clozeSentence != null
+                    ? _buildClozeSentence(context, clozeSentence)
+                    : _buildWordOrderSentence(context, wordOrderReview!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildClozeSentence(
+    BuildContext context,
+    ClozeMistakeSentence sentence,
+  ) {
+    final readingTheme = context.readingTheme;
+    final baseStyle = TextStyle(
+      fontSize: 15.5 * fontScale,
+      height: 1.65,
+      color: readingTheme.paperText,
+    );
+
+    return Text.rich(
+      TextSpan(
+        style: baseStyle,
+        children: [
+          if (sentence.beforeText.isNotEmpty) TextSpan(text: sentence.beforeText),
+          if (sentence.visiblePrefix.isNotEmpty)
+            TextSpan(text: sentence.visiblePrefix),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: _InlineAnswerBadge(
+              text: sentence.targetText,
+              bg: readingTheme.correctBg,
+              fg: readingTheme.correctFg,
+              fontSize: 14.5 * fontScale,
+              borderWidth: 1.5,
+            ),
+          ),
+          if (sentence.afterText.isNotEmpty) TextSpan(text: sentence.afterText),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWordOrderSentence(
+    BuildContext context,
+    WordOrderMistakeReview review,
+  ) {
+    final readingTheme = context.readingTheme;
+    final baseStyle = TextStyle(
+      fontSize: 15.5 * fontScale,
+      height: 1.65,
+      color: readingTheme.paperText,
+    );
+    final tokens = UnicodeTokenizer.tokenize(review.originalSentence);
+    final spans = <InlineSpan>[];
+    var wordIdx = 0;
+
+    for (final token in tokens) {
+      if (token.isWord) {
+        if (review.mismatchedIndices.contains(wordIdx)) {
+          spans.add(
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: _InlineAnswerBadge(
+                text: token.text,
+                bg: readingTheme.correctBg,
+                fg: readingTheme.correctFg,
+                fontSize: 14.5 * fontScale,
+                borderWidth: 1.0,
+              ),
+            ),
+          );
+        } else {
+          spans.add(TextSpan(text: token.text));
+        }
+        wordIdx++;
+      } else {
+        spans.add(TextSpan(text: token.text));
+      }
+    }
+
+    return Text.rich(TextSpan(style: baseStyle, children: spans));
+  }
+}
+
+class _InlineAnswerBadge extends StatelessWidget {
+  const _InlineAnswerBadge({
+    required this.text,
+    required this.bg,
+    required this.fg,
+    required this.fontSize,
+    this.borderWidth = 0,
+  });
+
+  final String text;
+  final Color bg;
+  final Color fg;
+  final double fontSize;
+  final double borderWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: borderWidth > 0 ? Border.all(color: fg, width: borderWidth) : null,
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: FontWeight.w600,
+          color: fg,
+        ),
+      ),
     );
   }
 }

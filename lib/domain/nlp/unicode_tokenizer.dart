@@ -149,4 +149,70 @@ class UnicodeTokenizer {
 
     return sentences;
   }
+
+  /// Splits [text] into sentence `(start, end)` ranges referencing offsets in
+  /// the raw [text] without modifying line endings or crossing paragraph breaks.
+  static List<({int start, int end})> splitSentencesWithOffsets(
+    String text, {
+    List<String> abbreviations = const [],
+  }) {
+    if (text.isEmpty) return const [];
+
+    final abbrSet = abbreviations.map((a) => a.toLowerCase()).toSet();
+    final boundaryRegex = RegExp(r'''([.!?]+)(["“”’'»\)\]]*)(\s+|$)''');
+    final leadingWrapper = RegExp(r'''^["“„«'\(\[]+''');
+    final ranges = <({int start, int end})>[];
+
+    for (final para in splitParagraphsWithOffsets(text)) {
+      final segment = text.substring(para.start, para.end);
+      var sentenceStart = 0;
+
+      for (final match in boundaryRegex.allMatches(segment)) {
+        final punct = match.group(1)!;
+        final endWithQuote =
+            match.start + punct.length + (match.group(2)?.length ?? 0);
+        final trimmed = _trimRange(
+          text,
+          para.start + sentenceStart,
+          para.start + endWithQuote,
+        );
+        if (trimmed == null) continue;
+
+        if (punct == '.') {
+          final candidate = text.substring(trimmed.start, trimmed.end);
+          final lastToken = candidate.split(RegExp(r'\s+')).last;
+          final cleanLast = lastToken.replaceFirst(leadingWrapper, '');
+          final lowerLast = cleanLast.toLowerCase();
+          if (abbrSet.contains(lowerLast) ||
+              _ordinalOrNumberEnd.hasMatch(cleanLast)) {
+            continue;
+          }
+        }
+
+        ranges.add(trimmed);
+        sentenceStart = match.end;
+      }
+
+      if (sentenceStart < segment.length) {
+        final tail = _trimRange(text, para.start + sentenceStart, para.end);
+        if (tail != null) {
+          ranges.add(tail);
+        }
+      }
+    }
+
+    return ranges;
+  }
+
+  static ({int start, int end})? _trimRange(String text, int start, int end) {
+    var s = start;
+    var e = end;
+    while (s < e && text.codeUnitAt(s) <= 0x20) {
+      s++;
+    }
+    while (e > s && text.codeUnitAt(e - 1) <= 0x20) {
+      e--;
+    }
+    return s < e ? (start: s, end: e) : null;
+  }
 }

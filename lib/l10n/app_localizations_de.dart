@@ -432,6 +432,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resultsEmptyAnswer => '(leer)';
 
   @override
+  String resultsAttemptsCount(int count) {
+    return 'In $count Versuchen gelöst';
+  }
+
+  @override
   String get resultsRetry => 'Übung wiederholen';
 
   @override

@@ -51,5 +51,41 @@ void main() {
       expect(sentences[0], contains('Dr. Müller'));
       expect(sentences[1], equals('Danach ging er heim.'));
     });
+
+    test('splitSentencesWithOffsets returns exact raw offsets across paragraphs and CRLF', () {
+      const text =
+          'Chapter 1\r\n\r\nMany years ago, I contracted an intimacy with a Mr. William Legrand. "Is it true?" he asked! Yes, it is.';
+      final ranges = UnicodeTokenizer.splitSentencesWithOffsets(
+        text,
+        abbreviations: ['Mr.'],
+      );
+      final sliced = ranges.map((r) => text.substring(r.start, r.end)).toList();
+      expect(sliced, [
+        'Chapter 1',
+        'Many years ago, I contracted an intimacy with a Mr. William Legrand.',
+        '"Is it true?"',
+        'he asked!',
+        'Yes, it is.',
+      ]);
+      for (final r in ranges) {
+        expect(r.start, greaterThanOrEqualTo(0));
+        expect(r.end, lessThanOrEqualTo(text.length));
+        expect(r.end, greaterThan(r.start));
+      }
+    });
+
+    test('splitSentencesWithOffsets preserves German abbreviations, ordinals, and closing quotes', () {
+      const text =
+          'Brüssel, 21.10.2014 – Dr. Müller sprach am 21. März ca. 10 Minuten, z.B. über „Fische.“ Danach ging er heim!';
+      final ranges = UnicodeTokenizer.splitSentencesWithOffsets(
+        text,
+        abbreviations: ['Dr.', 'ca.', 'z.B.'],
+      );
+      final sliced = ranges.map((r) => text.substring(r.start, r.end)).toList();
+      expect(sliced, [
+        'Brüssel, 21.10.2014 – Dr. Müller sprach am 21. März ca. 10 Minuten, z.B. über „Fische.“',
+        'Danach ging er heim!',
+      ]);
+    });
   });
 }

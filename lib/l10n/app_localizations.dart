@@ -860,6 +860,12 @@ abstract class AppLocalizations {
   /// **'(empty)'**
   String get resultsEmptyAnswer;
 
+  /// No description provided for @resultsAttemptsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {count} attempts'**
+  String resultsAttemptsCount(int count);
+
   /// No description provided for @resultsRetry.
   ///
   /// In en, this message translates to:

@@ -8,6 +8,7 @@ import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/exercise_model.dart';
 import '../../../domain/models/language_pack.dart';
+import '../../../domain/models/mistake_review.dart';
 import '../../../l10n/app_localizations.dart';
 import 'exercise_runner_screen.dart';
 
@@ -44,6 +45,7 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
   late final List<int> _attempts;
   late final List<bool> _usedHints;
   late final List<bool?> _firstTryCorrect;
+  late final List<String?> _firstWrongAnswers;
 
   // Tracks which wordBank index (if any) is placed into each blank
   late final List<int?> _placedBankIndex;
@@ -67,6 +69,7 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
     _attempts = List<int>.filled(count, 0);
     _usedHints = List<bool>.filled(count, false);
     _firstTryCorrect = List<bool?>.filled(count, null);
+    _firstWrongAnswers = List<String?>.filled(count, null);
     _placedBankIndex = List<int?>.filled(count, null);
     _rebuildWordRecognizers();
     _syncControllerToActiveBlank();
@@ -183,6 +186,9 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
 
       if (widget.config.instantFeedback) {
         _firstTryCorrect[blankIndex] ??= isMatch && !_usedHints[blankIndex];
+        if (!isMatch) {
+          _firstWrongAnswers[blankIndex] ??= normalizedAnswer;
+        }
         _states[blankIndex] = isMatch ? _BlankState.correct : _BlankState.wrong;
         if (isMatch) {
           _advanceToNextUnsolved(blankIndex);
@@ -232,6 +238,9 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
     setState(() {
       _usedHints[_activeBlankIndex] = true;
       _firstTryCorrect[_activeBlankIndex] ??= false;
+      if (_attempts[_activeBlankIndex] > 0) {
+        _attempts[_activeBlankIndex]++;
+      }
       _answers[_activeBlankIndex] = blank.expected;
       _states[_activeBlankIndex] = _BlankState.correct;
       if (widget.exercise.inputMode == ClozeInputMode.wordBank) {
@@ -266,6 +275,9 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
             caseSensitive: widget.config.caseSensitive,
           );
           _firstTryCorrect[i] ??= ok && !_usedHints[i];
+          if (!ok) {
+            _firstWrongAnswers[i] ??= _answers[i].trim();
+          }
           if (_attempts[i] == 0) _attempts[i] = 1;
           _states[i] = ok ? _BlankState.correct : _BlankState.wrong;
         }
@@ -300,15 +312,12 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       final expectedReport = blank.visiblePrefix.isNotEmpty
           ? '${blank.visiblePrefix}${blank.expected}'
           : blank.expected;
-      final userReport = blank.visiblePrefix.isEmpty || answer.isEmpty
-          ? answer
-          : (ExerciseGenerator.checkAnswer(
-                answer,
-                expectedReport,
-                caseSensitive: widget.config.caseSensitive,
-              )
-              ? answer
-              : '${blank.visiblePrefix}$answer');
+      final reportedRaw = isCorrect ? (_firstWrongAnswers[i] ?? answer) : answer;
+      final userReport = MistakeReviewResolver.formatClozeAnswerReport(
+        rawAnswer: reportedRaw,
+        blank: blank,
+        caseSensitive: widget.config.caseSensitive,
+      );
 
       items.add(
         AttemptItemsCompanion.insert(
@@ -684,9 +693,13 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       _submitAnswerForBlank(_activeBlankIndex, val);
     } else if (!widget.config.instantFeedback) {
       setState(() {
+        if (_states[_activeBlankIndex] == _BlankState.wrong) {
+          _attempts[_activeBlankIndex]++;
+        }
         _answers[_activeBlankIndex] = val;
         _states[_activeBlankIndex] =
             val.trim().isEmpty ? _BlankState.empty : _BlankState.pending;
+        _checkedAll = false;
       });
       _notifyProgress();
     }

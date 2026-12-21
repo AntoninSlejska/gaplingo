@@ -42,6 +42,7 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
   List<bool>? _checkResults;
   int _checkCount = 0;
   final Map<int, bool> _firstCheckCorrect = {};
+  final Map<int, String> _firstWrongAtPos = {};
 
   @override
   void initState() {
@@ -79,7 +80,11 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
     for (var pos = 0; pos < _currentOrder.length; pos++) {
       final ok = _currentOrder[pos] == pos;
       results.add(ok);
-      if (ok) correctCount++;
+      if (ok) {
+        correctCount++;
+      } else {
+        _firstWrongAtPos.putIfAbsent(pos, () => widget.items[_currentOrder[pos]]);
+      }
       _firstCheckCorrect.putIfAbsent(pos, () => ok);
     }
     setState(() => _checkResults = results);
@@ -98,17 +103,23 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
     for (var pos = 0; pos < total; pos++) {
       final actualIdx = _currentOrder[pos];
       final ok = actualIdx == pos;
+      final missedFirstTry = _firstCheckCorrect[pos] == false;
       if (_firstCheckCorrect[pos] == true) firstTry++;
       if (ok) finalCorrect++;
+      final recordedAnswer = ok && missedFirstTry
+          ? (_firstWrongAtPos[pos] ?? widget.items[actualIdx])
+          : widget.items[actualIdx];
+      final itemAttempts =
+          (!ok || missedFirstTry) ? (_checkCount == 0 ? 1 : _checkCount) : 1;
 
       attempts.add(
         AttemptItemsCompanion.insert(
           sessionId: 0,
           itemIndex: pos,
           expectedAnswer: widget.items[pos],
-          userAnswer: widget.items[actualIdx],
+          userAnswer: recordedAnswer,
           isCorrect: ok,
-          attemptsCount: Value(_checkCount == 0 ? 1 : _checkCount),
+          attemptsCount: Value(itemAttempts),
         ),
       );
     }
