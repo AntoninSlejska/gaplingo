@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importTitleField => 'Title';
 
   @override
+  String get importLanguageField => 'Article language';
+
+  @override
   String get importTitleRequired => 'Please enter a title';
 
   @override
@@ -716,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFromUrlTitle => 'Import from URL';
 
   @override
-  String get importFromUrlHint => 'https://en.wikipedia.org/wiki/...';
+  String get importFromUrlHint => 'https://example.org/article...';
 
   @override
   String get importFetchButton => 'Fetch';
@@ -732,6 +735,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importInvalidUrl => 'Enter a valid http:// or https:// URL.';
+
+  @override
+  String get importLegalDisclaimer =>
+      'Imported texts are stored locally on your device for personal study only. Only publicly accessible pages are supported. Please respect copyright and source licenses.';
+
+  @override
+  String get importPrivateUrlBlocked =>
+      'Local and private network addresses are blocked for security.';
+
+  @override
+  String get importPaywallOrLoginError =>
+      'This page appears to require a login or subscription. GapLingo only imports publicly accessible pages.';
+
+  @override
+  String get importCorsBlockedError =>
+      'This website blocks direct browser requests. Use the Bookmarklet or copy and paste the text below.';
+
+  @override
+  String get importUnsupportedContentError =>
+      'This URL did not return a supported HTML or plain-text page.';
+
+  @override
+  String get importResponseTooLargeError =>
+      'This page is too large to import (limit: 2 MB).';
+
+  @override
+  String get importEmptyContentError =>
+      'Could not find enough readable text on that page.';
+
+  @override
+  String get importDuplicateUrlError =>
+      'A text from this URL is already saved in your library.';
+
+  @override
+  String get importBookmarkletButton => 'Bookmarklet';
+
+  @override
+  String get importBookmarkletTitle => 'Web Bookmarklet';
+
+  @override
+  String get importBookmarkletDescription =>
+      'Send text from the current browser tab straight to GapLingo on this device using the URL hash fragment.';
+
+  @override
+  String get importBookmarkletSteps =>
+      '1. Copy the code below.\n2. Create a new browser bookmark and paste the code into its URL field.\n3. Open a public article (optionally select text) and click the bookmark.';
+
+  @override
+  String get importBookmarkletCopy => 'Copy Bookmarklet';
+
+  @override
+  String get importBookmarkletCopied => 'Bookmarklet code copied to clipboard';
+
+  @override
+  String get importBookmarkletInvalid =>
+      'Could not read the imported bookmarklet data.';
 
   @override
   String get settingsBackupSection => 'Backup & Restore';
@@ -1107,4 +1166,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareItemCount(int count) {
     return '$count texts';
   }
+
+  @override
+  String get shareRightsConfirmationLabel =>
+      'I confirm that I hold the rights to share this text or that it is published under a Creative Commons / open license.';
 }

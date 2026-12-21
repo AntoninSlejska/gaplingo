@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaplingo/domain/models/language_pack.dart';
+import 'package:gaplingo/features/discover/data/public_url_validator.dart';
 import 'package:gaplingo/features/discover/data/url_import_service.dart';
 
 class _UrlFakeAdapter implements HttpClientAdapter {
@@ -29,6 +30,20 @@ ResponseBody _jsonBody(Object payload) {
     200,
     headers: {
       Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+}
+
+ResponseBody _htmlBody(
+  String html, {
+  int status = 200,
+  String contentType = 'text/html; charset=utf-8',
+}) {
+  return ResponseBody.fromString(
+    html,
+    status,
+    headers: {
+      Headers.contentTypeHeader: [contentType],
     },
   );
 }
@@ -131,13 +146,229 @@ void main() {
       ),
       throwsFormatException,
     );
+  });
+
+  test('UrlImportService fetches generic public HTML article with attribution',
+      () async {
+    final dio = Dio()
+      ..httpClientAdapter = _UrlFakeAdapter((options) async {
+        expect(options.method, 'GET');
+        expect(options.extra['withCredentials'], isFalse);
+        return _htmlBody('''
+        <html lang="de">
+          <head>
+            <meta property="og:title" content="Lernen im Alltag">
+            <meta property="og:site_name" content="Beispielblog">
+            <meta name="author" content="Max Mustermann">
+          </head>
+          <body>
+            <article>
+              <p>Kurze Texte aus dem Alltag helfen dabei, neue Strukturen und Vokabeln sicher zu wiederholen.</p>
+              <p>Alle importierten Inhalte bleiben ausschließlich lokal auf deinem Gerät gespeichert.</p>
+            </article>
+          </body>
+        </html>
+        ''');
+      });
+
+    final service = UrlImportService(dio: dio, packs: packs);
+    final article = await service.fetchArticleFromUrl(
+      rawUrl: 'https://beispielblog.example/lernen-im-alltag',
+      fallbackLanguageCode: 'en',
+    );
+
+    expect(article.sourceId, 'web_url');
+    expect(article.sourceName, 'Beispielblog');
+    expect(article.sourceUrl, 'https://beispielblog.example/lernen-im-alltag');
+    expect(article.languageCode, 'de');
+    expect(article.title, 'Lernen im Alltag');
+    expect(article.author, 'Max Mustermann');
+    expect(article.license, UrlImportService.personalStudyLicense);
+    expect(article.body, contains('Kurze Texte aus dem Alltag'));
+  });
+
+  test('UrlImportService blocks private IPs, paywall HTTP statuses, and non-HTML MIME types',
+      () async {
+    final dio = Dio()
+      ..httpClientAdapter = _UrlFakeAdapter((options) async {
+        if (options.uri.path == '/paywall') {
+          return _htmlBody('<html><body>Login</body></html>', status: 403);
+        }
+        if (options.uri.path == '/payment') {
+          return _htmlBody('<html><body>Subscribe</body></html>', status: 402);
+        }
+        if (options.uri.path == '/doc.pdf') {
+          return _htmlBody('%PDF-1.4', contentType: 'application/pdf');
+        }
+        return _htmlBody('<html><body></body></html>');
+      });
+
+    final service = UrlImportService(dio: dio, packs: packs);
 
     await expectLater(
       () => service.fetchArticleFromUrl(
-        rawUrl: 'https://example.com/article',
+        rawUrl: 'http://127.0.0.1/internal',
         fallbackLanguageCode: 'en',
       ),
-      throwsUnsupportedError,
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.privateNetworkBlocked,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/paywall',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.paywallOrLoginRequired,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/payment',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.paywallOrLoginRequired,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/doc.pdf',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.unsupportedContentType,
+        ),
+      ),
+    );
+  });
+
+  test('UrlImportService validates redirects before connecting and enforces streaming byte cap',
+      () async {
+    final requestedHosts = <String>[];
+    final dio = Dio()
+      ..httpClientAdapter = _UrlFakeAdapter((options) async {
+        requestedHosts.add(options.uri.host);
+        if (options.uri.path == '/redirect-private') {
+          return ResponseBody.fromString(
+            '',
+            302,
+            headers: {
+              'location': ['http://127.0.0.1/secret'],
+            },
+          );
+        }
+        if (options.uri.path == '/redirect-login') {
+          return ResponseBody.fromString(
+            '',
+            302,
+            headers: {
+              'location': ['https://example.org/login'],
+            },
+          );
+        }
+        if (options.uri.path == '/huge') {
+          return _htmlBody('a' * (UrlImportService.maxHtmlBytes + 10));
+        }
+        if (options.uri.path == '/too-large-status') {
+          return _htmlBody('too large', status: 413);
+        }
+        if (options.uri.path == '/unsupported-status') {
+          return _htmlBody('bad type', status: 415);
+        }
+        return _htmlBody('<html><body></body></html>');
+      });
+
+    final service = UrlImportService(dio: dio, packs: packs);
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/redirect-private',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.privateNetworkBlocked,
+        ),
+      ),
+    );
+    expect(requestedHosts, isNot(contains('127.0.0.1')));
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/redirect-login',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.paywallOrLoginRequired,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/huge',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.responseTooLarge,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/too-large-status',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.responseTooLarge,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://example.org/unsupported-status',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.unsupportedContentType,
+        ),
+      ),
     );
   });
 }

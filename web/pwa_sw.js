@@ -204,6 +204,26 @@ self.addEventListener('fetch', (event) => {
   }
 
   const relativePath = url.pathname.slice(SCOPE_PATH.length);
+  if (relativePath === 'share-target' || relativePath === 'share-target/') {
+    const params = new URLSearchParams();
+    const sharedUrl = url.searchParams.get('url');
+    const sharedTitle = url.searchParams.get('title');
+    const sharedText = url.searchParams.get('text');
+    if (sharedUrl && sharedUrl.trim().length > 0) {
+      params.set('url', sharedUrl.trim());
+    }
+    if (sharedTitle && sharedTitle.trim().length > 0) {
+      params.set('title', sharedTitle.trim());
+    }
+    if (sharedText && sharedText.trim().length > 0) {
+      params.set('text', sharedText.trim());
+    }
+    params.set('autoFetch', '1');
+    const target = new URL('./#/import-text?' + params.toString(), SCOPE_URL).toString();
+    event.respondWith(Response.redirect(target, 303));
+    return;
+  }
+
   if (
     request.mode === 'navigate' ||
     relativePath === '' ||

@@ -73,13 +73,33 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         body: Center(child: CircularProgressIndicator()),
       ),
       error: (err, _) => Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          leading: BackButton(
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/library');
+              }
+            },
+          ),
+        ),
         body: Center(child: Text('$err')),
       ),
       data: (entry) {
         if (entry == null) {
           return Scaffold(
-            appBar: AppBar(),
+            appBar: AppBar(
+              leading: BackButton(
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/library');
+                  }
+                },
+              ),
+            ),
             body: const Center(child: Text('Text not found')),
           );
         }
@@ -118,6 +138,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           backgroundColor: readingTheme.paperBg,
           appBar: AppBar(
             backgroundColor: readingTheme.paperBg,
+            leading: BackButton(
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/library');
+                }
+              },
+            ),
             actions: [
               IconButton(
                 icon: Icon(
@@ -188,7 +217,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     );
                     if (confirm == true && context.mounted) {
                       await db.deleteText(entry.id);
-                      if (context.mounted) context.pop();
+                      if (context.mounted) {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/library');
+                        }
+                      }
                     }
                   },
                 ),

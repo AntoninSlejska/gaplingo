@@ -119,6 +119,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importTitleField => 'Titel';
 
   @override
+  String get importLanguageField => 'Sprache des Artikels';
+
+  @override
   String get importTitleRequired => 'Bitte gib einen Titel ein';
 
   @override
@@ -717,7 +720,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importFromUrlTitle => 'Von URL importieren';
 
   @override
-  String get importFromUrlHint => 'https://de.wikipedia.org/wiki/...';
+  String get importFromUrlHint => 'https://example.org/artikel...';
 
   @override
   String get importFetchButton => 'Laden';
@@ -735,6 +738,63 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importInvalidUrl =>
       'Bitte eine gültige http://- oder https://-URL eingeben.';
+
+  @override
+  String get importLegalDisclaimer =>
+      'Importierte Texte werden ausschließlich lokal auf deinem Gerät zum persönlichen Lernen gespeichert. Es werden nur öffentlich zugängliche Seiten unterstützt. Bitte respektiere Urheberrechte und Lizenzen.';
+
+  @override
+  String get importPrivateUrlBlocked =>
+      'Lokale und private Netzwerkadressen werden aus Sicherheitsgründen blockiert.';
+
+  @override
+  String get importPaywallOrLoginError =>
+      'Diese Seite erfordert offenbar ein Login oder Abonnement. GapLingo importiert nur öffentlich zugängliche Seiten.';
+
+  @override
+  String get importCorsBlockedError =>
+      'Diese Website blockiert direkte Browser-Abrufe. Nutze das Bookmarklet oder füge den Text unten direkt ein.';
+
+  @override
+  String get importUnsupportedContentError =>
+      'Diese URL liefert keine unterstützte HTML- oder Textseite.';
+
+  @override
+  String get importResponseTooLargeError =>
+      'Diese Seite ist zu groß für den Import (Limit: 2 MB).';
+
+  @override
+  String get importEmptyContentError =>
+      'Auf dieser Seite wurde nicht genügend lesbarer Text gefunden.';
+
+  @override
+  String get importDuplicateUrlError =>
+      'Ein Text von dieser URL ist bereits in deiner Bibliothek gespeichert.';
+
+  @override
+  String get importBookmarkletButton => 'Bookmarklet';
+
+  @override
+  String get importBookmarkletTitle => 'Web-Bookmarklet';
+
+  @override
+  String get importBookmarkletDescription =>
+      'Übertrage Text aus dem aktuellen Browser-Tab direkt über das URL-Fragment lokal an GapLingo.';
+
+  @override
+  String get importBookmarkletSteps =>
+      '1. Kopiere den Code unten.\n2. Lege ein neues Browser-Lesezeichen an und füge den Code als URL ein.\n3. Öffne einen öffentlichen Artikel (optional Text markieren) und klicke auf das Lesezeichen.';
+
+  @override
+  String get importBookmarkletCopy => 'Bookmarklet kopieren';
+
+  @override
+  String get importBookmarkletCopied =>
+      'Bookmarklet-Code in die Zwischenablage kopiert';
+
+  @override
+  String get importBookmarkletInvalid =>
+      'Die importierten Bookmarklet-Daten konnten nicht gelesen werden.';
 
   @override
   String get settingsBackupSection => 'Sicherung & Wiederherstellung';
@@ -1114,4 +1174,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String shareItemCount(int count) {
     return '$count Texte';
   }
+
+  @override
+  String get shareRightsConfirmationLabel =>
+      'Ich bestätige, dass ich die Rechte zum Teilen dieses Textes besitze oder er unter einer Creative-Commons- bzw. offenen Lizenz steht.';
 }

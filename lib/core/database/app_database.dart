@@ -315,12 +315,19 @@ class AppDatabase extends _$AppDatabase {
     required int wordCount,
     String? sourceName,
     String? sourceUrl,
+    String? author,
+    String? license,
   }) {
     final cleanUrl =
         (sourceUrl != null && sourceUrl.trim().isNotEmpty) ? sourceUrl.trim() : null;
     final cleanSource = (sourceName != null && sourceName.trim().isNotEmpty)
         ? sourceName.trim()
         : 'Personal Text';
+    final cleanAuthor =
+        (author != null && author.trim().isNotEmpty) ? author.trim() : null;
+    final cleanLicense = (license != null && license.trim().isNotEmpty)
+        ? license.trim()
+        : 'Private / Local';
     return into(texts).insert(
       TextsCompanion.insert(
         languageCode: languageCode,
@@ -331,9 +338,24 @@ class AppDatabase extends _$AppDatabase {
         sourceType: 'user',
         sourceName: cleanSource,
         sourceUrl: Value(cleanUrl),
-        license: 'Private / Local',
+        author: Value(cleanAuthor),
+        license: cleanLicense,
       ),
     );
+  }
+
+  Future<int?> findTextIdBySourceUrl({
+    required String languageCode,
+    required String sourceUrl,
+  }) async {
+    final cleanUrl = sourceUrl.trim();
+    if (cleanUrl.isEmpty) return null;
+    final existing = await (select(texts)
+          ..where(
+            (t) => t.languageCode.equals(languageCode) & t.sourceUrl.equals(cleanUrl),
+          ))
+        .getSingleOrNull();
+    return existing?.id;
   }
 
   Future<void> toggleFavorite(int textId) async {

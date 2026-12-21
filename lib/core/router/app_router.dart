@@ -38,7 +38,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         return hasOnboarded ? '/library' : '/onboarding';
       }
       if (!hasOnboarded && location != '/onboarding' && location != '/share') {
-        return '/onboarding';
+        final params = state.uri.queryParameters;
+        final isIncomingImport = location == '/import-text' &&
+            ((params['url']?.trim().isNotEmpty ?? false) ||
+                (params['text']?.trim().isNotEmpty ?? false) ||
+                (params['b']?.trim().isNotEmpty ?? false));
+        if (!isIncomingImport) {
+          return '/onboarding';
+        }
       }
       if (hasOnboarded && location == '/onboarding') {
         return '/library';
@@ -92,10 +99,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/import-text',
         builder: (context, state) {
-          final collectionId = int.tryParse(
-            state.uri.queryParameters['collectionId'] ?? '',
+          final params = state.uri.queryParameters;
+          final collectionId = int.tryParse(params['collectionId'] ?? '');
+          final autoFetchRaw = params['autoFetch']?.toLowerCase();
+          return ImportTextScreen(
+            initialCollectionId: collectionId,
+            initialUrl: params['url'],
+            initialTitle: params['title'],
+            initialBody: params['text'],
+            bookmarkletPayload: params['b'],
+            autoFetch: autoFetchRaw == '1' || autoFetchRaw == 'true',
           );
-          return ImportTextScreen(initialCollectionId: collectionId);
         },
       ),
       GoRoute(

@@ -13,12 +13,16 @@ class SourceAttributionFooter extends StatelessWidget {
     required this.sourceName,
     required this.license,
     this.sourceUrl,
+    this.sourceTitle,
+    this.compact = false,
     this.onLaunchUrl,
   });
 
   final String sourceName;
   final String license;
   final String? sourceUrl;
+  final String? sourceTitle;
+  final bool compact;
 
   /// Optional override for launching external links, primarily for testing.
   final Future<bool> Function(Uri uri)? onLaunchUrl;
@@ -66,6 +70,83 @@ class SourceAttributionFooter extends StatelessWidget {
     final readingTheme = context.readingTheme;
     final externalUri = parseExternalHttpUri(sourceUrl);
     final displayUrl = externalUri?.toString();
+
+    if (compact) {
+      final cleanTitle = sourceTitle?.trim() ?? '';
+      final cleanSource = sourceName.trim();
+      final metaLabel = (cleanTitle.isNotEmpty && cleanSource.isNotEmpty)
+          ? '$cleanTitle · $cleanSource'
+          : (cleanTitle.isNotEmpty ? cleanTitle : cleanSource);
+
+      return SelectionArea(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (metaLabel.isNotEmpty)
+                    Text(
+                      metaLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: readingTheme.paperMuted,
+                      ),
+                    ),
+                  if (externalUri != null && displayUrl != null)
+                    Tooltip(
+                      message: l10n.sourceOpenLink,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(4),
+                        onTap: () => _openExternalUrl(context, externalUri),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                displayUrl,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.open_in_new_rounded,
+                              size: 12,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (externalUri != null && displayUrl != null)
+              IconButton(
+                tooltip: l10n.sourceCopyLink,
+                icon: Icon(
+                  Icons.copy_rounded,
+                  size: 15,
+                  color: readingTheme.paperMuted,
+                ),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                padding: const EdgeInsets.all(4),
+                onPressed: () => _copyUrl(context, displayUrl, l10n),
+              ),
+          ],
+        ),
+      );
+    }
 
     return SelectionArea(
       child: Column(

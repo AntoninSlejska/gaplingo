@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/nlp/text_chunker.dart';
 import '../../../l10n/app_localizations.dart';
@@ -323,6 +324,16 @@ class ResultsScreen extends ConsumerWidget {
                 onPressed: () => context.go('/library'),
                 child: Text(l10n.resultsBackToLibrary),
               ),
+              if (textEntry != null) ...[
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 8),
+                SourceAttributionFooter(
+                  sourceName: textEntry.sourceName,
+                  license: textEntry.license,
+                  sourceUrl: textEntry.sourceUrl,
+                ),
+              ],
             ],
           ),
         );

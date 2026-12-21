@@ -120,4 +120,32 @@ void main() {
     expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
     expect(find.byIcon(Icons.copy_rounded), findsNothing);
   });
+
+  testWidgets('compact mode displays source title and clickable URL',
+      (tester) async {
+    Uri? launchedUri;
+    const url = 'https://example.org/story';
+
+    await tester.pumpWidget(
+      _wrapWithApp(
+        SourceAttributionFooter(
+          compact: true,
+          sourceTitle: 'Sample Story',
+          sourceName: 'Example Org',
+          license: 'Personal Study (Imported URL)',
+          sourceUrl: url,
+          onLaunchUrl: (uri) async {
+            launchedUri = uri;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sample Story · Example Org'), findsOneWidget);
+    await tester.tap(find.text(url));
+    await tester.pump();
+    expect(launchedUri, Uri.parse(url));
+  });
 }

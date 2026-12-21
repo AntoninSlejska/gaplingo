@@ -9,6 +9,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/exercise_model.dart';
@@ -333,56 +334,97 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                     ),
                     onWordTap: _lookupWord,
                   ),
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  SourceAttributionFooter(
+                    sourceName: _textEntry!.sourceName,
+                    license: _textEntry!.license,
+                    sourceUrl: _textEntry!.sourceUrl,
+                  ),
                 ],
               )
-            : switch (_payload!) {
-                final ClozeExercise cloze => ClozeExerciseView(
-                    exercise: cloze,
-                    pack: _pack!,
-                    config: widget.config,
-                    fontScale: fontScale,
-                    onWordTap: _lookupWord,
-                    onProgressChanged: (done) {
-                      if (done != _progressDone) {
-                        setState(() => _progressDone = done);
-                      }
+            : Column(
+                children: [
+                  Expanded(
+                    child: switch (_payload!) {
+                      final ClozeExercise cloze => ClozeExerciseView(
+                          exercise: cloze,
+                          pack: _pack!,
+                          config: widget.config,
+                          fontScale: fontScale,
+                          onWordTap: _lookupWord,
+                          onProgressChanged: (done) {
+                            if (done != _progressDone) {
+                              setState(() => _progressDone = done);
+                            }
+                          },
+                          onComplete: _handleComplete,
+                        ),
+                      final ParagraphOrderExercise para => ParagraphOrderView(
+                          exercise: para,
+                          fontScale: fontScale,
+                          onWordTap: _lookupWord,
+                          onProgressChanged: (done) {
+                            if (done != _progressDone) {
+                              setState(() => _progressDone = done);
+                            }
+                          },
+                          onComplete: _handleComplete,
+                        ),
+                      final SentenceOrderExercise sent => SentenceOrderView(
+                          exercise: sent,
+                          fontScale: fontScale,
+                          onWordTap: _lookupWord,
+                          onProgressChanged: (done) {
+                            if (done != _progressDone) {
+                              setState(() => _progressDone = done);
+                            }
+                          },
+                          onComplete: _handleComplete,
+                        ),
+                      final WordOrderExercise words => WordOrderView(
+                          exercise: words,
+                          fontScale: fontScale,
+                          onWordTap: _lookupWord,
+                          onProgressChanged: (done) {
+                            if (done != _progressDone) {
+                              setState(() => _progressDone = done);
+                            }
+                          },
+                          onComplete: _handleComplete,
+                        ),
                     },
-                    onComplete: _handleComplete,
                   ),
-                final ParagraphOrderExercise para => ParagraphOrderView(
-                    exercise: para,
-                    fontScale: fontScale,
-                    onWordTap: _lookupWord,
-                    onProgressChanged: (done) {
-                      if (done != _progressDone) {
-                        setState(() => _progressDone = done);
-                      }
-                    },
-                    onComplete: _handleComplete,
-                  ),
-                final SentenceOrderExercise sent => SentenceOrderView(
-                    exercise: sent,
-                    fontScale: fontScale,
-                    onWordTap: _lookupWord,
-                    onProgressChanged: (done) {
-                      if (done != _progressDone) {
-                        setState(() => _progressDone = done);
-                      }
-                    },
-                    onComplete: _handleComplete,
-                  ),
-                final WordOrderExercise words => WordOrderView(
-                    exercise: words,
-                    fontScale: fontScale,
-                    onWordTap: _lookupWord,
-                    onProgressChanged: (done) {
-                      if (done != _progressDone) {
-                        setState(() => _progressDone = done);
-                      }
-                    },
-                    onComplete: _handleComplete,
-                  ),
-              },
+                  if ((_textEntry!.sourceUrl?.trim().isNotEmpty ?? false) ||
+                      _textEntry!.sourceName.trim().isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: readingTheme.paperBg,
+                        border: Border(
+                          top: BorderSide(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .outlineVariant
+                                .withValues(alpha: 0.6),
+                          ),
+                        ),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                      child: SafeArea(
+                        top: false,
+                        child: SourceAttributionFooter(
+                          compact: true,
+                          sourceTitle: _textEntry!.title,
+                          sourceName: _textEntry!.sourceName,
+                          license: _textEntry!.license,
+                          sourceUrl: _textEntry!.sourceUrl,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
       ),
     );
   }

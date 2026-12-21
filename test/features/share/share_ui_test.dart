@@ -10,6 +10,7 @@ import 'package:gaplingo/features/exercise/presentation/exercise_runner_screen.d
 import 'package:gaplingo/features/share/data/gist_share_service.dart';
 import 'package:gaplingo/features/share/domain/share_payload.dart';
 import 'package:gaplingo/features/share/presentation/import_share_dialog.dart';
+import 'package:gaplingo/features/share/presentation/share_collection_sheet.dart';
 import 'package:gaplingo/features/share/presentation/share_exercise_sheet.dart';
 import 'package:gaplingo/features/share/presentation/share_import_screen.dart';
 import 'package:gaplingo/l10n/app_localizations.dart';
@@ -201,6 +202,8 @@ void main() {
       body: 'Der Mann geht durch den Park.',
       cefrLevel: 'a1',
       wordCount: 6,
+      sourceName: 'Example Site',
+      sourceUrl: 'https://example.org/root-exercise',
     );
 
     const germanPack = LanguagePack(
@@ -259,6 +262,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Root Exercise'), findsOneWidget);
+    expect(find.text('https://example.org/root-exercise'), findsOneWidget);
     expect(router.canPop(), isFalse);
 
     await tester.tap(find.byIcon(Icons.close));
@@ -305,5 +309,65 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('Copy Share Link'), findsOneWidget);
+
+    final copyButton = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Copy Share Link'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(copyButton.onPressed, isNull);
+
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pumpAndSettle();
+
+    final enabledCopyButton = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text('Copy Share Link'),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(enabledCopyButton.onPressed, isNotNull);
+  });
+
+  testWidgets('ShareCollectionSheet gates sharing until rights checkbox is checked',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ShareCollectionSheet(
+              collectionId: 1,
+              title: 'Sample Collection',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final publishFinder = find.ancestor(
+      of: find.text('Create GitHub Gist'),
+      matching: find.byType(FilledButton),
+    );
+    final jsonFinder = find.ancestor(
+      of: find.text('Copy Collection JSON'),
+      matching: find.byType(OutlinedButton),
+    );
+
+    expect(tester.widget<FilledButton>(publishFinder).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(jsonFinder).onPressed, isNull);
+
+    await tester.tap(find.byType(CheckboxListTile).last);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<FilledButton>(publishFinder).onPressed, isNotNull);
+    expect(tester.widget<OutlinedButton>(jsonFinder).onPressed, isNotNull);
   });
 }

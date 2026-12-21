@@ -47,6 +47,31 @@
 <body>
   <script>
     (function () {
+      try {
+        var path = window.location.pathname || '';
+        var search = new URLSearchParams(window.location.search || '');
+        var hasShareParam =
+          search.has('url') || search.has('text') || search.has('title');
+        var isShareTarget =
+          path.endsWith('/share-target') || path.endsWith('/share-target/');
+        if (isShareTarget || (hasShareParam && !window.location.hash)) {
+          var nextParams = new URLSearchParams();
+          ['url', 'title', 'text'].forEach(function (key) {
+            var val = search.get(key);
+            if (val && val.trim().length > 0) {
+              nextParams.set(key, val.trim());
+            }
+          });
+          if (nextParams.has('url') || nextParams.has('text')) {
+            nextParams.set('autoFetch', '1');
+            var base = new URL('./', document.baseURI || window.location.origin + '/').href;
+            var target = base + '#/import-text?' + nextParams.toString();
+            window.history.replaceState(null, '', target);
+          }
+        }
+      } catch (_) {
+        // Ignore history rewrite failures on restricted environments.
+      }
       window.__GAPLINGO_BUILD_ID__ = {{flutter_service_worker_version}};
       var buildId = typeof window.__GAPLINGO_BUILD_ID__ === 'string' &&
         window.__GAPLINGO_BUILD_ID__.length > 0
