@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/exercise_model.dart';
+import '../../../domain/models/exercise_progress.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../domain/models/mistake_review.dart';
 import '../../../l10n/app_localizations.dart';
@@ -24,6 +25,8 @@ class ClozeExerciseView extends StatefulWidget {
     required this.onWordTap,
     required this.onProgressChanged,
     required this.onComplete,
+    this.initialProgress,
+    this.onProgressSnapshotChanged,
   });
 
   final ClozeExercise exercise;
@@ -33,6 +36,8 @@ class ClozeExerciseView extends StatefulWidget {
   final ValueChanged<String> onWordTap;
   final ValueChanged<int> onProgressChanged;
   final ValueChanged<ExerciseSubmission> onComplete;
+  final ClozeProgressSnapshot? initialProgress;
+  final ValueChanged<ClozeProgressSnapshot>? onProgressSnapshotChanged;
 
   @override
   State<ClozeExerciseView> createState() => _ClozeExerciseViewState();
@@ -64,13 +69,36 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
     _tokenToBlankIndex = {
       for (final b in widget.exercise.blanks) b.tokenIndex: b.index,
     };
-    _answers = List<String>.filled(count, '');
-    _states = List<_BlankState>.filled(count, _BlankState.empty);
-    _attempts = List<int>.filled(count, 0);
-    _usedHints = List<bool>.filled(count, false);
-    _firstTryCorrect = List<bool?>.filled(count, null);
-    _firstWrongAnswers = List<String?>.filled(count, null);
-    _placedBankIndex = List<int?>.filled(count, null);
+    final initial = widget.initialProgress;
+    if (initial != null && count > 0 && initial.matchesLength(count)) {
+      final bankLen = widget.exercise.wordBank.length;
+      _answers = List<String>.from(initial.answers);
+      _states = initial.states
+          .map(
+            (name) => _BlankState.values.firstWhere(
+              (s) => s.name == name,
+              orElse: () => _BlankState.empty,
+            ),
+          )
+          .toList();
+      _attempts = List<int>.from(initial.attempts);
+      _usedHints = List<bool>.from(initial.usedHints);
+      _firstTryCorrect = List<bool?>.from(initial.firstTryCorrect);
+      _firstWrongAnswers = List<String?>.from(initial.firstWrongAnswers);
+      _placedBankIndex = initial.placedBankIndex
+          .map((idx) => (idx != null && idx >= 0 && idx < bankLen) ? idx : null)
+          .toList();
+      _activeBlankIndex = initial.activeBlankIndex.clamp(0, count - 1);
+      _checkedAll = initial.checkedAll;
+    } else {
+      _answers = List<String>.filled(count, '');
+      _states = List<_BlankState>.filled(count, _BlankState.empty);
+      _attempts = List<int>.filled(count, 0);
+      _usedHints = List<bool>.filled(count, false);
+      _firstTryCorrect = List<bool?>.filled(count, null);
+      _firstWrongAnswers = List<String?>.filled(count, null);
+      _placedBankIndex = List<int?>.filled(count, null);
+    }
     _rebuildWordRecognizers();
     _syncControllerToActiveBlank();
   }
@@ -123,6 +151,7 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       _activeBlankIndex = index;
       _syncControllerToActiveBlank();
     });
+    _emitSnapshot();
     if (widget.exercise.inputMode == ClozeInputMode.typeIn) {
       _focusNode.requestFocus();
     }
@@ -231,6 +260,30 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
         ? _states.where((s) => s == _BlankState.correct).length
         : _answers.where((a) => a.trim().isNotEmpty).length;
     widget.onProgressChanged(doneCount);
+    _emitSnapshot(doneCount: doneCount);
+  }
+
+  void _emitSnapshot({int? doneCount}) {
+    final callback = widget.onProgressSnapshotChanged;
+    if (callback == null) return;
+    final resolvedDone = doneCount ??
+        (widget.config.instantFeedback
+            ? _states.where((s) => s == _BlankState.correct).length
+            : _answers.where((a) => a.trim().isNotEmpty).length);
+    callback(
+      ClozeProgressSnapshot(
+        answers: List<String>.from(_answers),
+        states: _states.map((s) => s.name).toList(),
+        attempts: List<int>.from(_attempts),
+        usedHints: List<bool>.from(_usedHints),
+        firstTryCorrect: List<bool?>.from(_firstTryCorrect),
+        firstWrongAnswers: List<String?>.from(_firstWrongAnswers),
+        placedBankIndex: List<int?>.from(_placedBankIndex),
+        activeBlankIndex: _activeBlankIndex,
+        checkedAll: _checkedAll,
+        doneCount: resolvedDone,
+      ),
+    );
   }
 
   void _useHint() {

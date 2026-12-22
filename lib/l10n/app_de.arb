@@ -121,7 +121,7 @@
   "exerciseSentenceProgress": "Satz {current} von {total}",
   "exerciseSentenceInstruction": "Tippe auf die Wörter unten, um den Satz zu bilden:",
   "exerciseExitTitle": "Übung verlassen?",
-  "exerciseExitBody": "Dein aktueller Fortschritt wird gespeichert.",
+  "exerciseExitBody": "Dein aktueller Fortschritt wird gespeichert, sodass du später weitermachen kannst.",
   "exerciseExitLeave": "Verlassen",
   "exerciseExitStay": "Weiter üben",
 
@@ -499,5 +499,15 @@
   "tutorialSummaryProgress": "Verfolge Genauigkeit, Sitzungen und Serien unter Fortschritt.",
   "tutorialSummaryShare": "Teile Übungen oder Sammlungen per Link oder GitHub Gist.",
   "tutorialSummaryBackup": "Exportiere und importiere JSON-Backups jederzeit in den Einstellungen.",
-  "tutorialSummaryReopen": "Öffne dieses Tutorial jederzeit unter Hilfe in den Einstellungen."
+  "tutorialSummaryReopen": "Öffne dieses Tutorial jederzeit unter Hilfe in den Einstellungen.",
+  "readerContinueExercise": "Übung fortsetzen",
+  "readerChooseExercise": "Übung wählen",
+  "readerInProgressBanner": "In Bearbeitung: {type} · {done}/{total}",
+  "pickerStartOver": "Neu starten",
+  "progressInProgress": "Laufende Übungen",
+  "progressContinueSession": "Fortsetzen",
+  "progressDiscardSession": "Sitzung verwerfen",
+  "progressDiscardSessionTitle": "Unvollständige Übung verwerfen?",
+  "progressDiscardSessionBody": "Dein gespeicherter Fortschritt für diese Sitzung wird entfernt.",
+  "progressDiscardConfirm": "Verwerfen"
 }

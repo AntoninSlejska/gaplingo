@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaplingo/core/database/app_database.dart';
 import 'package:gaplingo/core/database/database_seeder.dart';
+import 'package:gaplingo/domain/models/exercise_config.dart';
+import 'package:gaplingo/domain/models/exercise_model.dart';
+import 'package:gaplingo/domain/models/exercise_progress.dart';
 
 class _FileAssetBundle extends AssetBundle {
   @override
@@ -178,5 +181,216 @@ void main() {
 
     final savedMap = await db.watchSavedSourceUrls('de').first;
     expect(savedMap['https://klexikon.zum.de/wiki/Sonne'], equals(id1));
+  });
+
+  test('in-progress sessions update in place, exclude stats, and transition on complete',
+      () async {
+    await db.upsertLanguage(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+    );
+    final colId = await db.createUserCollection(
+      languageCode: 'en',
+      title: 'Stories',
+    );
+    final textId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Resumable Story',
+      body: 'The dog runs in the park.',
+      cefrLevel: 'a1',
+      wordCount: 6,
+    );
+    await db.addExistingTextToCollection(collectionId: colId, textId: textId);
+
+    const payload = ParagraphOrderExercise(
+      originalParagraphs: ['One.', 'Two.'],
+      shuffledOrder: [1, 0],
+    );
+    final olderSnap = ExerciseSessionSnapshot.encode(
+      payload: payload,
+      partIndex: 0,
+      partCount: 2,
+      config: const ExerciseConfig(type: ExerciseType.paragraphOrder),
+      originalViewed: false,
+      doneCount: 0,
+      updatedAt: DateTime.utc(2026, 12, 20, 10),
+    );
+    final sessionId = await db.saveInProgressSession(
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'paragraphOrder',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a1',
+      totalItems: 2,
+      correctFirstTry: 0,
+      correctFinal: 0,
+      hintsUsed: 0,
+      durationSeconds: 12,
+      snapshotJson: olderSnap,
+    );
+
+    // Must not pollute completed-only queries or lastPracticedAt
+    final statsBefore = await db.watchProgressStats('en').first;
+    expect(statsBefore.completedCount, 0);
+    expect(await db.watchBestScorePercentByText('en').first, isEmpty);
+    expect(await db.watchRecentSessions(languageCode: 'en').first, isEmpty);
+    expect((await db.getTextById(textId))!.lastPracticedAt, isNull);
+
+    // Appears in in-progress queries
+    final inProgress = await db.watchInProgressSessions(languageCode: 'en').first;
+    expect(inProgress.map((s) => s.session.id), [sessionId]);
+    expect(
+      (await db.getLatestInProgressSessionForCollection(colId))?.id,
+      sessionId,
+    );
+    expect(
+      (await db.getLatestInProgressSessionForText(textId, partIndex: 0))?.id,
+      sessionId,
+    );
+    expect(
+      await db.getLatestInProgressSessionForText(textId, partIndex: 1),
+      isNull,
+    );
+
+    // Updating existing session keeps a single row
+    final newerSnap = ExerciseSessionSnapshot.encode(
+      payload: payload,
+      partIndex: 0,
+      partCount: 2,
+      config: const ExerciseConfig(type: ExerciseType.paragraphOrder),
+      originalViewed: true,
+      doneCount: 1,
+      updatedAt: DateTime.utc(2026, 12, 21, 12),
+    );
+    final updatedId = await db.saveInProgressSession(
+      sessionId: sessionId,
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'paragraphOrder',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a1',
+      totalItems: 2,
+      correctFirstTry: 0,
+      correctFinal: 0,
+      hintsUsed: 1,
+      durationSeconds: 25,
+      snapshotJson: newerSnap,
+    );
+    expect(updatedId, sessionId);
+    expect((await db.getAllSessions()).length, 1);
+
+    // Transition to completed in place
+    final completedId = await db.saveCompletedSession(
+      existingSessionId: sessionId,
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'paragraphOrder',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a1',
+      totalItems: 2,
+      correctFirstTry: 1,
+      correctFinal: 2,
+      hintsUsed: 1,
+      durationSeconds: 40,
+      snapshotJson: newerSnap,
+      attempts: [
+        AttemptItemsCompanion.insert(
+          sessionId: 0,
+          itemIndex: 0,
+          expectedAnswer: 'One.',
+          userAnswer: 'One.',
+          isCorrect: true,
+        ),
+        AttemptItemsCompanion.insert(
+          sessionId: 0,
+          itemIndex: 1,
+          expectedAnswer: 'Two.',
+          userAnswer: 'Two.',
+          isCorrect: true,
+        ),
+      ],
+    );
+    expect(completedId, sessionId);
+    expect((await db.getAllSessions()).length, 1);
+    expect(await db.watchInProgressSessions(languageCode: 'en').first, isEmpty);
+    expect((await db.watchProgressStats('en').first).completedCount, 1);
+    expect((await db.watchRecentSessions(languageCode: 'en').first).length, 1);
+    expect((await db.getTextById(textId))!.lastPracticedAt, isNotNull);
+
+    // Delete session removes row cleanly
+    await db.deleteSession(completedId);
+    expect(await db.getAllSessions(), isEmpty);
+  });
+
+  test('getLatestInProgressSessionForText picks newest updatedAt across sessions',
+      () async {
+    await db.upsertLanguage(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+    );
+    final textId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Two Sessions',
+      body: 'The dog runs. The cat sleeps.',
+      cefrLevel: 'a1',
+      wordCount: 6,
+    );
+    const payload = ParagraphOrderExercise(
+      originalParagraphs: ['One.', 'Two.'],
+      shuffledOrder: [1, 0],
+    );
+
+    final firstId = await db.saveInProgressSession(
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'articles',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a1',
+      totalItems: 2,
+      correctFirstTry: 0,
+      correctFinal: 0,
+      hintsUsed: 0,
+      durationSeconds: 10,
+      snapshotJson: ExerciseSessionSnapshot.encode(
+        payload: payload,
+        partIndex: 0,
+        partCount: 1,
+        config: const ExerciseConfig(type: ExerciseType.articles),
+        originalViewed: false,
+        doneCount: 1,
+        updatedAt: DateTime.utc(2026, 12, 21, 14),
+      ),
+    );
+    await db.saveInProgressSession(
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'prepositions',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a1',
+      totalItems: 2,
+      correctFirstTry: 0,
+      correctFinal: 0,
+      hintsUsed: 0,
+      durationSeconds: 5,
+      snapshotJson: ExerciseSessionSnapshot.encode(
+        payload: payload,
+        partIndex: 0,
+        partCount: 1,
+        config: const ExerciseConfig(type: ExerciseType.prepositions),
+        originalViewed: false,
+        doneCount: 0,
+        updatedAt: DateTime.utc(2026, 12, 21, 10),
+      ),
+    );
+
+    final latest = await db.getLatestInProgressSessionForText(textId);
+    expect(latest?.id, firstId);
   });
 }

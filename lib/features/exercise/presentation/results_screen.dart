@@ -223,7 +223,7 @@ class ResultsScreen extends ConsumerWidget {
                 OutlinedButton.icon(
                   onPressed: () {
                     context.pushReplacement(
-                      '/exercise/${session.textId}',
+                      '/exercise/${session.textId}?fresh=1',
                       extra: ExerciseConfig(
                         type: ExerciseType.fromName(session.exerciseType),
                         inputMode: ClozeInputMode.fromName(session.inputMode),
@@ -270,7 +270,7 @@ class ResultsScreen extends ConsumerWidget {
                   OutlinedButton.icon(
                     onPressed: () {
                       context.pushReplacement(
-                        '/exercise/${session.textId}',
+                        '/exercise/${session.textId}?fresh=1',
                         extra: ExerciseConfig(
                           type: ExerciseType.fromName(session.exerciseType),
                           inputMode: ClozeInputMode.fromName(session.inputMode),
@@ -292,7 +292,7 @@ class ResultsScreen extends ConsumerWidget {
                   FilledButton.icon(
                     onPressed: () {
                       context.pushReplacement(
-                        '/exercise/${session.textId}',
+                        '/exercise/${session.textId}?fresh=1',
                         extra: ExerciseConfig(
                           type: ExerciseType.fromName(session.exerciseType),
                           inputMode: ClozeInputMode.fromName(session.inputMode),

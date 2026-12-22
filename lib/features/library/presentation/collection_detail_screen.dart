@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
+import '../../../domain/models/exercise_progress.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../domain/nlp/readability_estimator.dart';
 import '../../../domain/nlp/text_chunker.dart';
@@ -357,10 +358,27 @@ class _CollectionDetailScreenState
     );
   }
 
-  void _startExerciseForText({
+  Future<void> _startExerciseForText({
     required CollectionEntry collection,
     required TextEntry entry,
-  }) {
+  }) async {
+    final existing = await ref
+        .read(appDatabaseProvider)
+        .getLatestInProgressSessionForText(entry.id);
+    if (!mounted) return;
+    if (existing != null) {
+      context.push(
+        '/exercise/${entry.id}?sessionId=${existing.id}',
+        extra: ExerciseSessionSnapshot.resolveConfig(
+          exerciseType: existing.exerciseType,
+          inputMode: existing.inputMode,
+          density: existing.density,
+          snapshotJson: existing.snapshotJson,
+        ),
+      );
+      return;
+    }
+
     final pack =
         ref.read(languagePacksProvider).valueOrNull?[entry.languageCode];
     if (pack == null) {
@@ -440,6 +458,23 @@ class _CollectionDetailScreenState
     CollectionEntry collection,
     List<CollectionChapterWithText> chapters,
   ) async {
+    final existing = await ref
+        .read(appDatabaseProvider)
+        .getLatestInProgressSessionForCollection(collection.id);
+    if (!mounted) return;
+    if (existing != null) {
+      context.push(
+        '/exercise/${existing.textId}?sessionId=${existing.id}',
+        extra: ExerciseSessionSnapshot.resolveConfig(
+          exerciseType: existing.exerciseType,
+          inputMode: existing.inputMode,
+          density: existing.density,
+          snapshotJson: existing.snapshotJson,
+        ),
+      );
+      return;
+    }
+
     TextEntry? target = chapters
         .where((c) => c.textEntry != null && c.textEntry!.lastPracticedAt == null)
         .firstOrNull
@@ -465,7 +500,7 @@ class _CollectionDetailScreenState
       if (!mounted || target == null) return;
     }
 
-    _startExerciseForText(collection: collection, entry: target);
+    await _startExerciseForText(collection: collection, entry: target);
   }
 
   @override

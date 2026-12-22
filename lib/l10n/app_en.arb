@@ -176,7 +176,7 @@
   },
   "exerciseSentenceInstruction": "Tap words below to assemble the sentence:",
   "exerciseExitTitle": "Leave exercise?",
-  "exerciseExitBody": "Your current progress will be saved so you can review or retry later.",
+  "exerciseExitBody": "Your current progress will be saved so you can continue later.",
   "exerciseExitLeave": "Leave",
   "exerciseExitStay": "Keep practicing",
 
@@ -827,5 +827,22 @@
   "tutorialSummaryProgress": "Track accuracy, completed sessions, and streaks in Progress.",
   "tutorialSummaryShare": "Share exercises or collections via link or GitHub Gist.",
   "tutorialSummaryBackup": "Export and import full JSON backups anytime in Settings.",
-  "tutorialSummaryReopen": "Reopen this tutorial anytime under Help in Settings."
+  "tutorialSummaryReopen": "Reopen this tutorial anytime under Help in Settings.",
+  "readerContinueExercise": "Continue Exercise",
+  "readerChooseExercise": "Choose Exercise",
+  "readerInProgressBanner": "In progress: {type} · {done}/{total}",
+  "@readerInProgressBanner": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "pickerStartOver": "Start Over",
+  "progressInProgress": "In Progress",
+  "progressContinueSession": "Continue",
+  "progressDiscardSession": "Discard session",
+  "progressDiscardSessionTitle": "Discard unfinished exercise?",
+  "progressDiscardSessionBody": "Your saved progress for this session will be removed.",
+  "progressDiscardConfirm": "Discard"
 }
