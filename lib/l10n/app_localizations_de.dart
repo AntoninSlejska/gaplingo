@@ -383,7 +383,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exerciseSentenceInstruction =>
-      'Tippe auf die Wörter unten, um den Satz zu bilden:';
+      'Tippe auf die Wörter unten, um die Lücken zu füllen, oder ziehe Wörter zum Verschieben:';
 
   @override
   String get exerciseExitTitle => 'Übung verlassen?';

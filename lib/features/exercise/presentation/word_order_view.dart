@@ -5,9 +5,30 @@ import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/models/exercise_model.dart';
 import '../../../domain/models/exercise_progress.dart';
+import '../../../domain/models/word_order_template.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../dictionary/presentation/interactive_reader_text.dart';
 import 'exercise_runner_screen.dart';
+
+sealed class _WordOrderDragData {
+  const _WordOrderDragData();
+}
+
+final class _PoolChipDragData extends _WordOrderDragData {
+  const _PoolChipDragData(this.chipIdx);
+
+  final int chipIdx;
+}
+
+final class _PlacedSlotDragData extends _WordOrderDragData {
+  const _PlacedSlotDragData({
+    required this.fromSlot,
+    required this.chipIdx,
+  });
+
+  final int fromSlot;
+  final int chipIdx;
+}
 
 class WordOrderView extends StatefulWidget {
   const WordOrderView({
@@ -35,7 +56,8 @@ class WordOrderView extends StatefulWidget {
 
 class _WordOrderViewState extends State<WordOrderView> {
   int _currentSentenceIdx = 0;
-  final List<int> _placedChipIndices = [];
+  late List<int?> _slotChipIndices;
+  int? _activeSlotIndex;
   bool? _currentSentenceCorrect;
   int _hintsUsed = 0;
   bool _currentUsedHint = false;
@@ -55,14 +77,38 @@ class _WordOrderViewState extends State<WordOrderView> {
     super.initState();
     final initial = widget.initialProgress;
     final total = widget.exercise.sentences.length;
-    if (initial != null && total > 0) {
+    if (total == 0) {
+      _slotChipIndices = <int?>[];
+      return;
+    }
+
+    if (initial != null) {
       _currentSentenceIdx = initial.currentSentenceIdx.clamp(0, total - 1);
-      final maxChip = widget.exercise.sentences[_currentSentenceIdx]
-          .shuffledWords.length;
+    }
+
+    final sentence = widget.exercise.sentences[_currentSentenceIdx];
+    final slotCount = sentence.expectedWords.length;
+    final maxChip = sentence.shuffledWords.length;
+    _slotChipIndices = List<int?>.filled(slotCount, null);
+
+    if (initial != null) {
       final seen = <int>{};
-      for (final idx in initial.placedChipIndices) {
-        if (idx >= 0 && idx < maxChip && seen.add(idx)) {
-          _placedChipIndices.add(idx);
+      final savedSlots = initial.placedSlotIndices;
+      if (savedSlots != null && savedSlots.length == slotCount) {
+        for (var slot = 0; slot < slotCount; slot++) {
+          final idx = savedSlots[slot];
+          if (idx != null && idx >= 0 && idx < maxChip && seen.add(idx)) {
+            _slotChipIndices[slot] = idx;
+          }
+        }
+      } else {
+        var slot = 0;
+        for (final idx in initial.placedChipIndices) {
+          if (slot >= slotCount) break;
+          if (idx >= 0 && idx < maxChip && seen.add(idx)) {
+            _slotChipIndices[slot] = idx;
+            slot++;
+          }
         }
       }
       _currentSentenceCorrect = initial.currentSentenceCorrect;
@@ -87,6 +133,21 @@ class _WordOrderViewState extends State<WordOrderView> {
         );
       }
     }
+
+    _activeSlotIndex = _firstEmptySlot();
+  }
+
+  int? _firstEmptySlot({int startFrom = 0}) {
+    final len = _slotChipIndices.length;
+    if (len == 0) return null;
+    final start = startFrom.clamp(0, len);
+    for (var i = start; i < len; i++) {
+      if (_slotChipIndices[i] == null) return i;
+    }
+    for (var i = 0; i < start; i++) {
+      if (_slotChipIndices[i] == null) return i;
+    }
+    return null;
   }
 
   void _emitSnapshot() {
@@ -95,7 +156,8 @@ class _WordOrderViewState extends State<WordOrderView> {
     callback(
       WordOrderProgressSnapshot(
         currentSentenceIdx: _currentSentenceIdx,
-        placedChipIndices: List<int>.from(_placedChipIndices),
+        placedChipIndices: _slotChipIndices.whereType<int>().toList(),
+        placedSlotIndices: List<int?>.from(_slotChipIndices),
         currentSentenceCorrect: _currentSentenceCorrect,
         hintsUsed: _hintsUsed,
         currentUsedHint: _currentUsedHint,
@@ -108,29 +170,74 @@ class _WordOrderViewState extends State<WordOrderView> {
     );
   }
 
-  void _tapPoolChip(int chipIdx) {
-    if (_placedChipIndices.contains(chipIdx)) return;
+  void _selectSlot(int slotIdx) {
+    if (slotIdx < 0 || slotIdx >= _slotChipIndices.length) return;
+    if (_slotChipIndices[slotIdx] != null) return;
     setState(() {
-      _placedChipIndices.add(chipIdx);
+      _activeSlotIndex = slotIdx;
+    });
+  }
+
+  void _tapPoolChip(int chipIdx) {
+    if (_slotChipIndices.contains(chipIdx)) return;
+    final active = _activeSlotIndex;
+    final targetSlot = (active != null &&
+            active >= 0 &&
+            active < _slotChipIndices.length &&
+            _slotChipIndices[active] == null)
+        ? active
+        : _firstEmptySlot();
+    if (targetSlot == null) return;
+    setState(() {
+      _slotChipIndices[targetSlot] = chipIdx;
+      _activeSlotIndex = _firstEmptySlot(startFrom: targetSlot + 1);
       _currentSentenceCorrect = null;
     });
     _emitSnapshot();
   }
 
-  void _removePlacedAt(int pos) {
+  void _placePoolChipAtSlot(int chipIdx, int targetSlot) {
+    if (_slotChipIndices.contains(chipIdx)) return;
+    if (targetSlot < 0 || targetSlot >= _slotChipIndices.length) return;
     setState(() {
-      _placedChipIndices.removeAt(pos);
+      _slotChipIndices[targetSlot] = chipIdx;
+      _activeSlotIndex = _firstEmptySlot(startFrom: targetSlot + 1);
+      _currentSentenceCorrect = null;
+    });
+    _emitSnapshot();
+  }
+
+  void _removePlacedAt(int slotIdx) {
+    if (slotIdx < 0 || slotIdx >= _slotChipIndices.length) return;
+    setState(() {
+      _slotChipIndices[slotIdx] = null;
+      _activeSlotIndex = _firstEmptySlot();
+      _currentSentenceCorrect = null;
+    });
+    _emitSnapshot();
+  }
+
+  void _movePlacedWord(int fromSlot, int toSlot) {
+    setState(() {
+      _slotChipIndices = WordOrderTemplate.moveWordInSlots(
+        _slotChipIndices,
+        fromSlot: fromSlot,
+        toSlot: toSlot,
+      );
+      _activeSlotIndex = _firstEmptySlot();
       _currentSentenceCorrect = null;
     });
     _emitSnapshot();
   }
 
   bool get _isSentenceCorrect {
-    if (_placedChipIndices.length != _sentence.expectedWords.length) {
+    if (_slotChipIndices.length != _sentence.expectedWords.length) {
       return false;
     }
-    for (var i = 0; i < _placedChipIndices.length; i++) {
-      final word = _sentence.shuffledWords[_placedChipIndices[i]];
+    for (var i = 0; i < _slotChipIndices.length; i++) {
+      final chipIdx = _slotChipIndices[i];
+      if (chipIdx == null) return false;
+      final word = _sentence.shuffledWords[chipIdx];
       if (word.toLowerCase() != _sentence.expectedWords[i].toLowerCase()) {
         return false;
       }
@@ -140,10 +247,11 @@ class _WordOrderViewState extends State<WordOrderView> {
 
   void _hintNextWord() {
     var validPrefixLen = 0;
-    while (validPrefixLen < _placedChipIndices.length &&
+    while (validPrefixLen < _slotChipIndices.length &&
         validPrefixLen < _sentence.expectedWords.length) {
-      final placedWord =
-          _sentence.shuffledWords[_placedChipIndices[validPrefixLen]];
+      final chipIdx = _slotChipIndices[validPrefixLen];
+      if (chipIdx == null) break;
+      final placedWord = _sentence.shuffledWords[chipIdx];
       if (placedWord.toLowerCase() !=
           _sentence.expectedWords[validPrefixLen].toLowerCase()) {
         break;
@@ -153,7 +261,10 @@ class _WordOrderViewState extends State<WordOrderView> {
 
     if (validPrefixLen >= _sentence.expectedWords.length) return;
     final neededWord = _sentence.expectedWords[validPrefixLen];
-    final validPrefixIndices = _placedChipIndices.sublist(0, validPrefixLen);
+    final validPrefixIndices = _slotChipIndices
+        .sublist(0, validPrefixLen)
+        .whereType<int>()
+        .toList();
 
     int? matchIndex;
     for (var i = 0; i < _sentence.shuffledWords.length; i++) {
@@ -178,17 +289,21 @@ class _WordOrderViewState extends State<WordOrderView> {
     setState(() {
       _currentUsedHint = true;
       _hintsUsed++;
-      _placedChipIndices
-        ..removeRange(validPrefixLen, _placedChipIndices.length)
-        ..add(matchIndex!);
+      for (var i = validPrefixLen; i < _slotChipIndices.length; i++) {
+        _slotChipIndices[i] = null;
+      }
+      _slotChipIndices[validPrefixLen] = matchIndex;
+      _activeSlotIndex = _firstEmptySlot();
       _currentSentenceCorrect = null;
     });
     _emitSnapshot();
   }
 
   void _checkOrAdvance() {
-    final builtWords =
-        _placedChipIndices.map((i) => _sentence.shuffledWords[i]).toList();
+    final builtWords = _slotChipIndices
+        .whereType<int>()
+        .map((i) => _sentence.shuffledWords[i])
+        .toList();
     final isMatch = _listsEqual(builtWords, _sentence.expectedWords);
 
     if (_currentSentenceCorrect != true && !isMatch) {
@@ -246,7 +361,9 @@ class _WordOrderViewState extends State<WordOrderView> {
     } else {
       setState(() {
         _currentSentenceIdx++;
-        _placedChipIndices.clear();
+        _slotChipIndices =
+            List<int?>.filled(_sentence.expectedWords.length, null);
+        _activeSlotIndex = _firstEmptySlot();
         _currentSentenceCorrect = null;
         _currentUsedHint = false;
         _currentAttempts = 0;
@@ -264,13 +381,150 @@ class _WordOrderViewState extends State<WordOrderView> {
     return true;
   }
 
+  Widget _buildSlotWidget(BuildContext context, int slotIdx) {
+    final readingTheme = context.readingTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final chipIdx = _slotChipIndices[slotIdx];
+    final isActive = chipIdx == null && slotIdx == _activeSlotIndex;
+
+    return DragTarget<_WordOrderDragData>(
+      key: ValueKey('word_order_slot_$slotIdx'),
+      onWillAcceptWithDetails: (details) {
+        return switch (details.data) {
+          final _PlacedSlotDragData placed => placed.fromSlot != slotIdx,
+          final _PoolChipDragData pool =>
+            !_slotChipIndices.contains(pool.chipIdx),
+        };
+      },
+      onAcceptWithDetails: (details) {
+        switch (details.data) {
+          case final _PlacedSlotDragData placed:
+            _movePlacedWord(placed.fromSlot, slotIdx);
+          case final _PoolChipDragData pool:
+            _placePoolChipAtSlot(pool.chipIdx, slotIdx);
+        }
+      },
+      builder: (context, candidateData, _) {
+        final isHovered = candidateData.isNotEmpty;
+
+        if (chipIdx == null) {
+          final bg = isActive || isHovered
+              ? readingTheme.activeBlankBg
+              : scheme.surfaceContainerHighest.withValues(alpha: 0.7);
+          final borderColor = isActive || isHovered
+              ? readingTheme.activeBlankBorder
+              : scheme.outlineVariant;
+          final fg = isActive || isHovered
+              ? readingTheme.activeBlankBorder
+              : readingTheme.paperMuted;
+
+          final slot = InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => _selectSlot(slotIdx),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              constraints: BoxConstraints(minWidth: 40 * widget.fontScale),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: borderColor,
+                  width: isActive || isHovered ? 2 : 1,
+                ),
+              ),
+              child: Text(
+                '___',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15 * widget.fontScale,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
+              ),
+            ),
+          );
+
+          return isHovered ? Transform.scale(scale: 1.06, child: slot) : slot;
+        }
+
+        final word = _sentence.shuffledWords[chipIdx];
+        final chip = InputChip(
+          key: ValueKey('word_order_placed_$slotIdx'),
+          label: Text(
+            word,
+            style: TextStyle(fontSize: 16 * widget.fontScale),
+          ),
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.compact,
+          side: isHovered
+              ? BorderSide(color: readingTheme.activeBlankBorder, width: 2)
+              : null,
+          backgroundColor: isHovered ? readingTheme.activeBlankBg : null,
+          onPressed: () => _removePlacedAt(slotIdx),
+          onDeleted: () => _removePlacedAt(slotIdx),
+        );
+
+        final interactiveChip = Draggable<_WordOrderDragData>(
+          data: _PlacedSlotDragData(fromSlot: slotIdx, chipIdx: chipIdx),
+          feedback: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(20),
+            child: Chip(
+              label: Text(
+                word,
+                style: TextStyle(fontSize: 16 * widget.fontScale),
+              ),
+            ),
+          ),
+          childWhenDragging: Opacity(opacity: 0.35, child: chip),
+          child: GestureDetector(
+            onLongPress: () => widget.onWordTap(word),
+            onSecondaryTap: () => widget.onWordTap(word),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.grab,
+              child: chip,
+            ),
+          ),
+        );
+
+        return isHovered
+            ? Transform.scale(scale: 1.06, child: interactiveChip)
+            : interactiveChip;
+      },
+    );
+  }
+
+  List<InlineSpan> _buildSentenceSpans(
+    BuildContext context,
+    WordOrderTemplate template,
+  ) {
+    final spans = <InlineSpan>[];
+    for (final segment in template.segments) {
+      if (segment.isWordSlot) {
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+              child: _buildSlotWidget(context, segment.wordIndex!),
+            ),
+          ),
+        );
+      } else {
+        spans.add(TextSpan(text: segment.text));
+      }
+    }
+    return spans;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final readingTheme = context.readingTheme;
     final total = widget.exercise.sentences.length;
-    final allWordsPlaced =
-        _placedChipIndices.length == _sentence.expectedWords.length;
+    final allWordsPlaced = _slotChipIndices.every((idx) => idx != null);
+    final template = WordOrderTemplate.fromSentence(_sentence);
 
     return Column(
       children: [
@@ -322,49 +576,73 @@ class _WordOrderViewState extends State<WordOrderView> {
                         : Theme.of(context).colorScheme.outlineVariant,
                   ),
                 ),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: List.generate(_placedChipIndices.length, (pos) {
-                    final chipIdx = _placedChipIndices[pos];
-                    final word = _sentence.shuffledWords[chipIdx];
-                    return GestureDetector(
-                      onLongPress: () => widget.onWordTap(word),
-                      onSecondaryTap: () => widget.onWordTap(word),
-                      child: InputChip(
-                        label: Text(
-                          word,
-                          style: TextStyle(fontSize: 16 * widget.fontScale),
-                        ),
-                        onPressed: () => _removePlacedAt(pos),
-                        onDeleted: () => _removePlacedAt(pos),
-                      ),
-                    );
-                  }),
+                child: Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontSize: 17 * widget.fontScale,
+                      height: 1.9,
+                      color: readingTheme.paperText,
+                    ),
+                    children: _buildSentenceSpans(context, template),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: List.generate(_sentence.shuffledWords.length, (idx) {
-                  final used = _placedChipIndices.contains(idx);
-                  final word = _sentence.shuffledWords[idx];
-                  return GestureDetector(
-                    onLongPress: used ? null : () => widget.onWordTap(word),
-                    onSecondaryTap: used ? null : () => widget.onWordTap(word),
-                    child: ActionChip(
-                      label: Text(
-                        word,
-                        style: TextStyle(
-                          fontSize: 15.5 * widget.fontScale,
-                          color: used ? Colors.transparent : null,
+              DragTarget<_WordOrderDragData>(
+                onWillAcceptWithDetails: (details) =>
+                    details.data is _PlacedSlotDragData,
+                onAcceptWithDetails: (details) {
+                  if (details.data case final _PlacedSlotDragData placed) {
+                    _removePlacedAt(placed.fromSlot);
+                  }
+                },
+                builder: (context, _, _) {
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children:
+                        List.generate(_sentence.shuffledWords.length, (idx) {
+                      final used = _slotChipIndices.contains(idx);
+                      final word = _sentence.shuffledWords[idx];
+                      final actionChip = GestureDetector(
+                        onLongPress:
+                            used ? null : () => widget.onWordTap(word),
+                        onSecondaryTap:
+                            used ? null : () => widget.onWordTap(word),
+                        child: ActionChip(
+                          label: Text(
+                            word,
+                            style: TextStyle(
+                              fontSize: 15.5 * widget.fontScale,
+                              color: used ? Colors.transparent : null,
+                            ),
+                          ),
+                          onPressed: used ? null : () => _tapPoolChip(idx),
                         ),
-                      ),
-                      onPressed: used ? null : () => _tapPoolChip(idx),
-                    ),
+                      );
+
+                      if (used) return actionChip;
+
+                      return Draggable<_WordOrderDragData>(
+                        data: _PoolChipDragData(idx),
+                        feedback: Material(
+                          elevation: 4,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Chip(
+                            label: Text(
+                              word,
+                              style:
+                                  TextStyle(fontSize: 15.5 * widget.fontScale),
+                            ),
+                          ),
+                        ),
+                        childWhenDragging:
+                            Opacity(opacity: 0.35, child: actionChip),
+                        child: actionChip,
+                      );
+                    }),
                   );
-                }),
+                },
               ),
             ],
           ),

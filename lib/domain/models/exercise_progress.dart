@@ -225,6 +225,7 @@ class WordOrderProgressSnapshot extends ExerciseProgressSnapshot {
   const WordOrderProgressSnapshot({
     required this.currentSentenceIdx,
     required this.placedChipIndices,
+    this.placedSlotIndices,
     required this.currentSentenceCorrect,
     required this.hintsUsed,
     required this.currentUsedHint,
@@ -238,11 +239,15 @@ class WordOrderProgressSnapshot extends ExerciseProgressSnapshot {
   factory WordOrderProgressSnapshot.fromJson(Map<String, dynamic> json) {
     final rawAttempts =
         json['recordedAttempts'] as List<dynamic>? ?? const <dynamic>[];
+    final rawSlots = json['placedSlotIndices'] as List<dynamic>?;
     return WordOrderProgressSnapshot(
       currentSentenceIdx: (json['currentSentenceIdx'] as num?)?.toInt() ?? 0,
       placedChipIndices: (json['placedChipIndices'] as List<dynamic>? ??
               const <dynamic>[])
           .map((e) => (e as num).toInt())
+          .toList(),
+      placedSlotIndices: rawSlots
+          ?.map((e) => e == null ? null : (e as num).toInt())
           .toList(),
       currentSentenceCorrect: json['currentSentenceCorrect'] as bool?,
       hintsUsed: (json['hintsUsed'] as num?)?.toInt() ?? 0,
@@ -259,6 +264,7 @@ class WordOrderProgressSnapshot extends ExerciseProgressSnapshot {
 
   final int currentSentenceIdx;
   final List<int> placedChipIndices;
+  final List<int?>? placedSlotIndices;
   final bool? currentSentenceCorrect;
   final int hintsUsed;
   final bool currentUsedHint;
@@ -276,6 +282,7 @@ class WordOrderProgressSnapshot extends ExerciseProgressSnapshot {
         'kind': 'wordOrder',
         'currentSentenceIdx': currentSentenceIdx,
         'placedChipIndices': placedChipIndices,
+        if (placedSlotIndices != null) 'placedSlotIndices': placedSlotIndices,
         'currentSentenceCorrect': currentSentenceCorrect,
         'hintsUsed': hintsUsed,
         'currentUsedHint': currentUsedHint,

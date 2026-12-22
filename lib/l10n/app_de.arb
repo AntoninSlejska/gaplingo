@@ -119,7 +119,7 @@
   "exerciseSentenceOrderPerfect": "Alle Sätze sind in der richtigen Reihenfolge!",
   "exerciseSentenceOrderWrongCount": "{wrong} von {total} Sätzen sind noch falsch platziert.",
   "exerciseSentenceProgress": "Satz {current} von {total}",
-  "exerciseSentenceInstruction": "Tippe auf die Wörter unten, um den Satz zu bilden:",
+  "exerciseSentenceInstruction": "Tippe auf die Wörter unten, um die Lücken zu füllen, oder ziehe Wörter zum Verschieben:",
   "exerciseExitTitle": "Übung verlassen?",
   "exerciseExitBody": "Dein aktueller Fortschritt wird gespeichert, sodass du später weitermachen kannst.",
   "exerciseExitLeave": "Verlassen",
