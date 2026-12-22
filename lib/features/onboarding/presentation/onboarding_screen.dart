@@ -6,6 +6,7 @@ import '../../../core/preferences/app_preferences.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../tutorial/domain/tutorial_content.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -167,6 +168,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   label: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Text(l10n.onboardingGetStarted),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    context.push(
+                      '/tutorial',
+                      extra: TutorialLaunchArgs(
+                        fromOnboarding: true,
+                        targetLanguageCode: _targetLang,
+                        cefrLevel: _level.name,
+                        exerciseMode: _exerciseMode,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.school_outlined),
+                  label: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(l10n.onboardingOpenTutorial),
                   ),
                 ),
               ],

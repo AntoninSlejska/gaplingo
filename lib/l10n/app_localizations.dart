@@ -2742,6 +2742,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restored {texts} texts, {sessions} sessions, and {words} words'**
   String backupImportSuccessWithWords(int texts, int sessions, int words);
+
+  /// No description provided for @onboardingOpenTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive Tutorial'**
+  String get onboardingOpenTutorial;
+
+  /// No description provided for @settingsHelpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsHelpSection;
+
+  /// No description provided for @settingsTutorialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive Tutorial'**
+  String get settingsTutorialTitle;
+
+  /// No description provided for @settingsTutorialSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revisit the guided walkthrough and practice demos'**
+  String get settingsTutorialSubtitle;
+
+  /// No description provided for @tutorialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive Tutorial'**
+  String get tutorialTitle;
+
+  /// No description provided for @tutorialStepProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String tutorialStepProgress(int current, int total);
+
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tutorialSkip;
+
+  /// No description provided for @tutorialBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tutorialBack;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tutorialNext;
+
+  /// No description provided for @tutorialDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tutorialDone;
+
+  /// No description provided for @tutorialBackToSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Setup'**
+  String get tutorialBackToSetup;
+
+  /// No description provided for @tutorialTryItLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it here'**
+  String get tutorialTryItLabel;
+
+  /// No description provided for @tutorialResetDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get tutorialResetDemo;
+
+  /// No description provided for @tutorialIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to GapLingo'**
+  String get tutorialIntroTitle;
+
+  /// No description provided for @tutorialIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GapLingo helps you learn German and English from real texts using interactive exercises and spaced-repetition vocabulary review.'**
+  String get tutorialIntroBody;
+
+  /// No description provided for @tutorialIntroPointRealTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and practice with built-in example stories, open-licensed articles, multi-chapter books, or your own pasted texts.'**
+  String get tutorialIntroPointRealTexts;
+
+  /// No description provided for @tutorialIntroPointExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Train grammar and comprehension with gap-fill, word order, and sequence exercises matched to your CEFR level (A1 to C2).'**
+  String get tutorialIntroPointExercises;
+
+  /// No description provided for @tutorialIntroPointVocab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap unfamiliar words while reading to look up definitions and save them for later vocabulary practice.'**
+  String get tutorialIntroPointVocab;
+
+  /// No description provided for @tutorialIntroPointOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline and keeps your library, dictionary, and progress privately on your device.'**
+  String get tutorialIntroPointOffline;
+
+  /// No description provided for @tutorialStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the main menu'**
+  String get tutorialStep1Title;
+
+  /// No description provided for @tutorialStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any tab below to see what you can do in Library, Discover, Dictionary, Progress, and Settings.'**
+  String get tutorialStep1Body;
+
+  /// No description provided for @tutorialWorkflowLibraryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your saved texts and exercises. Several example texts are already included so you can start right away.'**
+  String get tutorialWorkflowLibraryDesc;
+
+  /// No description provided for @tutorialWorkflowDiscoverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and download new articles and multi-chapter books from Wikipedia, Wikisource, Klexikon, and Global Voices, or import from a URL.'**
+  String get tutorialWorkflowDiscoverDesc;
+
+  /// No description provided for @tutorialWorkflowDictionaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Store vocabulary words from your reading and practice them with flashcards, multiple choice, and type-in review.'**
+  String get tutorialWorkflowDictionaryDesc;
+
+  /// No description provided for @tutorialWorkflowProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your exercise accuracy, completed sessions, and learning streaks over time.'**
+  String get tutorialWorkflowProgressDesc;
+
+  /// No description provided for @tutorialWorkflowSettingsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Change languages, CEFR level, reading theme, exercise mode, JSON backups, or reopen this tutorial anytime.'**
+  String get tutorialWorkflowSettingsDesc;
+
+  /// No description provided for @tutorialStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and organize texts'**
+  String get tutorialStep2Title;
+
+  /// No description provided for @tutorialStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter your Library by CEFR level, group multi-chapter books into Collections, or fetch articles from Discover and public URLs.'**
+  String get tutorialStep2Body;
+
+  /// No description provided for @tutorialSampleStarterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter Story'**
+  String get tutorialSampleStarterTitle;
+
+  /// No description provided for @tutorialSampleStarterMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in offline text'**
+  String get tutorialSampleStarterMeta;
+
+  /// No description provided for @tutorialSampleCollectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Fables Collection'**
+  String get tutorialSampleCollectionTitle;
+
+  /// No description provided for @tutorialSampleCollectionMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Wikisource book with chapters'**
+  String get tutorialSampleCollectionMeta;
+
+  /// No description provided for @tutorialSamplePastedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported News Article'**
+  String get tutorialSamplePastedTitle;
+
+  /// No description provided for @tutorialSamplePastedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Pasted or fetched from URL'**
+  String get tutorialSamplePastedMeta;
+
+  /// No description provided for @tutorialStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice with interactive exercises'**
+  String get tutorialStep3Title;
+
+  /// No description provided for @tutorialStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a short gap-fill demo below. Use Hint when you need a clue, or toggle Original to check the full sentence.'**
+  String get tutorialStep3Body;
+
+  /// No description provided for @tutorialExerciseTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another option or tap Hint.'**
+  String get tutorialExerciseTryAgain;
+
+  /// No description provided for @tutorialExerciseSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'All gaps solved.'**
+  String get tutorialExerciseSolved;
+
+  /// No description provided for @tutorialExerciseOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get tutorialExerciseOriginal;
+
+  /// No description provided for @tutorialStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Review saved vocabulary'**
+  String get tutorialStep4Title;
+
+  /// No description provided for @tutorialStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Words you save while reading become review cards. Reveal the meaning and rate how well you knew it to schedule the next review.'**
+  String get tutorialStep4Body;
+
+  /// No description provided for @tutorialVocabScheduledFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample next review: {interval}'**
+  String tutorialVocabScheduledFeedback(String interval);
+
+  /// No description provided for @tutorialStep5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to start'**
+  String get tutorialStep5Title;
+
+  /// No description provided for @tutorialStep5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on your device by default. You can always customize exercise modes, themes, and backups in Settings.'**
+  String get tutorialStep5Body;
+
+  /// No description provided for @tutorialSummaryProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Track accuracy, completed sessions, and streaks in Progress.'**
+  String get tutorialSummaryProgress;
+
+  /// No description provided for @tutorialSummaryShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share exercises or collections via link or GitHub Gist.'**
+  String get tutorialSummaryShare;
+
+  /// No description provided for @tutorialSummaryBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and import full JSON backups anytime in Settings.'**
+  String get tutorialSummaryBackup;
+
+  /// No description provided for @tutorialSummaryReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen this tutorial anytime under Help in Settings.'**
+  String get tutorialSummaryReopen;
 }
 
 class _AppLocalizationsDelegate

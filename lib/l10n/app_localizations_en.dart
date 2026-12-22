@@ -1519,4 +1519,172 @@ class AppLocalizationsEn extends AppLocalizations {
   String backupImportSuccessWithWords(int texts, int sessions, int words) {
     return 'Restored $texts texts, $sessions sessions, and $words words';
   }
+
+  @override
+  String get onboardingOpenTutorial => 'Interactive Tutorial';
+
+  @override
+  String get settingsHelpSection => 'Help';
+
+  @override
+  String get settingsTutorialTitle => 'Interactive Tutorial';
+
+  @override
+  String get settingsTutorialSubtitle =>
+      'Revisit the guided walkthrough and practice demos';
+
+  @override
+  String get tutorialTitle => 'Interactive Tutorial';
+
+  @override
+  String tutorialStepProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get tutorialSkip => 'Skip';
+
+  @override
+  String get tutorialBack => 'Back';
+
+  @override
+  String get tutorialNext => 'Next';
+
+  @override
+  String get tutorialDone => 'Done';
+
+  @override
+  String get tutorialBackToSetup => 'Back to Setup';
+
+  @override
+  String get tutorialTryItLabel => 'Try it here';
+
+  @override
+  String get tutorialResetDemo => 'Reset';
+
+  @override
+  String get tutorialIntroTitle => 'Welcome to GapLingo';
+
+  @override
+  String get tutorialIntroBody =>
+      'GapLingo helps you learn German and English from real texts using interactive exercises and spaced-repetition vocabulary review.';
+
+  @override
+  String get tutorialIntroPointRealTexts =>
+      'Read and practice with built-in example stories, open-licensed articles, multi-chapter books, or your own pasted texts.';
+
+  @override
+  String get tutorialIntroPointExercises =>
+      'Train grammar and comprehension with gap-fill, word order, and sequence exercises matched to your CEFR level (A1 to C2).';
+
+  @override
+  String get tutorialIntroPointVocab =>
+      'Tap unfamiliar words while reading to look up definitions and save them for later vocabulary practice.';
+
+  @override
+  String get tutorialIntroPointOffline =>
+      'Works offline and keeps your library, dictionary, and progress privately on your device.';
+
+  @override
+  String get tutorialStep1Title => 'Explore the main menu';
+
+  @override
+  String get tutorialStep1Body =>
+      'Tap any tab below to see what you can do in Library, Discover, Dictionary, Progress, and Settings.';
+
+  @override
+  String get tutorialWorkflowLibraryDesc =>
+      'Open your saved texts and exercises. Several example texts are already included so you can start right away.';
+
+  @override
+  String get tutorialWorkflowDiscoverDesc =>
+      'Find and download new articles and multi-chapter books from Wikipedia, Wikisource, Klexikon, and Global Voices, or import from a URL.';
+
+  @override
+  String get tutorialWorkflowDictionaryDesc =>
+      'Store vocabulary words from your reading and practice them with flashcards, multiple choice, and type-in review.';
+
+  @override
+  String get tutorialWorkflowProgressDesc =>
+      'Track your exercise accuracy, completed sessions, and learning streaks over time.';
+
+  @override
+  String get tutorialWorkflowSettingsDesc =>
+      'Change languages, CEFR level, reading theme, exercise mode, JSON backups, or reopen this tutorial anytime.';
+
+  @override
+  String get tutorialStep2Title => 'Find and organize texts';
+
+  @override
+  String get tutorialStep2Body =>
+      'Filter your Library by CEFR level, group multi-chapter books into Collections, or fetch articles from Discover and public URLs.';
+
+  @override
+  String get tutorialSampleStarterTitle => 'Starter Story';
+
+  @override
+  String get tutorialSampleStarterMeta => 'Built-in offline text';
+
+  @override
+  String get tutorialSampleCollectionTitle => 'Classic Fables Collection';
+
+  @override
+  String get tutorialSampleCollectionMeta => 'Wikisource book with chapters';
+
+  @override
+  String get tutorialSamplePastedTitle => 'Imported News Article';
+
+  @override
+  String get tutorialSamplePastedMeta => 'Pasted or fetched from URL';
+
+  @override
+  String get tutorialStep3Title => 'Practice with interactive exercises';
+
+  @override
+  String get tutorialStep3Body =>
+      'Try a short gap-fill demo below. Use Hint when you need a clue, or toggle Original to check the full sentence.';
+
+  @override
+  String get tutorialExerciseTryAgain => 'Try another option or tap Hint.';
+
+  @override
+  String get tutorialExerciseSolved => 'All gaps solved.';
+
+  @override
+  String get tutorialExerciseOriginal => 'Original';
+
+  @override
+  String get tutorialStep4Title => 'Review saved vocabulary';
+
+  @override
+  String get tutorialStep4Body =>
+      'Words you save while reading become review cards. Reveal the meaning and rate how well you knew it to schedule the next review.';
+
+  @override
+  String tutorialVocabScheduledFeedback(String interval) {
+    return 'Sample next review: $interval';
+  }
+
+  @override
+  String get tutorialStep5Title => 'Ready to start';
+
+  @override
+  String get tutorialStep5Body =>
+      'Everything stays on your device by default. You can always customize exercise modes, themes, and backups in Settings.';
+
+  @override
+  String get tutorialSummaryProgress =>
+      'Track accuracy, completed sessions, and streaks in Progress.';
+
+  @override
+  String get tutorialSummaryShare =>
+      'Share exercises or collections via link or GitHub Gist.';
+
+  @override
+  String get tutorialSummaryBackup =>
+      'Export and import full JSON backups anytime in Settings.';
+
+  @override
+  String get tutorialSummaryReopen =>
+      'Reopen this tutorial anytime under Help in Settings.';
 }
