@@ -773,7 +773,7 @@ abstract class AppLocalizations {
   /// No description provided for @exerciseSentenceInstruction.
   ///
   /// In en, this message translates to:
-  /// **'Tap words below to assemble the sentence:'**
+  /// **'Tap words below to fill the blanks, or drag words to move them:'**
   String get exerciseSentenceInstruction;
 
   /// No description provided for @exerciseExitTitle.

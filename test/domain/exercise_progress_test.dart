@@ -208,6 +208,57 @@ void main() {
     expect(restored.recordedAttempts.length, 1);
     expect(restored.recordedAttempts.first.expectedAnswer, 'The cat sleeps.');
     expect(restored.recordedAttempts.first.isCorrect, isTrue);
+    expect(restored.placedSlotIndices, isNull);
+  });
+
+  test('WordOrderProgressSnapshot round-trips sparse placedSlotIndices', () {
+    const payload = WordOrderExercise(
+      sentences: [
+        WordOrderSentence(
+          index: 0,
+          originalSentence: 'Every morning, Mia walks.',
+          expectedWords: ['Every', 'morning', 'Mia', 'walks'],
+          shuffledWords: ['walks', 'Every', 'Mia', 'morning'],
+        ),
+      ],
+    );
+    const progress = WordOrderProgressSnapshot(
+      currentSentenceIdx: 0,
+      placedChipIndices: [2, 0],
+      placedSlotIndices: [null, 2, null, 0],
+      currentSentenceCorrect: null,
+      hintsUsed: 0,
+      currentUsedHint: false,
+      currentAttempts: 0,
+      currentFirstWrongAnswer: null,
+      firstTryCount: 0,
+      finalCount: 0,
+      recordedAttempts: [],
+    );
+
+    final encoded = ExerciseSessionSnapshot.encode(
+      payload: payload,
+      partIndex: 0,
+      partCount: 1,
+      config: const ExerciseConfig(type: ExerciseType.wordOrder),
+      originalViewed: false,
+      doneCount: progress.doneCount,
+      progress: progress,
+    );
+
+    final restored =
+        ExerciseSessionSnapshot.parse(encoded).progress! as WordOrderProgressSnapshot;
+    expect(restored.placedChipIndices, [2, 0]);
+    expect(restored.placedSlotIndices, [null, 2, null, 0]);
+
+    // Legacy snapshot without placedSlotIndices still parses cleanly.
+    final legacy = ExerciseProgressSnapshot.tryFromJson({
+      'kind': 'wordOrder',
+      'currentSentenceIdx': 0,
+      'placedChipIndices': [1, 2],
+    })! as WordOrderProgressSnapshot;
+    expect(legacy.placedChipIndices, [1, 2]);
+    expect(legacy.placedSlotIndices, isNull);
   });
 
   test('parse gracefully falls back on empty, legacy, or malformed JSON', () {

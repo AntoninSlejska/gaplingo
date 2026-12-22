@@ -174,7 +174,7 @@
       "total": { "type": "int" }
     }
   },
-  "exerciseSentenceInstruction": "Tap words below to assemble the sentence:",
+  "exerciseSentenceInstruction": "Tap words below to fill the blanks, or drag words to move them:",
   "exerciseExitTitle": "Leave exercise?",
   "exerciseExitBody": "Your current progress will be saved so you can continue later.",
   "exerciseExitLeave": "Leave",

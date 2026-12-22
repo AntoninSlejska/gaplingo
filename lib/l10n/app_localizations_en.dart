@@ -384,7 +384,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exerciseSentenceInstruction =>
-      'Tap words below to assemble the sentence:';
+      'Tap words below to fill the blanks, or drag words to move them:';
 
   @override
   String get exerciseExitTitle => 'Leave exercise?';
