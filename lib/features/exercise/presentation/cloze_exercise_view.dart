@@ -626,30 +626,34 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 112),
       child: SingleChildScrollView(
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: availableIndices.map((chipIdx) {
-            final word = bank[chipIdx];
-            final chip = ActionChip(
-              label: Text(word),
-              onPressed: () => _submitAnswerForBlank(
-                _activeBlankIndex,
-                word,
-                bankChipIndex: chipIdx,
-              ),
-            );
-            return Draggable<int>(
-              data: chipIdx,
-              feedback: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(20),
-                child: Chip(label: Text(word)),
-              ),
-              childWhenDragging: Opacity(opacity: 0.35, child: chip),
-              child: chip,
-            );
-          }).toList(),
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: availableIndices.map((chipIdx) {
+              final word = bank[chipIdx];
+              final chip = ActionChip(
+                label: Text(word),
+                onPressed: () => _submitAnswerForBlank(
+                  _activeBlankIndex,
+                  word,
+                  bankChipIndex: chipIdx,
+                ),
+              );
+              return Draggable<int>(
+                data: chipIdx,
+                feedback: Material(
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Chip(label: Text(word)),
+                ),
+                childWhenDragging: Opacity(opacity: 0.35, child: chip),
+                child: chip,
+              );
+            }).toList(),
+          ),
         ),
       ),
     );
