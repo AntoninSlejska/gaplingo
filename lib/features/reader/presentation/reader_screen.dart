@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
+import '../../../domain/models/exercise_progress.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../domain/nlp/text_chunker.dart';
 import '../../../l10n/app_localizations.dart';
@@ -33,6 +34,11 @@ final textByIdProvider =
 final collectionByIdProvider =
     StreamProvider.autoDispose.family<CollectionEntry?, int>((ref, id) {
   return ref.watch(appDatabaseProvider).watchCollectionById(id);
+});
+
+final inProgressSessionForTextProvider =
+    StreamProvider.autoDispose.family<TestSession?, int>((ref, id) {
+  return ref.watch(appDatabaseProvider).watchLatestInProgressSessionForText(id);
 });
 
 class ReaderScreen extends ConsumerStatefulWidget {
@@ -122,6 +128,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         final activeBody = safeParts[activePartIndex];
         final activeTypes = prefs.activeExerciseTypes;
         final activeTypeList = prefs.activeExerciseTypeList;
+        final inProgressSession =
+            ref.watch(inProgressSessionForTextProvider(entry.id)).valueOrNull;
+        final inProgressSnapshot = inProgressSession != null
+            ? ExerciseSessionSnapshot.parse(inProgressSession.snapshotJson)
+            : null;
         final visibleHighlightModes = const [
           _StudyHighlightMode.articles,
           _StudyHighlightMode.prepositions,
@@ -232,64 +243,168 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           bottomNavigationBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (effectiveHighlightMode != _StudyHighlightMode.off &&
-                      pack != null)
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          final type =
-                              _exerciseTypeForHighlight(effectiveHighlightMode) ??
-                                  ExerciseType.articles;
-                          context.push(
-                            '/exercise/${entry.id}',
-                            extra: ExerciseConfig(
-                              type: type,
-                              inputMode: ClozeInputMode.fromName(
-                                entry.defaultInputMode ??
-                                    collection?.defaultInputMode,
+                  if (inProgressSession != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.history_rounded,
+                            size: 16,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              l10n.readerInProgressBanner(
+                                exerciseTypeLabel(
+                                  l10n,
+                                  ExerciseType.fromName(
+                                    inProgressSession.exerciseType,
+                                  ),
+                                ),
+                                inProgressSnapshot?.doneCount ?? 0,
+                                inProgressSession.totalItems,
                               ),
-                              density: GapDensity.fromName(
-                                entry.defaultDensity ??
-                                    collection?.defaultDensity,
-                              ),
-                              instantFeedback: entry.defaultInstantFeedback ??
-                                  collection?.defaultInstantFeedback ??
-                                  true,
-                              caseSensitive: entry.defaultCaseSensitive ??
-                                  collection?.defaultCaseSensitive ??
-                                  false,
-                              partIndex: activePartIndex,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.quiz_outlined),
-                        label: Text(l10n.readerTestHighlighted),
+                          ),
+                        ],
                       ),
                     ),
-                  if (effectiveHighlightMode != _StudyHighlightMode.off &&
-                      pack != null)
-                    const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: pack == null
-                          ? null
-                          : () => _showExercisePickerSheet(
-                                context,
-                                entry,
-                                pack,
-                                partText: activeBody,
-                                partIndex: activePartIndex,
-                                enabledTypes: activeTypeList,
-                                collection: collection,
-                              ),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(l10n.readerPracticeButton),
-                      ),
-                    ),
+                  Row(
+                    children: [
+                      if (effectiveHighlightMode != _StudyHighlightMode.off &&
+                          pack != null)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              final type =
+                                  _exerciseTypeForHighlight(
+                                        effectiveHighlightMode,
+                                      ) ??
+                                      ExerciseType.articles;
+                              final matchesSaved = inProgressSession != null &&
+                                  inProgressSession.exerciseType == type.name &&
+                                  inProgressSnapshot?.partIndex ==
+                                      activePartIndex;
+                              if (matchesSaved) {
+                                context.push(
+                                  '/exercise/${entry.id}?sessionId=${inProgressSession.id}',
+                                  extra:
+                                      ExerciseSessionSnapshot.resolveConfig(
+                                    exerciseType:
+                                        inProgressSession.exerciseType,
+                                    inputMode: inProgressSession.inputMode,
+                                    density: inProgressSession.density,
+                                    snapshotJson:
+                                        inProgressSession.snapshotJson,
+                                  ),
+                                );
+                                return;
+                              }
+                              context.push(
+                                '/exercise/${entry.id}',
+                                extra: ExerciseConfig(
+                                  type: type,
+                                  inputMode: ClozeInputMode.fromName(
+                                    entry.defaultInputMode ??
+                                        collection?.defaultInputMode,
+                                  ),
+                                  density: GapDensity.fromName(
+                                    entry.defaultDensity ??
+                                        collection?.defaultDensity,
+                                  ),
+                                  instantFeedback:
+                                      entry.defaultInstantFeedback ??
+                                          collection?.defaultInstantFeedback ??
+                                          true,
+                                  caseSensitive: entry.defaultCaseSensitive ??
+                                      collection?.defaultCaseSensitive ??
+                                      false,
+                                  partIndex: activePartIndex,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.quiz_outlined),
+                            label: Text(l10n.readerTestHighlighted),
+                          ),
+                        ),
+                      if (effectiveHighlightMode != _StudyHighlightMode.off &&
+                          pack != null)
+                        const SizedBox(width: 10),
+                      if (inProgressSession != null && pack != null) ...[
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () {
+                              context.push(
+                                '/exercise/${entry.id}?sessionId=${inProgressSession.id}',
+                                extra: ExerciseSessionSnapshot.resolveConfig(
+                                  exerciseType: inProgressSession.exerciseType,
+                                  inputMode: inProgressSession.inputMode,
+                                  density: inProgressSession.density,
+                                  snapshotJson: inProgressSession.snapshotJson,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Text(l10n.readerContinueExercise),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton.outlined(
+                          tooltip: l10n.readerChooseExercise,
+                          onPressed: () => _showExercisePickerSheet(
+                            context,
+                            entry,
+                            pack,
+                            partText: activeBody,
+                            partIndex: activePartIndex,
+                            enabledTypes: activeTypeList,
+                            collection: collection,
+                            inProgressSession: inProgressSession,
+                          ),
+                          icon: const Icon(Icons.tune_rounded),
+                        ),
+                      ] else
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: pack == null
+                                ? null
+                                : () => _showExercisePickerSheet(
+                                      context,
+                                      entry,
+                                      pack,
+                                      partText: activeBody,
+                                      partIndex: activePartIndex,
+                                      enabledTypes: activeTypeList,
+                                      collection: collection,
+                                      inProgressSession: inProgressSession,
+                                    ),
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Text(l10n.readerPracticeButton),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -639,6 +754,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     required int partIndex,
     required List<ExerciseType> enabledTypes,
     CollectionEntry? collection,
+    TestSession? inProgressSession,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -650,6 +766,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         partIndex: partIndex,
         enabledTypes: enabledTypes,
         collection: collection,
+        inProgressSession: inProgressSession,
       ),
     );
   }
@@ -783,7 +900,7 @@ class _HighlightedBodyText extends StatelessWidget {
   }
 }
 
-class _ExercisePickerSheet extends StatefulWidget {
+class _ExercisePickerSheet extends ConsumerStatefulWidget {
   const _ExercisePickerSheet({
     required this.entry,
     required this.pack,
@@ -791,6 +908,7 @@ class _ExercisePickerSheet extends StatefulWidget {
     required this.partIndex,
     required this.enabledTypes,
     this.collection,
+    this.inProgressSession,
   });
 
   final TextEntry entry;
@@ -799,17 +917,20 @@ class _ExercisePickerSheet extends StatefulWidget {
   final int partIndex;
   final List<ExerciseType> enabledTypes;
   final CollectionEntry? collection;
+  final TestSession? inProgressSession;
 
   @override
-  State<_ExercisePickerSheet> createState() => _ExercisePickerSheetState();
+  ConsumerState<_ExercisePickerSheet> createState() =>
+      _ExercisePickerSheetState();
 }
 
-class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
+class _ExercisePickerSheetState extends ConsumerState<_ExercisePickerSheet> {
   late ExerciseType _selectedType;
   ClozeInputMode _inputMode = ClozeInputMode.multipleChoice;
   GapDensity _density = GapDensity.standard;
   bool _instantFeedback = true;
   bool _caseSensitive = false;
+  ExerciseSessionSnapshot? _inProgressSnapshot;
 
   @override
   void initState() {
@@ -824,6 +945,29 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
         t.defaultInstantFeedback ?? col?.defaultInstantFeedback ?? true;
     _caseSensitive =
         t.defaultCaseSensitive ?? col?.defaultCaseSensitive ?? false;
+
+    final saved = widget.inProgressSession;
+    if (saved != null) {
+      final snap = ExerciseSessionSnapshot.parse(saved.snapshotJson);
+      _inProgressSnapshot = snap;
+      final savedType = ExerciseType.fromName(saved.exerciseType);
+      if (widget.enabledTypes.contains(savedType)) {
+        final savedCount = ExerciseGenerator.previewItemCount(
+          text: widget.partText,
+          pack: widget.pack,
+          type: savedType,
+          density: GapDensity.fromName(saved.density),
+        );
+        if (savedCount > 0) {
+          _selectedType = savedType;
+          _inputMode = ClozeInputMode.fromName(saved.inputMode);
+          _density = GapDensity.fromName(saved.density);
+          _instantFeedback = snap.instantFeedback;
+          _caseSensitive = snap.caseSensitive;
+          return;
+        }
+      }
+    }
 
     final preferredTypeStr = t.defaultExerciseType ?? col?.defaultExerciseType;
     var picked = false;
@@ -856,6 +1000,26 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
         }
       }
     }
+  }
+
+  bool get _selectionMatchesInProgress {
+    final saved = widget.inProgressSession;
+    final snap = _inProgressSnapshot;
+    if (saved == null || snap == null) return false;
+    final selectedConfig = ExerciseConfig(
+      type: _selectedType,
+      inputMode: _inputMode,
+      density: _density,
+      instantFeedback: _instantFeedback,
+      caseSensitive: _caseSensitive,
+      partIndex: widget.partIndex,
+    );
+    return saved.exerciseType == selectedConfig.type.name &&
+        saved.inputMode == selectedConfig.effectiveInputMode.name &&
+        saved.density == selectedConfig.density.name &&
+        snap.instantFeedback == selectedConfig.instantFeedback &&
+        snap.caseSensitive == selectedConfig.caseSensitive &&
+        snap.partIndex == selectedConfig.partIndex;
   }
 
   @override
@@ -898,6 +1062,94 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              if (widget.inProgressSession != null) ...[
+                const SizedBox(height: 12),
+                Card(
+                  color: theme.colorScheme.secondaryContainer
+                      .withValues(alpha: 0.55),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.history_rounded,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.readerInProgressBanner(
+                                  _titleForType(
+                                    l10n,
+                                    ExerciseType.fromName(
+                                      widget.inProgressSession!.exerciseType,
+                                    ),
+                                  ),
+                                  _inProgressSnapshot?.doneCount ?? 0,
+                                  widget.inProgressSession!.totalItems,
+                                ),
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            FilledButton.tonal(
+                              onPressed: () {
+                                final saved = widget.inProgressSession!;
+                                Navigator.pop(context);
+                                context.push(
+                                  '/exercise/${widget.entry.id}?sessionId=${saved.id}',
+                                  extra: ExerciseSessionSnapshot.resolveConfig(
+                                    exerciseType: saved.exerciseType,
+                                    inputMode: saved.inputMode,
+                                    density: saved.density,
+                                    snapshotJson: saved.snapshotJson,
+                                  ),
+                                );
+                              },
+                              child: Text(l10n.progressContinueSession),
+                            ),
+                            const SizedBox(width: 8),
+                            TextButton(
+                              onPressed: () async {
+                                final saved = widget.inProgressSession!;
+                                final router = GoRouter.of(context);
+                                final navigator = Navigator.of(context);
+                                final restartConfig =
+                                    ExerciseSessionSnapshot.resolveConfig(
+                                  exerciseType: saved.exerciseType,
+                                  inputMode: saved.inputMode,
+                                  density: saved.density,
+                                  snapshotJson: saved.snapshotJson,
+                                );
+                                await ref
+                                    .read(appDatabaseProvider)
+                                    .deleteSession(saved.id);
+                                if (!mounted) return;
+                                navigator.pop();
+                                router.push(
+                                  '/exercise/${widget.entry.id}?fresh=1',
+                                  extra: restartConfig,
+                                );
+                              },
+                              child: Text(l10n.pickerStartOver),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               RadioGroup<ExerciseType>(
                 groupValue: _selectedType,
@@ -1019,9 +1271,14 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
               FilledButton.icon(
                 onPressed: selectedCount > 0
                     ? () {
+                        final resumeMatches = _selectionMatchesInProgress;
+                        final saved = widget.inProgressSession;
                         Navigator.pop(context);
+                        final route = resumeMatches && saved != null
+                            ? '/exercise/${widget.entry.id}?sessionId=${saved.id}'
+                            : '/exercise/${widget.entry.id}?fresh=1';
                         context.push(
-                          '/exercise/${widget.entry.id}',
+                          route,
                           extra: ExerciseConfig(
                             type: _selectedType,
                             inputMode: _inputMode,
@@ -1036,7 +1293,11 @@ class _ExercisePickerSheetState extends State<_ExercisePickerSheet> {
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Text(l10n.pickerStartExercise),
+                  child: Text(
+                    _selectionMatchesInProgress
+                        ? l10n.readerContinueExercise
+                        : l10n.pickerStartExercise,
+                  ),
                 ),
               ),
             ],

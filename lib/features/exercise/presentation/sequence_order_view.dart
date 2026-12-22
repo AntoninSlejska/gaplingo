@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../domain/models/exercise_progress.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../dictionary/presentation/interactive_reader_text.dart';
 import 'exercise_runner_screen.dart';
@@ -20,6 +21,8 @@ class SequenceOrderView extends StatefulWidget {
     required this.onWordTap,
     required this.onProgressChanged,
     required this.onComplete,
+    this.initialProgress,
+    this.onProgressSnapshotChanged,
   });
 
   final List<String> items;
@@ -32,6 +35,8 @@ class SequenceOrderView extends StatefulWidget {
   final ValueChanged<String> onWordTap;
   final ValueChanged<int> onProgressChanged;
   final ValueChanged<ExerciseSubmission> onComplete;
+  final SequenceOrderProgressSnapshot? initialProgress;
+  final ValueChanged<SequenceOrderProgressSnapshot>? onProgressSnapshotChanged;
 
   @override
   State<SequenceOrderView> createState() => _SequenceOrderViewState();
@@ -47,7 +52,33 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
   @override
   void initState() {
     super.initState();
-    _currentOrder = List<int>.from(widget.shuffledOrder);
+    final initial = widget.initialProgress;
+    if (initial != null && initial.matchesLength(widget.items.length)) {
+      _currentOrder = List<int>.from(initial.currentOrder);
+      _checkResults = initial.checkResults == null
+          ? null
+          : List<bool>.from(initial.checkResults!);
+      _checkCount = initial.checkCount;
+      _firstCheckCorrect.addAll(initial.firstCheckCorrect);
+      _firstWrongAtPos.addAll(initial.firstWrongAtPos);
+    } else {
+      _currentOrder = List<int>.from(widget.shuffledOrder);
+    }
+  }
+
+  void _emitSnapshot() {
+    final callback = widget.onProgressSnapshotChanged;
+    if (callback == null) return;
+    callback(
+      SequenceOrderProgressSnapshot(
+        currentOrder: List<int>.from(_currentOrder),
+        checkResults:
+            _checkResults == null ? null : List<bool>.from(_checkResults!),
+        checkCount: _checkCount,
+        firstCheckCorrect: Map<int, bool>.from(_firstCheckCorrect),
+        firstWrongAtPos: Map<int, String>.from(_firstWrongAtPos),
+      ),
+    );
   }
 
   void _reorderItem(int oldIndex, int newIndex) {
@@ -56,6 +87,7 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
       _currentOrder.insert(newIndex, item);
       _checkResults = null;
     });
+    _emitSnapshot();
   }
 
   void _swap(int a, int b) {
@@ -71,6 +103,7 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
       _currentOrder[b] = tmp;
       _checkResults = null;
     });
+    _emitSnapshot();
   }
 
   void _checkOrder() {
@@ -89,6 +122,7 @@ class _SequenceOrderViewState extends State<SequenceOrderView> {
     }
     setState(() => _checkResults = results);
     widget.onProgressChanged(correctCount);
+    _emitSnapshot();
   }
 
   void _finish() {

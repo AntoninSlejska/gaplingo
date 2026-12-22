@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/models/exercise_model.dart';
+import '../../../domain/models/exercise_progress.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../dictionary/presentation/interactive_reader_text.dart';
 import 'exercise_runner_screen.dart';
@@ -16,6 +17,8 @@ class WordOrderView extends StatefulWidget {
     required this.onWordTap,
     required this.onProgressChanged,
     required this.onComplete,
+    this.initialProgress,
+    this.onProgressSnapshotChanged,
   });
 
   final WordOrderExercise exercise;
@@ -23,6 +26,8 @@ class WordOrderView extends StatefulWidget {
   final ValueChanged<String> onWordTap;
   final ValueChanged<int> onProgressChanged;
   final ValueChanged<ExerciseSubmission> onComplete;
+  final WordOrderProgressSnapshot? initialProgress;
+  final ValueChanged<WordOrderProgressSnapshot>? onProgressSnapshotChanged;
 
   @override
   State<WordOrderView> createState() => _WordOrderViewState();
@@ -38,11 +43,70 @@ class _WordOrderViewState extends State<WordOrderView> {
   String? _currentFirstWrongAnswer;
 
   final List<AttemptItemsCompanion> _recordedAttempts = [];
+  final List<SavedWordOrderAttempt> _savedAttempts = [];
   int _firstTryCount = 0;
   int _finalCount = 0;
 
   WordOrderSentence get _sentence =>
       widget.exercise.sentences[_currentSentenceIdx];
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialProgress;
+    final total = widget.exercise.sentences.length;
+    if (initial != null && total > 0) {
+      _currentSentenceIdx = initial.currentSentenceIdx.clamp(0, total - 1);
+      final maxChip = widget.exercise.sentences[_currentSentenceIdx]
+          .shuffledWords.length;
+      final seen = <int>{};
+      for (final idx in initial.placedChipIndices) {
+        if (idx >= 0 && idx < maxChip && seen.add(idx)) {
+          _placedChipIndices.add(idx);
+        }
+      }
+      _currentSentenceCorrect = initial.currentSentenceCorrect;
+      _hintsUsed = initial.hintsUsed;
+      _currentUsedHint = initial.currentUsedHint;
+      _currentAttempts = initial.currentAttempts;
+      _currentFirstWrongAnswer = initial.currentFirstWrongAnswer;
+      _firstTryCount = initial.firstTryCount;
+      _finalCount = initial.finalCount;
+      for (final saved in initial.recordedAttempts) {
+        _savedAttempts.add(saved);
+        _recordedAttempts.add(
+          AttemptItemsCompanion.insert(
+            sessionId: 0,
+            itemIndex: saved.itemIndex,
+            expectedAnswer: saved.expectedAnswer,
+            userAnswer: saved.userAnswer,
+            isCorrect: saved.isCorrect,
+            usedHint: Value(saved.usedHint),
+            attemptsCount: Value(saved.attemptsCount),
+          ),
+        );
+      }
+    }
+  }
+
+  void _emitSnapshot() {
+    final callback = widget.onProgressSnapshotChanged;
+    if (callback == null) return;
+    callback(
+      WordOrderProgressSnapshot(
+        currentSentenceIdx: _currentSentenceIdx,
+        placedChipIndices: List<int>.from(_placedChipIndices),
+        currentSentenceCorrect: _currentSentenceCorrect,
+        hintsUsed: _hintsUsed,
+        currentUsedHint: _currentUsedHint,
+        currentAttempts: _currentAttempts,
+        currentFirstWrongAnswer: _currentFirstWrongAnswer,
+        firstTryCount: _firstTryCount,
+        finalCount: _finalCount,
+        recordedAttempts: List<SavedWordOrderAttempt>.from(_savedAttempts),
+      ),
+    );
+  }
 
   void _tapPoolChip(int chipIdx) {
     if (_placedChipIndices.contains(chipIdx)) return;
@@ -50,6 +114,7 @@ class _WordOrderViewState extends State<WordOrderView> {
       _placedChipIndices.add(chipIdx);
       _currentSentenceCorrect = null;
     });
+    _emitSnapshot();
   }
 
   void _removePlacedAt(int pos) {
@@ -57,6 +122,7 @@ class _WordOrderViewState extends State<WordOrderView> {
       _placedChipIndices.removeAt(pos);
       _currentSentenceCorrect = null;
     });
+    _emitSnapshot();
   }
 
   bool get _isSentenceCorrect {
@@ -117,6 +183,7 @@ class _WordOrderViewState extends State<WordOrderView> {
         ..add(matchIndex!);
       _currentSentenceCorrect = null;
     });
+    _emitSnapshot();
   }
 
   void _checkOrAdvance() {
@@ -130,6 +197,7 @@ class _WordOrderViewState extends State<WordOrderView> {
         _currentFirstWrongAnswer ??= builtWords.join(' ');
         _currentSentenceCorrect = false;
       });
+      _emitSnapshot();
       return;
     }
 
@@ -141,11 +209,22 @@ class _WordOrderViewState extends State<WordOrderView> {
         ? (_currentFirstWrongAnswer ?? builtWords.join(' '))
         : builtWords.join(' ');
 
+    final expectedSentence = _sentence.expectedWords.join(' ');
+    _savedAttempts.add(
+      SavedWordOrderAttempt(
+        itemIndex: _currentSentenceIdx,
+        expectedAnswer: expectedSentence,
+        userAnswer: recordedUserAnswer,
+        isCorrect: isMatch,
+        usedHint: _currentUsedHint,
+        attemptsCount: _currentAttempts,
+      ),
+    );
     _recordedAttempts.add(
       AttemptItemsCompanion.insert(
         sessionId: 0,
         itemIndex: _currentSentenceIdx,
-        expectedAnswer: _sentence.expectedWords.join(' '),
+        expectedAnswer: expectedSentence,
         userAnswer: recordedUserAnswer,
         isCorrect: isMatch,
         usedHint: Value(_currentUsedHint),
@@ -173,6 +252,7 @@ class _WordOrderViewState extends State<WordOrderView> {
         _currentAttempts = 0;
         _currentFirstWrongAnswer = null;
       });
+      _emitSnapshot();
     }
   }
 

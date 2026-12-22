@@ -391,7 +391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exerciseExitBody =>
-      'Your current progress will be saved so you can review or retry later.';
+      'Your current progress will be saved so you can continue later.';
 
   @override
   String get exerciseExitLeave => 'Leave';
@@ -1687,4 +1687,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tutorialSummaryReopen =>
       'Reopen this tutorial anytime under Help in Settings.';
+
+  @override
+  String get readerContinueExercise => 'Continue Exercise';
+
+  @override
+  String get readerChooseExercise => 'Choose Exercise';
+
+  @override
+  String readerInProgressBanner(String type, int done, int total) {
+    return 'In progress: $type · $done/$total';
+  }
+
+  @override
+  String get pickerStartOver => 'Start Over';
+
+  @override
+  String get progressInProgress => 'In Progress';
+
+  @override
+  String get progressContinueSession => 'Continue';
+
+  @override
+  String get progressDiscardSession => 'Discard session';
+
+  @override
+  String get progressDiscardSessionTitle => 'Discard unfinished exercise?';
+
+  @override
+  String get progressDiscardSessionBody =>
+      'Your saved progress for this session will be removed.';
+
+  @override
+  String get progressDiscardConfirm => 'Discard';
 }

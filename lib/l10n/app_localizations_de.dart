@@ -389,7 +389,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exerciseExitTitle => 'Übung verlassen?';
 
   @override
-  String get exerciseExitBody => 'Dein aktueller Fortschritt wird gespeichert.';
+  String get exerciseExitBody =>
+      'Dein aktueller Fortschritt wird gespeichert, sodass du später weitermachen kannst.';
 
   @override
   String get exerciseExitLeave => 'Verlassen';
@@ -1699,4 +1700,37 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tutorialSummaryReopen =>
       'Öffne dieses Tutorial jederzeit unter Hilfe in den Einstellungen.';
+
+  @override
+  String get readerContinueExercise => 'Übung fortsetzen';
+
+  @override
+  String get readerChooseExercise => 'Übung wählen';
+
+  @override
+  String readerInProgressBanner(String type, int done, int total) {
+    return 'In Bearbeitung: $type · $done/$total';
+  }
+
+  @override
+  String get pickerStartOver => 'Neu starten';
+
+  @override
+  String get progressInProgress => 'Laufende Übungen';
+
+  @override
+  String get progressContinueSession => 'Fortsetzen';
+
+  @override
+  String get progressDiscardSession => 'Sitzung verwerfen';
+
+  @override
+  String get progressDiscardSessionTitle => 'Unvollständige Übung verwerfen?';
+
+  @override
+  String get progressDiscardSessionBody =>
+      'Dein gespeicherter Fortschritt für diese Sitzung wird entfernt.';
+
+  @override
+  String get progressDiscardConfirm => 'Verwerfen';
 }

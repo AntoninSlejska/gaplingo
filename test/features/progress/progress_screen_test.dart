@@ -7,8 +7,13 @@ import 'package:gaplingo/core/database/app_database.dart';
 import 'package:gaplingo/core/database/database_providers.dart';
 import 'package:gaplingo/core/preferences/app_preferences.dart';
 import 'package:gaplingo/core/theme/app_theme.dart';
+import 'package:gaplingo/domain/models/exercise_config.dart';
+import 'package:gaplingo/domain/models/exercise_model.dart';
+import 'package:gaplingo/domain/models/exercise_progress.dart';
+import 'package:gaplingo/features/exercise/presentation/exercise_runner_screen.dart';
 import 'package:gaplingo/features/progress/presentation/progress_screen.dart';
 import 'package:gaplingo/l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -213,6 +218,138 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await seeded.db.close();
+    }
+  });
+
+  testWidgets(
+      'Shows In Progress section when zero completed sessions exist and supports continue and discard',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'has_completed_onboarding': true,
+      'ui_locale_code': 'en',
+      'target_language_code': 'en',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+
+    await db.upsertLanguage(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+    );
+    final textId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Unfinished Story',
+      body: 'First paragraph.\n\nSecond paragraph.',
+      cefrLevel: 'a2',
+      wordCount: 4,
+    );
+    const payload = ParagraphOrderExercise(
+      originalParagraphs: ['First paragraph.', 'Second paragraph.'],
+      shuffledOrder: [1, 0],
+    );
+    final sessionId = await db.saveInProgressSession(
+      textId: textId,
+      languageCode: 'en',
+      exerciseType: 'paragraphOrder',
+      inputMode: 'multipleChoice',
+      density: 'standard',
+      cefrLevel: 'a2',
+      totalItems: 2,
+      correctFirstTry: 0,
+      correctFinal: 0,
+      hintsUsed: 0,
+      durationSeconds: 15,
+      snapshotJson: ExerciseSessionSnapshot.encode(
+        payload: payload,
+        partIndex: 0,
+        partCount: 1,
+        config: const ExerciseConfig(type: ExerciseType.paragraphOrder),
+        originalViewed: false,
+        doneCount: 1,
+      ),
+    );
+
+    String? navigatedLocation;
+    int? resumedId;
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const ProgressScreen(),
+        ),
+        GoRoute(
+          path: '/exercise/:textId',
+          builder: (_, state) {
+            navigatedLocation = state.uri.toString();
+            resumedId = int.tryParse(state.uri.queryParameters['sessionId'] ?? '');
+            return ExerciseRunnerScreen(
+              textId: int.parse(state.pathParameters['textId']!),
+              config: state.extra! as ExerciseConfig,
+              resumeSessionId: resumedId,
+            );
+          },
+        ),
+      ],
+    );
+
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            appDatabaseProvider.overrideWithValue(db),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.dark(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('In Progress'), findsOneWidget);
+      expect(find.text('Unfinished Story'), findsOneWidget);
+      expect(find.textContaining('1 / 2'), findsOneWidget);
+      expect(
+        find.text(
+          'Complete your first exercise to see statistics and history here.',
+        ),
+        findsNothing,
+      );
+
+      // Tap Continue -> navigates to exercise route with sessionId
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(navigatedLocation, contains('/exercise/$textId'));
+      expect(navigatedLocation, contains('sessionId=$sessionId'));
+      expect(resumedId, sessionId);
+
+      // Pop back and discard the session
+      router.pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unfinished Story'), findsNothing);
+      expect(
+        find.text(
+          'Complete your first exercise to see statistics and history here.',
+        ),
+        findsOneWidget,
+      );
+      expect(await db.getSessionById(sessionId), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      router.dispose();
+      await db.close();
     }
   });
 }

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/exercise_model.dart';
+import '../../../domain/models/exercise_progress.dart';
 import '../../../domain/models/language_pack.dart';
 import '../../../domain/nlp/text_chunker.dart';
 import '../../../l10n/app_localizations.dart';
@@ -42,20 +42,29 @@ class ExerciseRunnerScreen extends ConsumerStatefulWidget {
     super.key,
     required this.textId,
     required this.config,
+    this.resumeSessionId,
+    this.forceNew = false,
   });
 
   final int textId;
   final ExerciseConfig config;
+  final int? resumeSessionId;
+  final bool forceNew;
 
   @override
   ConsumerState<ExerciseRunnerScreen> createState() =>
       _ExerciseRunnerScreenState();
 }
 
-class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
+class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
+    with WidgetsBindingObserver {
   TextEntry? _textEntry;
   LanguagePack? _pack;
   ExercisePayload? _payload;
+  late ExerciseConfig _activeConfig;
+  ExerciseProgressSnapshot? _initialProgress;
+  ExerciseProgressSnapshot? _latestProgress;
+  int? _sessionId;
   String _partBody = '';
   int _partIndex = 0;
   int _partCount = 1;
@@ -64,7 +73,10 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
   bool _showOriginal = false;
   bool _originalViewed = false;
   bool _saving = false;
+  bool _hasInteracted = false;
   int _progressDone = 0;
+  int _baseElapsedSeconds = 0;
+  Future<void> _pendingSave = Future<void>.value();
 
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _ticker;
@@ -73,14 +85,91 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
   @override
   void initState() {
     super.initState();
+    _activeConfig = widget.config;
+    WidgetsBinding.instance.addObserver(this);
     _loadExercise();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _stopwatch.stop();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (_hasInteracted || _sessionId != null) {
+        unawaited(_enqueueSaveInProgress());
+      }
+    }
+  }
+
+  int _currentHintsUsed() {
+    final progress = _latestProgress;
+    final fromProgress = switch (progress) {
+      final ClozeProgressSnapshot cloze =>
+        cloze.usedHints.where((h) => h).length,
+      final WordOrderProgressSnapshot wordOrder => wordOrder.hintsUsed,
+      _ => 0,
+    };
+    return fromProgress + (_originalViewed ? 1 : 0);
+  }
+
+  Future<void> _enqueueSaveInProgress() {
+    if (_saving || _payload == null || _textEntry == null) {
+      return _pendingSave;
+    }
+    final db = ref.read(appDatabaseProvider);
+    _pendingSave = _pendingSave.then((_) async {
+      if (_saving || _payload == null || _textEntry == null) return;
+      try {
+        final snapshotJson = ExerciseSessionSnapshot.encode(
+          payload: _payload!,
+          partIndex: _partIndex,
+          partCount: _partCount,
+          config: _activeConfig,
+          originalViewed: _originalViewed,
+          doneCount: _progressDone,
+          progress: _latestProgress,
+        );
+        final savedId = await db.saveInProgressSession(
+          sessionId: _sessionId,
+          textId: _textEntry!.id,
+          languageCode: _textEntry!.languageCode,
+          exerciseType: _activeConfig.type.name,
+          inputMode: _activeConfig.effectiveInputMode.name,
+          density: _activeConfig.density.name,
+          cefrLevel: _textEntry!.cefrLevel,
+          totalItems: _payload!.itemCount,
+          correctFirstTry: 0,
+          correctFinal: 0,
+          hintsUsed: _currentHintsUsed(),
+          durationSeconds: _baseElapsedSeconds + _stopwatch.elapsed.inSeconds,
+          snapshotJson: snapshotJson,
+        );
+        _sessionId = savedId;
+      } catch (_) {
+        // Keep the save queue usable and allow exit/completion to proceed.
+      }
+    });
+    return _pendingSave;
+  }
+
+  void _onProgressSnapshotChanged(ExerciseProgressSnapshot snapshot) {
+    _hasInteracted = true;
+    _latestProgress = snapshot;
+    final done = snapshot.doneCount;
+    if (mounted && done != _progressDone) {
+      setState(() => _progressDone = done);
+    } else {
+      _progressDone = done;
+    }
+    unawaited(_enqueueSaveInProgress());
   }
 
   Future<void> _loadExercise() async {
@@ -115,32 +204,93 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
         paragraphsPerPart: paragraphsPerPart,
       );
       final safeParts = parts.isEmpty ? [entry.body] : parts;
-      final partIdx = widget.config.partIndex.clamp(0, safeParts.length - 1);
-      final partBody = safeParts[partIdx];
+      final requestedPartIdx =
+          widget.config.partIndex.clamp(0, safeParts.length - 1);
 
-      final payload = ExerciseGenerator.generate(
+      TestSession? resumable;
+      if (widget.resumeSessionId != null) {
+        final byId = await db.getSessionById(widget.resumeSessionId!);
+        if (byId != null &&
+            byId.textId == widget.textId &&
+            byId.status == AppDatabase.sessionStatusInProgress) {
+          resumable = byId;
+        }
+      } else if (!widget.forceNew) {
+        resumable = await db.getLatestInProgressSessionForText(
+          widget.textId,
+          partIndex: requestedPartIdx,
+          exerciseType: widget.config.type.name,
+          inputMode: widget.config.effectiveInputMode.name,
+          density: widget.config.density.name,
+        );
+      }
+
+      ExercisePayload? payload;
+      ExerciseConfig activeConfig = widget.config;
+      ExerciseProgressSnapshot? initialProgress;
+      int partIdx = requestedPartIdx;
+      int? sessionId;
+      bool originalViewed = false;
+      int baseElapsed = 0;
+      int doneCount = 0;
+
+      if (resumable != null) {
+        final parsed = ExerciseSessionSnapshot.parse(resumable.snapshotJson);
+        final parsedPayload = parsed.payload;
+        if (parsedPayload != null && parsedPayload.itemCount > 0) {
+          sessionId = resumable.id;
+          payload = parsedPayload;
+          activeConfig = parsed.toExerciseConfig(
+            exerciseType: resumable.exerciseType,
+            inputMode: resumable.inputMode,
+            density: resumable.density,
+          );
+          partIdx = parsed.partIndex.clamp(0, safeParts.length - 1);
+          originalViewed = parsed.originalViewed;
+          baseElapsed = resumable.durationSeconds;
+          doneCount = parsed.doneCount;
+          initialProgress = parsed.progress;
+        }
+      }
+
+      final partBody = safeParts[partIdx];
+      payload ??= ExerciseGenerator.generate(
         text: partBody,
         pack: pack,
-        config: widget.config,
+        config: activeConfig,
       );
 
       _stopwatch.start();
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) {
-          setState(() => _elapsedSeconds = _stopwatch.elapsed.inSeconds);
+          setState(
+            () => _elapsedSeconds =
+                _baseElapsedSeconds + _stopwatch.elapsed.inSeconds,
+          );
         }
       });
 
+      if (!mounted) return;
       setState(() {
         _textEntry = entry;
         _pack = pack;
         _payload = payload;
+        _activeConfig = activeConfig;
+        _initialProgress = initialProgress;
+        _latestProgress = initialProgress;
+        _sessionId = sessionId;
+        _originalViewed = originalViewed;
+        _baseElapsedSeconds = baseElapsed;
+        _elapsedSeconds = baseElapsed;
+        _progressDone = doneCount;
+        _hasInteracted = sessionId != null;
         _partBody = partBody;
         _partIndex = partIdx;
         _partCount = safeParts.length;
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -153,27 +303,33 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
     setState(() => _saving = true);
     _stopwatch.stop();
     _ticker?.cancel();
+    await _pendingSave;
 
-    final snapshotMap =
-        jsonDecode(_payload!.toJsonString()) as Map<String, dynamic>;
-    snapshotMap['partIndex'] = _partIndex;
-    snapshotMap['partCount'] = _partCount;
+    final snapshotJson = ExerciseSessionSnapshot.encode(
+      payload: _payload!,
+      partIndex: _partIndex,
+      partCount: _partCount,
+      config: _activeConfig,
+      originalViewed: _originalViewed,
+      doneCount: _payload!.itemCount,
+    );
 
     final db = ref.read(appDatabaseProvider);
     final totalHints = submission.hintsUsed + (_originalViewed ? 1 : 0);
     final sessionId = await db.saveCompletedSession(
+      existingSessionId: _sessionId,
       textId: _textEntry!.id,
       languageCode: _textEntry!.languageCode,
-      exerciseType: widget.config.type.name,
-      inputMode: widget.config.effectiveInputMode.name,
-      density: widget.config.density.name,
+      exerciseType: _activeConfig.type.name,
+      inputMode: _activeConfig.effectiveInputMode.name,
+      density: _activeConfig.density.name,
       cefrLevel: _textEntry!.cefrLevel,
       totalItems: _payload!.itemCount,
       correctFirstTry: submission.correctFirstTry,
       correctFinal: submission.correctFinal,
       hintsUsed: totalHints,
-      durationSeconds: _stopwatch.elapsed.inSeconds,
-      snapshotJson: jsonEncode(snapshotMap),
+      durationSeconds: _baseElapsedSeconds + _stopwatch.elapsed.inSeconds,
+      snapshotJson: snapshotJson,
       attempts: submission.attempts,
     );
 
@@ -200,7 +356,13 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
         ],
       ),
     );
-    return shouldLeave ?? false;
+    if (shouldLeave == true) {
+      _stopwatch.stop();
+      _ticker?.cancel();
+      await _enqueueSaveInProgress();
+      return true;
+    }
+    return false;
   }
 
   void _exitExercise() {
@@ -305,6 +467,10 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                   _showOriginal = !_showOriginal;
                   if (_showOriginal) _originalViewed = true;
                 });
+                if (_showOriginal) {
+                  _hasInteracted = true;
+                  unawaited(_enqueueSaveInProgress());
+                }
               },
               icon: Icon(
                 _showOriginal
@@ -352,8 +518,12 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                       final ClozeExercise cloze => ClozeExerciseView(
                           exercise: cloze,
                           pack: _pack!,
-                          config: widget.config,
+                          config: _activeConfig,
                           fontScale: fontScale,
+                          initialProgress: _initialProgress is ClozeProgressSnapshot
+                              ? _initialProgress! as ClozeProgressSnapshot
+                              : null,
+                          onProgressSnapshotChanged: _onProgressSnapshotChanged,
                           onWordTap: _lookupWord,
                           onProgressChanged: (done) {
                             if (done != _progressDone) {
@@ -365,6 +535,12 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                       final ParagraphOrderExercise para => ParagraphOrderView(
                           exercise: para,
                           fontScale: fontScale,
+                          initialProgress:
+                              _initialProgress is SequenceOrderProgressSnapshot
+                                  ? _initialProgress!
+                                      as SequenceOrderProgressSnapshot
+                                  : null,
+                          onProgressSnapshotChanged: _onProgressSnapshotChanged,
                           onWordTap: _lookupWord,
                           onProgressChanged: (done) {
                             if (done != _progressDone) {
@@ -376,6 +552,12 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                       final SentenceOrderExercise sent => SentenceOrderView(
                           exercise: sent,
                           fontScale: fontScale,
+                          initialProgress:
+                              _initialProgress is SequenceOrderProgressSnapshot
+                                  ? _initialProgress!
+                                      as SequenceOrderProgressSnapshot
+                                  : null,
+                          onProgressSnapshotChanged: _onProgressSnapshotChanged,
                           onWordTap: _lookupWord,
                           onProgressChanged: (done) {
                             if (done != _progressDone) {
@@ -387,6 +569,11 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen> {
                       final WordOrderExercise words => WordOrderView(
                           exercise: words,
                           fontScale: fontScale,
+                          initialProgress:
+                              _initialProgress is WordOrderProgressSnapshot
+                                  ? _initialProgress! as WordOrderProgressSnapshot
+                                  : null,
+                          onProgressSnapshotChanged: _onProgressSnapshotChanged,
                           onWordTap: _lookupWord,
                           onProgressChanged: (done) {
                             if (done != _progressDone) {

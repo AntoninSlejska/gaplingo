@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/models/exercise_progress.dart';
 import 'database_connection.dart';
 import 'tables.dart';
 
@@ -1210,7 +1211,82 @@ class AppDatabase extends _$AppDatabase {
 
   // --- Test Sessions & Attempts ---
 
+  static const sessionStatusCompleted = 'completed';
+  static const sessionStatusInProgress = 'in_progress';
+
+  static DateTime _sessionSortTimestamp(TestSession s) {
+    return ExerciseSessionSnapshot.parse(s.snapshotJson).updatedAt ??
+        s.startedAt;
+  }
+
+  static int _compareSessionsNewestFirst(TestSession a, TestSession b) {
+    final cmp = _sessionSortTimestamp(b).compareTo(_sessionSortTimestamp(a));
+    if (cmp != 0) return cmp;
+    return b.id.compareTo(a.id);
+  }
+
+  Future<int> saveInProgressSession({
+    int? sessionId,
+    required int textId,
+    required String languageCode,
+    required String exerciseType,
+    required String inputMode,
+    required String density,
+    required String cefrLevel,
+    required int totalItems,
+    required int correctFirstTry,
+    required int correctFinal,
+    required int hintsUsed,
+    required int durationSeconds,
+    required String snapshotJson,
+  }) {
+    return transaction(() async {
+      if (sessionId != null) {
+        final existing = await getSessionById(sessionId);
+        if (existing != null && existing.status == sessionStatusInProgress) {
+          await (update(testSessions)..where((s) => s.id.equals(sessionId)))
+              .write(
+            TestSessionsCompanion(
+              exerciseType: Value(exerciseType),
+              inputMode: Value(inputMode),
+              density: Value(density),
+              cefrLevel: Value(cefrLevel),
+              totalItems: Value(totalItems),
+              correctFirstTry: Value(correctFirstTry),
+              correctFinal: Value(correctFinal),
+              hintsUsed: Value(hintsUsed),
+              durationSeconds: Value(durationSeconds),
+              snapshotJson: Value(snapshotJson),
+              completedAt: const Value(null),
+            ),
+          );
+          return sessionId;
+        }
+      }
+
+      return into(testSessions).insert(
+        TestSessionsCompanion.insert(
+          textId: textId,
+          languageCode: languageCode,
+          exerciseType: exerciseType,
+          inputMode: inputMode,
+          density: density,
+          cefrLevel: cefrLevel,
+          status: sessionStatusInProgress,
+          totalItems: totalItems,
+          correctFirstTry: correctFirstTry,
+          correctFinal: correctFinal,
+          hintsUsed: Value(hintsUsed),
+          durationSeconds: Value(durationSeconds),
+          snapshotJson: snapshotJson,
+          completedAt: const Value(null),
+        ),
+      );
+    });
+  }
+
   Future<int> saveCompletedSession({
+    int? existingSessionId,
     required int textId,
     required String languageCode,
     required String exerciseType,
@@ -1227,25 +1303,53 @@ class AppDatabase extends _$AppDatabase {
   }) {
     return transaction(() async {
       final now = DateTime.now();
-      final sessionId = await into(testSessions).insert(
-        TestSessionsCompanion.insert(
-          textId: textId,
-          languageCode: languageCode,
-          exerciseType: exerciseType,
-          inputMode: inputMode,
-          density: density,
-          cefrLevel: cefrLevel,
-          status: 'completed',
-          totalItems: totalItems,
-          correctFirstTry: correctFirstTry,
-          correctFinal: correctFinal,
-          hintsUsed: Value(hintsUsed),
-          durationSeconds: Value(durationSeconds),
-          snapshotJson: snapshotJson,
-          startedAt: Value(now.subtract(Duration(seconds: durationSeconds))),
-          completedAt: Value(now),
-        ),
-      );
+      final int sessionId;
+      final existing = existingSessionId != null
+          ? await getSessionById(existingSessionId)
+          : null;
+
+      if (existing != null) {
+        sessionId = existing.id;
+        await (update(testSessions)..where((s) => s.id.equals(sessionId)))
+            .write(
+          TestSessionsCompanion(
+            exerciseType: Value(exerciseType),
+            inputMode: Value(inputMode),
+            density: Value(density),
+            cefrLevel: Value(cefrLevel),
+            status: const Value(sessionStatusCompleted),
+            totalItems: Value(totalItems),
+            correctFirstTry: Value(correctFirstTry),
+            correctFinal: Value(correctFinal),
+            hintsUsed: Value(hintsUsed),
+            durationSeconds: Value(durationSeconds),
+            snapshotJson: Value(snapshotJson),
+            completedAt: Value(now),
+          ),
+        );
+        await (delete(attemptItems)..where((a) => a.sessionId.equals(sessionId)))
+            .go();
+      } else {
+        sessionId = await into(testSessions).insert(
+          TestSessionsCompanion.insert(
+            textId: textId,
+            languageCode: languageCode,
+            exerciseType: exerciseType,
+            inputMode: inputMode,
+            density: density,
+            cefrLevel: cefrLevel,
+            status: sessionStatusCompleted,
+            totalItems: totalItems,
+            correctFirstTry: correctFirstTry,
+            correctFinal: correctFinal,
+            hintsUsed: Value(hintsUsed),
+            durationSeconds: Value(durationSeconds),
+            snapshotJson: snapshotJson,
+            startedAt: Value(now.subtract(Duration(seconds: durationSeconds))),
+            completedAt: Value(now),
+          ),
+        );
+      }
 
       for (final attempt in attempts) {
         await into(attemptItems).insert(
@@ -1267,6 +1371,10 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  Future<int> deleteSession(int sessionId) {
+    return (delete(testSessions)..where((s) => s.id.equals(sessionId))).go();
+  }
+
   Future<TestSession?> getSessionById(int sessionId) {
     return (select(testSessions)..where((s) => s.id.equals(sessionId)))
         .getSingleOrNull();
@@ -1279,11 +1387,101 @@ class AppDatabase extends _$AppDatabase {
         .get();
   }
 
+  Stream<List<SessionWithText>> watchInProgressSessions({
+    String? languageCode,
+    int limit = 25,
+  }) {
+    final query = select(testSessions).join([
+      innerJoin(texts, texts.id.equalsExp(testSessions.textId)),
+    ])
+      ..where(
+        languageCode == null
+            ? testSessions.status.equals(sessionStatusInProgress)
+            : (testSessions.languageCode.equals(languageCode) &
+                testSessions.status.equals(sessionStatusInProgress)),
+      );
+
+    return query.watch().map((rows) {
+      final items = rows
+          .map(
+            (row) => SessionWithText(
+              session: row.readTable(testSessions),
+              textTitle: row.readTable(texts).title,
+            ),
+          )
+          .toList()
+        ..sort((a, b) => _compareSessionsNewestFirst(a.session, b.session));
+      return items.length > limit ? items.sublist(0, limit) : items;
+    });
+  }
+
+  Stream<TestSession?> watchLatestInProgressSessionForText(int textId) {
+    final query = select(testSessions)
+      ..where(
+        (s) =>
+            s.textId.equals(textId) &
+            s.status.equals(sessionStatusInProgress),
+      );
+    return query.watch().map((rows) {
+      if (rows.isEmpty) return null;
+      final sorted = List<TestSession>.from(rows)
+        ..sort(_compareSessionsNewestFirst);
+      return sorted.first;
+    });
+  }
+
+  Future<TestSession?> getLatestInProgressSessionForText(
+    int textId, {
+    int? partIndex,
+    String? exerciseType,
+    String? inputMode,
+    String? density,
+  }) async {
+    final rows = await (select(testSessions)
+          ..where(
+            (s) =>
+                s.textId.equals(textId) &
+                s.status.equals(sessionStatusInProgress),
+          ))
+        .get();
+    final filtered = rows.where((s) {
+      if (exerciseType != null && s.exerciseType != exerciseType) return false;
+      if (inputMode != null && s.inputMode != inputMode) return false;
+      if (density != null && s.density != density) return false;
+      if (partIndex != null) {
+        final parsedPart =
+            ExerciseSessionSnapshot.parse(s.snapshotJson).partIndex;
+        if (parsedPart != partIndex) return false;
+      }
+      return true;
+    }).toList()
+      ..sort(_compareSessionsNewestFirst);
+    return filtered.isEmpty ? null : filtered.first;
+  }
+
+  Future<TestSession?> getLatestInProgressSessionForCollection(
+    int collectionId,
+  ) async {
+    final query = select(testSessions).join([
+      innerJoin(texts, texts.id.equalsExp(testSessions.textId)),
+    ])
+      ..where(
+        texts.collectionId.equals(collectionId) &
+            testSessions.status.equals(sessionStatusInProgress),
+      );
+    final rows = await query.get();
+    if (rows.isEmpty) return null;
+    final sessions = rows.map((r) => r.readTable(testSessions)).toList()
+      ..sort(_compareSessionsNewestFirst);
+    return sessions.first;
+  }
+
   Stream<Map<int, int>> watchBestScorePercentByText(String languageCode) {
     final query = select(testSessions)
       ..where(
         (s) =>
-            s.languageCode.equals(languageCode) & s.status.equals('completed'),
+            s.languageCode.equals(languageCode) &
+            s.status.equals(sessionStatusCompleted),
       );
     return query.watch().map((rows) {
       final map = <int, int>{};
@@ -1302,16 +1500,26 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<SessionWithText>> watchRecentSessions({
     String? languageCode,
     int limit = 25,
+    bool completedOnly = true,
   }) {
     final query = select(testSessions).join([
       innerJoin(texts, texts.id.equalsExp(testSessions.textId)),
     ])
-      ..where(
-        languageCode == null
-            ? const Constant(true)
-            : testSessions.languageCode.equals(languageCode),
-      )
-      ..orderBy([OrderingTerm.desc(testSessions.startedAt)])
+      ..where(() {
+        Expression<bool> predicate = const Constant(true);
+        if (languageCode != null) {
+          predicate = predicate & testSessions.languageCode.equals(languageCode);
+        }
+        if (completedOnly) {
+          predicate =
+              predicate & testSessions.status.equals(sessionStatusCompleted);
+        }
+        return predicate;
+      }())
+      ..orderBy([
+        if (completedOnly) OrderingTerm.desc(testSessions.completedAt),
+        OrderingTerm.desc(testSessions.startedAt),
+      ])
       ..limit(limit);
 
     return query.watch().map(
@@ -1330,7 +1538,8 @@ class AppDatabase extends _$AppDatabase {
     final query = select(testSessions)
       ..where(
         (s) =>
-            s.languageCode.equals(languageCode) & s.status.equals('completed'),
+            s.languageCode.equals(languageCode) &
+            s.status.equals(sessionStatusCompleted),
       )
       ..orderBy([(s) => OrderingTerm.desc(s.completedAt)]);
 

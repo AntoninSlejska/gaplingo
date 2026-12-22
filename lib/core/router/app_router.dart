@@ -164,10 +164,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/exercise/:textId',
         builder: (context, state) {
           final id = int.parse(state.pathParameters['textId']!);
+          final params = state.uri.queryParameters;
+          final resumeSessionId = int.tryParse(params['sessionId'] ?? '');
+          final freshRaw = params['fresh']?.toLowerCase();
+          final forceNew = freshRaw == '1' || freshRaw == 'true';
           final config = state.extra is ExerciseConfig
               ? state.extra! as ExerciseConfig
               : const ExerciseConfig(type: ExerciseType.articles);
-          return ExerciseRunnerScreen(textId: id, config: config);
+          return ExerciseRunnerScreen(
+            textId: id,
+            config: config,
+            resumeSessionId: resumeSessionId,
+            forceNew: forceNew,
+          );
         },
       ),
       GoRoute(

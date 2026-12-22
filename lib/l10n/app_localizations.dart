@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @exerciseExitBody.
   ///
   /// In en, this message translates to:
-  /// **'Your current progress will be saved so you can review or retry later.'**
+  /// **'Your current progress will be saved so you can continue later.'**
   String get exerciseExitBody;
 
   /// No description provided for @exerciseExitLeave.
@@ -3030,6 +3030,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reopen this tutorial anytime under Help in Settings.'**
   String get tutorialSummaryReopen;
+
+  /// No description provided for @readerContinueExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Exercise'**
+  String get readerContinueExercise;
+
+  /// No description provided for @readerChooseExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Exercise'**
+  String get readerChooseExercise;
+
+  /// No description provided for @readerInProgressBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress: {type} · {done}/{total}'**
+  String readerInProgressBanner(String type, int done, int total);
+
+  /// No description provided for @pickerStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Over'**
+  String get pickerStartOver;
+
+  /// No description provided for @progressInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get progressInProgress;
+
+  /// No description provided for @progressContinueSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get progressContinueSession;
+
+  /// No description provided for @progressDiscardSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard session'**
+  String get progressDiscardSession;
+
+  /// No description provided for @progressDiscardSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unfinished exercise?'**
+  String get progressDiscardSessionTitle;
+
+  /// No description provided for @progressDiscardSessionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved progress for this session will be removed.'**
+  String get progressDiscardSessionBody;
+
+  /// No description provided for @progressDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get progressDiscardConfirm;
 }
 
 class _AppLocalizationsDelegate
