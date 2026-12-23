@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -53,7 +53,7 @@ jobs:
           echo "IS_TAG=${IS_TAG}" >> "$GITHUB_ENV"
 
       - name: Set up Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -112,7 +112,7 @@ jobs:
           sha256sum "${APK_NAME}" > "${APK_NAME}.sha256"
 
       - name: Upload Android artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-release
           path: |
@@ -136,7 +136,7 @@ jobs:
 
       - name: Upload Play Store AAB artifact
         if: env.HAS_ANDROID_SIGNING == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-play-bundle
           path: |
@@ -148,11 +148,12 @@ jobs:
         run: rm -f "${RUNNER_TEMP}/upload-keystore.jks"
 
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
+    timeout-minutes: 25
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -198,6 +199,7 @@ jobs:
           flutter gen-l10n
 
       - name: Build unsigned iOS app
+        timeout-minutes: 20
         run: flutter build ios --release --no-codesign --build-name="${IOS_BUILD_NAME}" --dart-define=APP_VERSION="${APP_VERSION}"
 
       - name: Package unsigned IPA
@@ -209,7 +211,7 @@ jobs:
           shasum -a 256 "${IPA_NAME}" > "${IPA_NAME}.sha256"
 
       - name: Upload iOS artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-release
           path: |
@@ -221,7 +223,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -260,10 +262,10 @@ jobs:
         run: flutter build web --release --no-wasm-dry-run --base-href="/gaplingo/" --dart-define=APP_VERSION="${APP_VERSION}"
 
       - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
 
@@ -273,7 +275,7 @@ jobs:
           sha256sum "${WEB_ZIP}" > "${WEB_ZIP}.sha256"
 
       - name: Upload Web release artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-release
           path: |
@@ -292,7 +294,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -301,12 +303,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: '*-release'
           path: release-assets
