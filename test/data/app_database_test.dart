@@ -35,19 +35,26 @@ void main() {
     await db.close();
   });
 
-  test('DatabaseSeeder seeds DE & EN starter texts idempotently', () async {
+  test('DatabaseSeeder seeds EN, DE & CS starter texts idempotently in learner order', () async {
     final bundle = _FileAssetBundle();
+    final packs = await DatabaseSeeder.loadLanguagePacks(bundle);
+    expect(packs.keys.toList(), ['en', 'de', 'cs']);
+
     await DatabaseSeeder.seedIfNeeded(db, bundle: bundle);
     await DatabaseSeeder.seedIfNeeded(db, bundle: bundle);
 
-    final deTexts = await db.watchTexts(languageCode: 'de').first;
     final enTexts = await db.watchTexts(languageCode: 'en').first;
+    final deTexts = await db.watchTexts(languageCode: 'de').first;
+    final csTexts = await db.watchTexts(languageCode: 'cs').first;
 
-    expect(deTexts.length, 12);
     expect(enTexts.length, 12);
+    expect(deTexts.length, 12);
+    expect(csTexts.length, 12);
+    expect(enTexts.map((t) => t.cefrLevel).toSet(),
+        {'a1', 'a2', 'b1', 'b2', 'c1', 'c2'});
     expect(deTexts.map((t) => t.cefrLevel).toSet(),
         {'a1', 'a2', 'b1', 'b2', 'c1', 'c2'});
-    expect(enTexts.map((t) => t.cefrLevel).toSet(),
+    expect(csTexts.map((t) => t.cefrLevel).toSet(),
         {'a1', 'a2', 'b1', 'b2', 'c1', 'c2'});
   });
 

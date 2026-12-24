@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/supported_languages.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
@@ -224,11 +225,17 @@ class SettingsScreen extends ConsumerWidget {
                   leading: const Icon(Icons.language_rounded),
                   title: Text(l10n.settingsUiLanguage),
                   trailing: DropdownButton<String>(
-                    value: prefs.uiLocaleCode,
+                    value: SupportedLanguages.uiLocaleCodes
+                            .contains(prefs.uiLocaleCode)
+                        ? prefs.uiLocaleCode
+                        : SupportedLanguages.uiLocales.first.code,
                     underline: const SizedBox.shrink(),
-                    items: const [
-                      DropdownMenuItem(value: 'en', child: Text('English')),
-                      DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+                    items: [
+                      for (final lang in SupportedLanguages.uiLocales)
+                        DropdownMenuItem(
+                          value: lang.code,
+                          child: Text(lang.nativeName),
+                        ),
                     ],
                     onChanged: (v) {
                       if (v != null) notifier.setUiLocale(v);
@@ -239,15 +246,36 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.translate_rounded),
                   title: Text(l10n.settingsTargetLanguage),
-                  trailing: DropdownButton<String>(
-                    value: prefs.targetLanguageCode,
-                    underline: const SizedBox.shrink(),
-                    items: const [
-                      DropdownMenuItem(value: 'de', child: Text('Deutsch')),
-                      DropdownMenuItem(value: 'en', child: Text('English')),
-                    ],
-                    onChanged: (v) {
-                      if (v != null) notifier.setTargetLanguage(v);
+                  trailing: Builder(
+                    builder: (_) {
+                      final loadedPacks =
+                          ref.watch(languagePacksProvider).valueOrNull ??
+                              const {};
+                      final options = loadedPacks.values.isNotEmpty
+                          ? loadedPacks.values
+                              .map((p) => (code: p.code, label: p.nativeName))
+                              .toList()
+                          : SupportedLanguages.targetLanguages
+                              .map((l) => (code: l.code, label: l.nativeName))
+                              .toList();
+                      final validValue = options
+                              .any((o) => o.code == prefs.targetLanguageCode)
+                          ? prefs.targetLanguageCode
+                          : options.first.code;
+                      return DropdownButton<String>(
+                        value: validValue,
+                        underline: const SizedBox.shrink(),
+                        items: [
+                          for (final opt in options)
+                            DropdownMenuItem(
+                              value: opt.code,
+                              child: Text(opt.label),
+                            ),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) notifier.setTargetLanguage(v);
+                        },
+                      );
                     },
                   ),
                 ),

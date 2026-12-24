@@ -139,6 +139,20 @@ void main() {
     expect(frWiki.title, 'Soleil');
     expect(frWiki.body, contains('fr.wikipedia.org'));
 
+    final csWiki = await service.fetchArticleFromUrl(
+      rawUrl: 'https://cs.wikipedia.org/wiki/Praha',
+      fallbackLanguageCode: 'en',
+    );
+    expect(csWiki.languageCode, 'cs');
+    expect(csWiki.title, 'Praha');
+
+    final csWikisource = await service.fetchArticleFromUrl(
+      rawUrl: 'https://cs.wikisource.org/wiki/Kytice',
+      fallbackLanguageCode: 'en',
+    );
+    expect(csWikisource.languageCode, 'cs');
+    expect(csWikisource.title, 'Kytice');
+
     await expectLater(
       () => service.fetchArticleFromUrl(
         rawUrl: 'not-a-valid-url',

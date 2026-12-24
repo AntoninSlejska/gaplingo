@@ -1579,7 +1579,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tutorialIntroBody =>
-      'Mit GapLingo lernst du Deutsch und Englisch anhand echter Texte mit interaktiven Übungen und Vokabeltraining.';
+      'Mit GapLingo lernst du Englisch, Deutsch und Tschechisch anhand echter Texte mit interaktivem Üben und Vokabeltraining.';
 
   @override
   String get tutorialIntroPointRealTexts =>

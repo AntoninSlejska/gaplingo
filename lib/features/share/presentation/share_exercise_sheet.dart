@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../l10n/app_localizations.dart';
@@ -55,7 +56,7 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
         t.defaultCaseSensitive ?? c?.defaultCaseSensitive ?? false;
   }
 
-  SharedExercisePayload _buildPayload() {
+  SharedExercisePayload _buildPayload(ExerciseType effectiveExerciseType) {
     final t = widget.textEntry;
     return SharedExercisePayload(
       languageCode: t.languageCode,
@@ -67,7 +68,7 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
       sourceName: t.sourceName,
       sourceUrl: t.sourceUrl,
       config: SharedExerciseConfig(
-        exerciseType: _exerciseType.name,
+        exerciseType: effectiveExerciseType.name,
         inputMode: _inputMode.name,
         density: _density.name,
         paragraphsPerPart: _paragraphsPerPart,
@@ -91,7 +92,14 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final payload = _buildPayload();
+    final pack = ref.watch(languagePacksProvider).valueOrNull?[widget.textEntry.languageCode];
+    final supportedTypes = pack != null
+        ? pack.filterSupportedExercises(ExerciseType.values)
+        : ExerciseType.values.toList();
+    final effectiveType = supportedTypes.contains(_exerciseType)
+        ? _exerciseType
+        : supportedTypes.first;
+    final payload = _buildPayload(effectiveType);
     final shareUrl = ShareCodec.buildExerciseShareUrl(payload);
     final isLongUrl = shareUrl.length > ShareCodec.maxRecommendedUrlLength;
 
@@ -129,13 +137,14 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<ExerciseType>(
-                initialValue: _exerciseType,
+                key: ValueKey('${widget.textEntry.id}_${pack?.code ?? 'none'}'),
+                initialValue: effectiveType,
                 decoration: InputDecoration(
                   labelText: l10n.collectionSettingsExerciseType,
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
-                items: ExerciseType.values
+                items: supportedTypes
                     .map(
                       (t) => DropdownMenuItem(
                         value: t,
@@ -147,7 +156,7 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
                   if (v != null) setState(() => _exerciseType = v);
                 },
               ),
-              if (_exerciseType.supportsInputModes) ...[
+              if (effectiveType.supportsInputModes) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<ClozeInputMode>(
                   initialValue: _inputMode,
@@ -169,7 +178,7 @@ class _ShareExerciseSheetState extends ConsumerState<ShareExerciseSheet> {
                   },
                 ),
               ],
-              if (_exerciseType.isCloze) ...[
+              if (effectiveType.isCloze) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<GapDensity>(
                   initialValue: _density,

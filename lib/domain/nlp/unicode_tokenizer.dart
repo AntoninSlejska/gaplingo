@@ -118,7 +118,7 @@ class UnicodeTokenizer {
 
     final abbrSet = abbreviations.map((a) => a.toLowerCase()).toSet();
     final sentences = <String>[];
-    final boundaryRegex = RegExp(r'([.!?]+)(["”»\)\]]*)(\s+|$)');
+    final boundaryRegex = RegExp(r'([.!?]+)(["“”»\)\]]*)(\s+|$)');
 
     var sentenceStart = 0;
     for (final match in boundaryRegex.allMatches(normalized)) {

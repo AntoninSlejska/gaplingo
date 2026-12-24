@@ -407,6 +407,7 @@ class UrlImportService {
       final sub = parts.first;
       if (sub == 'simple' || sub == 'en') return 'en';
       if (sub == 'de') return 'de';
+      if (sub == 'cs') return 'cs';
     }
     return fallback;
   }

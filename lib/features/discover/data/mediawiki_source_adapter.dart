@@ -716,8 +716,10 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     final lower = title.toLowerCase();
     return lower.contains('begriffsklärung') ||
         lower.contains('(disambiguation)') ||
+        lower.contains('(rozcestník)') ||
         lower.startsWith('liste der ') ||
-        lower.startsWith('list of ');
+        lower.startsWith('list of ') ||
+        lower.startsWith('seznam ');
   }
 
   static bool _isUnwantedExtract(String cleaned) {

@@ -406,5 +406,82 @@ Genitiv Plural des Substantivs Haus
       );
       expect(missingLang, isEmpty);
     });
+
+    test('parses Czech entries on EN REST, EN audio, DE HTML, and internal link fragments', () {
+      final enRest = {
+        'other': [
+          {
+            'language': 'Czech',
+            'partOfSpeech': 'Noun',
+            'definitions': [
+              {
+                'definition': 'A <a href="/wiki/fox#English">fox</a>.',
+              },
+            ],
+          },
+        ],
+      };
+      final enEntry = WiktionaryParser.parseEnRestResponse(
+        data: enRest,
+        headword: 'liška',
+        textLanguageCode: 'cs',
+      );
+      expect(enEntry, isNotNull);
+      expect(enEntry!.languageCode, 'cs');
+      expect(enEntry.sections.first.definitions.first.text, 'A fox.');
+
+      final enAudioData = {
+        'parse': {
+          'title': 'liška',
+          'text': '''
+<h2>Czech</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Cs-liska.ogg/Cs-liska.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+        },
+      };
+      expect(
+        WiktionaryParser.extractEnAudioUrls(
+          data: enAudioData,
+          textLanguageCode: 'cs',
+        ),
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Cs-liska.ogg/Cs-liska.ogg.mp3',
+        ],
+      );
+
+      final deParseData = {
+        'parse': {
+          'title': 'liška',
+          'text': '''
+<h2>liška (Tschechisch)</h2>
+<h3>Substantiv, f</h3>
+<p>Bedeutungen:</p>
+<dl><dd>[1] kleines Raubtier, <a href="/wiki/Fuchs#Deutsch">Fuchs</a></dd></dl>
+''',
+        },
+      };
+      final deEntry = WiktionaryParser.parseDeParseResponse(
+        data: deParseData,
+        headword: 'liška',
+        textLanguageCode: 'cs',
+      );
+      expect(deEntry, isNotNull);
+      expect(deEntry!.languageCode, 'cs');
+      expect(deEntry.sections.first.definitions.first.text, contains('Fuchs'));
+
+      final enLinkSegments = WiktionaryParser.parseHtmlSegments(
+        'see <a href="/wiki/les#Czech">les</a>',
+        defaultLinkLanguageCode: 'en',
+      );
+      final enLink = enLinkSegments.firstWhere((s) => s.isLink);
+      expect(enLink.linkLanguageCode, 'cs');
+
+      final deLinkSegments = WiktionaryParser.parseHtmlSegments(
+        'siehe <a href="/wiki/les#Tschechisch">les</a>',
+        defaultLinkLanguageCode: 'de',
+      );
+      final deLink = deLinkSegments.firstWhere((s) => s.isLink);
+      expect(deLink.linkLanguageCode, 'cs');
+    });
   });
 }

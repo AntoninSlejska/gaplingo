@@ -87,5 +87,18 @@ void main() {
         'Danach ging er heim!',
       ]);
     });
+
+    test('splits Czech sentences with typographic quotes and abbreviations', () {
+      const text =
+          'Prof. Novák řekl: „Toto je např. dobrý příklad.“ Poté tj. za hodinu odešel.';
+      final sentences = UnicodeTokenizer.splitSentences(
+        text,
+        abbreviations: ['prof.', 'např.', 'tj.'],
+      );
+      expect(sentences, [
+        'Prof. Novák řekl: „Toto je např. dobrý příklad.“',
+        'Poté tj. za hodinu odešel.',
+      ]);
+    });
   });
 }

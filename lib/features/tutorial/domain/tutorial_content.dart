@@ -19,25 +19,35 @@ class TutorialWordEntry {
     required this.word,
     required this.partOfSpeechEn,
     required this.partOfSpeechDe,
+    required this.partOfSpeechCs,
     required this.ipa,
     required this.definitionEn,
     required this.definitionDe,
+    required this.definitionCs,
     required this.example,
   });
 
   final String word;
   final String partOfSpeechEn;
   final String partOfSpeechDe;
+  final String partOfSpeechCs;
   final String ipa;
   final String definitionEn;
   final String definitionDe;
+  final String definitionCs;
   final String example;
 
-  String partOfSpeechForLocale(String localeCode) =>
-      localeCode == 'de' ? partOfSpeechDe : partOfSpeechEn;
+  String partOfSpeechForLocale(String localeCode) => switch (localeCode) {
+        'de' => partOfSpeechDe,
+        'cs' => partOfSpeechCs,
+        _ => partOfSpeechEn,
+      };
 
-  String definitionForLocale(String localeCode) =>
-      localeCode == 'de' ? definitionDe : definitionEn;
+  String definitionForLocale(String localeCode) => switch (localeCode) {
+        'de' => definitionDe,
+        'cs' => definitionCs,
+        _ => definitionEn,
+      };
 }
 
 class TutorialClozeBlank {
@@ -83,10 +93,11 @@ class TutorialContent {
 
   static TutorialDemoPack forTargetLanguage(String code) {
     final normalized = code.trim().toLowerCase();
-    if (normalized == 'de') {
-      return _germanPack;
-    }
-    return _englishPack;
+    return switch (normalized) {
+      'de' => _germanPack,
+      'cs' => _czechPack,
+      _ => _englishPack,
+    };
   }
 
   static const TutorialDemoPack _germanPack = TutorialDemoPack(
@@ -116,10 +127,49 @@ class TutorialContent {
       word: 'Fuchs',
       partOfSpeechEn: 'Noun',
       partOfSpeechDe: 'Substantiv',
+      partOfSpeechCs: 'Podstatné jméno',
       ipa: '/fʊks/',
       definitionEn: 'Small wild mammal with a bushy tail, often a red fox.',
       definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
+      definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
       example: 'Der Fuchs läuft schnell durch den Wald.',
+    ),
+  );
+
+  static const TutorialDemoPack _czechPack = TutorialDemoPack(
+    languageCode: 'cs',
+    clozeSegments: [
+      TutorialClozeSegment.text('Malá kočka spí'),
+      TutorialClozeSegment.blank(0),
+      TutorialClozeSegment.text('teplém gauči a'),
+      TutorialClozeSegment.blank(1),
+      TutorialClozeSegment.text('úplně klidná.'),
+    ],
+    clozeBlanks: [
+      TutorialClozeBlank(
+        index: 0,
+        expected: 'na',
+        options: ['na', 'do', 'bez'],
+        hint: 'n...',
+      ),
+      TutorialClozeBlank(
+        index: 1,
+        expected: 'je',
+        options: ['je', 'jsou', 'jsem'],
+        hint: 'j...',
+      ),
+    ],
+    clozeOriginalSentence: 'Malá kočka spí na teplém gauči a je úplně klidná.',
+    flashcardEntry: TutorialWordEntry(
+      word: 'liška',
+      partOfSpeechEn: 'Noun',
+      partOfSpeechDe: 'Substantiv',
+      partOfSpeechCs: 'Podstatné jméno',
+      ipa: '/ˈlɪʃka/',
+      definitionEn: 'A small wild mammal with a bushy tail, often a red fox.',
+      definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
+      definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
+      example: 'Liška tiše běží lesem.',
     ),
   );
 
@@ -151,9 +201,11 @@ class TutorialContent {
       word: 'fox',
       partOfSpeechEn: 'Noun',
       partOfSpeechDe: 'Substantiv',
+      partOfSpeechCs: 'Podstatné jméno',
       ipa: '/fɒks/',
       definitionEn: 'A small wild mammal with a bushy tail, often a red fox.',
       definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
+      definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
       example: 'The fox runs quietly through the forest.',
     ),
   );

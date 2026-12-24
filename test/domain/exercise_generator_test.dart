@@ -512,5 +512,104 @@ void main() {
         isTrue,
       );
     });
+
+    test('supports Czech language pack without articles and generates supported exercises', () {
+      final csPack = LanguagePack.fromJsonString(
+        File('assets/language_packs/cs.json').readAsStringSync(),
+      );
+      expect(csPack.code, 'cs');
+      expect(csPack.supportsExercise(ExerciseType.articles), isFalse);
+      expect(csPack.supportsExercise(ExerciseType.prepositions), isTrue);
+      expect(csPack.supportsExercise(ExerciseType.conjunctions), isTrue);
+      expect(csPack.supportsExercise(ExerciseType.auxiliaries), isTrue);
+
+      final filteredFallback =
+          csPack.filterSupportedExercises(const [ExerciseType.articles]);
+      expect(filteredFallback, isNotEmpty);
+      expect(filteredFallback, isNot(contains(ExerciseType.articles)));
+
+      const csSample =
+          'Ráno jde Jana v parku ke starému mostu, ze kterého vidí řeku. '
+          'Ve městě není zima, protože svítí slunce a lidé se procházejí.\n\n'
+          'Ona nemůže zapomenout na knihu, kterou má s sebou v tašce. '
+          'Kdyby měla více času, zůstala by tady déle.';
+
+      final preps = ExerciseGenerator.generate(
+        text: csSample,
+        pack: csPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.prepositions,
+          inputMode: ClozeInputMode.multipleChoice,
+          density: GapDensity.full,
+        ),
+        random: Random(1),
+      ) as ClozeExercise;
+      expect(
+        preps.blanks.map((b) => b.expected.toLowerCase()),
+        containsAll(['v', 'ke', 'ze', 've', 'na', 's']),
+      );
+
+      final conjs = ExerciseGenerator.generate(
+        text: csSample,
+        pack: csPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.conjunctions,
+          inputMode: ClozeInputMode.wordBank,
+          density: GapDensity.full,
+        ),
+        random: Random(2),
+      ) as ClozeExercise;
+      expect(
+        conjs.blanks.map((b) => b.expected.toLowerCase()),
+        containsAll(['protože', 'a', 'kdyby']),
+      );
+
+      final aux = ExerciseGenerator.generate(
+        text: csSample,
+        pack: csPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.auxiliaries,
+          inputMode: ClozeInputMode.multipleChoice,
+          density: GapDensity.full,
+        ),
+        random: Random(3),
+      ) as ClozeExercise;
+      expect(
+        aux.blanks.map((b) => b.expected.toLowerCase()),
+        containsAll(['není', 'nemůže', 'má', 'by']),
+      );
+
+      final missing = ExerciseGenerator.generate(
+        text: csSample,
+        pack: csPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.missingWords,
+          density: GapDensity.full,
+        ),
+        random: Random(4),
+      ) as ClozeExercise;
+      expect(missing.blanks, isNotEmpty);
+
+      final cTest = ExerciseGenerator.generate(
+        text: csSample,
+        pack: csPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.cTest,
+          density: GapDensity.full,
+        ),
+        random: Random(5),
+      ) as ClozeExercise;
+      expect(cTest.blanks, isNotEmpty);
+
+      final wordOrder = ExerciseGenerator.generate(
+        text: csSample,
+        pack: csPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.wordOrder,
+        ),
+        random: Random(6),
+      ) as WordOrderExercise;
+      expect(wordOrder.sentences, isNotEmpty);
+    });
   });
 }

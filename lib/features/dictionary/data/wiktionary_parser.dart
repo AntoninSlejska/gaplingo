@@ -260,6 +260,8 @@ class WiktionaryParser {
           languageCode = 'en';
         } else if (frag.startsWith('german') || frag.startsWith('deutsch')) {
           languageCode = 'de';
+        } else if (frag.startsWith('czech') || frag.startsWith('tschechisch')) {
+          languageCode = 'cs';
         }
       } on ArgumentError {
         // Keep default language code if fragment escape is invalid.
@@ -426,6 +428,7 @@ class WiktionaryParser {
     return switch (code) {
       'en' => 'English',
       'de' => 'German',
+      'cs' => 'Czech',
       _ => null,
     };
   }
@@ -798,6 +801,7 @@ class WiktionaryParser {
     return switch (code) {
       'de' => 'Deutsch',
       'en' => 'Englisch',
+      'cs' => 'Tschechisch',
       _ => null,
     };
   }
