@@ -162,6 +162,41 @@ void main() {
       );
       expect(noUrl.url, isNull);
       expect(noUrl.text, 'Plain paragraph text without any URL included.');
+
+      final multilineEmbedded = BookmarkletImport.extractUrlFromSharedInput(
+        text:
+            'First paragraph about language learning with enough text.\r\n\r\n'
+            'Second paragraph continuing the topic cleanly.\n\n'
+            'https://example.org/multiline',
+      );
+      expect(multilineEmbedded.url, 'https://example.org/multiline');
+      expect(
+        multilineEmbedded.text,
+        'First paragraph about language learning with enough text.\n\n'
+        'Second paragraph continuing the topic cleanly.',
+      );
+
+      final multilineExplicit = BookmarkletImport.extractUrlFromSharedInput(
+        url: 'https://example.org/explicit',
+        text:
+            'First paragraph copied from a mobile browser page.\n\n\n'
+            'Second paragraph with trailing link https://example.org/explicit',
+      );
+      expect(multilineExplicit.url, 'https://example.org/explicit');
+      expect(
+        multilineExplicit.text,
+        'First paragraph copied from a mobile browser page.\n\n'
+        'Second paragraph with trailing link',
+      );
+    });
+
+    test('buildIosShortcutUrlTemplate normalizes base URL', () {
+      expect(
+        BookmarkletImport.buildIosShortcutUrlTemplate(
+          appBaseUrl: 'https://www.slejska.eu/gaplingo/#/import-text?foo=1',
+        ),
+        'https://www.slejska.eu/gaplingo/#/import-text?autoFetch=1&url=',
+      );
     });
   });
 }

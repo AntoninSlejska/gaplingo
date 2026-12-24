@@ -442,4 +442,225 @@ void main() {
     expect(chapter.title, 'Tales (Poe)/A Descent into the Maelström');
     expect(chapter.body, contains('loftiest crag'));
   });
+
+  test('UrlImportService web CORS fallback uses proxy final URL and error kind headers',
+      () async {
+    final dio = Dio()
+      ..httpClientAdapter = _UrlFakeAdapter((options) async {
+        if (options.uri.host != 'proxy.example.workers.dev') {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionError,
+          );
+        }
+        final target = options.uri.queryParameters['url'] ?? '';
+        if (target.endsWith('/ok')) {
+          return ResponseBody.fromString(
+            '''
+            <html lang="en">
+              <head><meta property="og:title" content="Canonical Story"></head>
+              <body><article><p>This article was fetched through the ephemeral proxy with a canonical redirect header preserved.</p></article></body>
+            </html>
+            ''',
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+              'x-gaplingo-final-url': ['https://news.example.org/canonical-story'],
+            },
+          );
+        }
+        if (target.endsWith('/paywall')) {
+          return ResponseBody.fromString(
+            'Page requires login or subscription.',
+            403,
+            headers: {
+              Headers.contentTypeHeader: ['text/plain; charset=utf-8'],
+              'x-gaplingo-error-kind': ['paywall'],
+            },
+          );
+        }
+        if (target.endsWith('/private')) {
+          return ResponseBody.fromString(
+            'Private or local addresses are blocked.',
+            403,
+            headers: {
+              Headers.contentTypeHeader: ['text/plain; charset=utf-8'],
+              'x-gaplingo-error-kind': ['private_url'],
+            },
+          );
+        }
+        if (target.endsWith('/redirect-login')) {
+          return ResponseBody.fromString(
+            '<html><body><p>Please sign in to read the rest of this story today.</p></body></html>',
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+              'x-gaplingo-final-url': ['https://news.example.org/login'],
+            },
+          );
+        }
+        return _htmlBody('<html><body></body></html>', status: 502);
+      });
+
+    final service = UrlImportService(
+      dio: dio,
+      packs: packs,
+      corsProxyBaseUrl: 'https://proxy.example.workers.dev',
+      isWebOverride: true,
+    );
+    expect(service.hasCorsProxy, isTrue);
+
+    final ok = await service.fetchArticleFromUrl(
+      rawUrl: 'https://news.example.org/ok',
+      fallbackLanguageCode: 'en',
+    );
+    expect(ok.title, 'Canonical Story');
+    expect(ok.sourceUrl, 'https://news.example.org/canonical-story');
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://news.example.org/paywall',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.paywallOrLoginRequired,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://news.example.org/private',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.privateNetworkBlocked,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://news.example.org/redirect-login',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.paywallOrLoginRequired,
+        ),
+      ),
+    );
+  });
+
+  test('UrlImportService falls back to WordPress REST API on web CORS block',
+      () async {
+    final dio = Dio()
+      ..httpClientAdapter = _UrlFakeAdapter((options) async {
+        if (options.uri.path == '/wp-json/wp/v2/posts') {
+          final slug = options.uri.queryParameters['slug'];
+          if (slug == 'apollo-8-photos') {
+            return _jsonBody([
+              {
+                'link': 'https://universemagazine.com/en/apollo-8-photos/',
+                'title': {'rendered': 'Apollo 8&#8217;s archival photos'},
+                'content': {
+                  'rendered':
+                      '<p>Astronauts returning to Earth in December 1968 photographed the upper atmosphere clearly.</p>'
+                      '<p>Archival researchers reviewed those images decades later for subtle atmospheric flashes.</p>',
+                  'protected': false,
+                },
+              },
+            ]);
+          }
+          if (slug == 'protected-story') {
+            return _jsonBody([
+              {
+                'link': 'https://universemagazine.com/en/protected-story/',
+                'title': {'rendered': 'Protected Story'},
+                'content': {'rendered': '', 'protected': true},
+              },
+            ]);
+          }
+          if (slug == 'malformed-post') {
+            return _jsonBody([
+              {
+                'link': 'https://universemagazine.com/en/malformed-post/',
+                'title': 123,
+                'content': 'not-a-map',
+              },
+            ]);
+          }
+          return ResponseBody.fromString('Not found', 404);
+        }
+        throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        );
+      });
+
+    final service = UrlImportService(
+      dio: dio,
+      packs: packs,
+      isWebOverride: true,
+    );
+
+    final article = await service.fetchArticleFromUrl(
+      rawUrl: 'https://universemagazine.com/en/apollo-8-photos/',
+      fallbackLanguageCode: 'de',
+    );
+    expect(article.sourceName, 'universemagazine.com');
+    expect(article.languageCode, 'en');
+    expect(article.title, 'Apollo 8’s archival photos');
+    expect(article.body, contains('Archival researchers reviewed'));
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://universemagazine.com/en/protected-story/',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.paywallOrLoginRequired,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://universemagazine.com/en/malformed-post/',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.corsBlocked,
+        ),
+      ),
+    );
+
+    await expectLater(
+      () => service.fetchArticleFromUrl(
+        rawUrl: 'https://universemagazine.com/en/not-wp-post/',
+        fallbackLanguageCode: 'en',
+      ),
+      throwsA(
+        isA<UrlImportException>().having(
+          (e) => e.kind,
+          'kind',
+          UrlImportErrorKind.corsBlocked,
+        ),
+      ),
+    );
+  });
 }

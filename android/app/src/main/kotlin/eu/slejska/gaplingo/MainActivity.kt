@@ -49,21 +49,31 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun extractSharePayload(intent: Intent?): Map<String, String>? {
-        if (intent?.action != Intent.ACTION_SEND) return null
-        val mimeType = intent.type ?: return null
-        if (!mimeType.startsWith("text/")) return null
+        when (intent?.action) {
+            Intent.ACTION_SEND -> {
+                val mimeType = intent.type ?: return null
+                if (!mimeType.startsWith("text/")) return null
 
-        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
-        val sharedTitle = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim().orEmpty()
-        if (sharedText.isEmpty() && sharedTitle.isEmpty()) return null
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
+                val sharedTitle = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim().orEmpty()
+                if (sharedText.isEmpty() && sharedTitle.isEmpty()) return null
 
-        val payload = mutableMapOf<String, String>()
-        if (sharedText.isNotEmpty()) {
-            payload["text"] = sharedText
+                val payload = mutableMapOf<String, String>()
+                if (sharedText.isNotEmpty()) {
+                    payload["text"] = sharedText
+                }
+                if (sharedTitle.isNotEmpty()) {
+                    payload["title"] = sharedTitle
+                }
+                return payload
+            }
+            Intent.ACTION_PROCESS_TEXT -> {
+                val selectedText =
+                    intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.trim().orEmpty()
+                if (selectedText.isEmpty()) return null
+                return mapOf("text" to selectedText)
+            }
+            else -> return null
         }
-        if (sharedTitle.isNotEmpty()) {
-            payload["title"] = sharedTitle
-        }
-        return payload
     }
 }

@@ -11,8 +11,18 @@ If you want one-click Web fetching for public sites that do not send CORS header
 - Disables edge and client caching (`Cache-Control: no-store`, `cf.cacheTtl: 0`).
 - Strips cookies and authorization headers on outbound requests and strips `Set-Cookie` on responses.
 - Validates the target URL and every manual redirect hop (max 3) against localhost, private, link-local, metadata, CGNAT, and reserved IPv4/IPv6 ranges (including obfuscated numeric/hex/octal IPv4 and IPv4-mapped IPv6).
-- Restricts upstream responses to `text/html`, `application/xhtml+xml`, and `text/plain` with a 2 MB streaming limit and a 10-second timeout.
+- Restricts upstream responses to `text/html`, `application/xhtml+xml`, and `text/plain` with a 10 MB streaming limit and a 10-second timeout.
 - Propagates HTTP `401`, `402`, `403`, `407`, and `451` without attempting to bypass paywalls or logins.
+- Exposes `X-GapLingo-Final-Url` on successful responses and `X-GapLingo-Error-Kind` (`origin_denied`, `private_url`, `paywall`) on errors so GapLingo Web can distinguish upstream paywall `403`s from proxy rejections and detect post-redirect login pages.
+
+## Deploy with Wrangler
+
+```bash
+cd tools/cors-proxy
+npx wrangler deploy
+```
+
+Copy the deployed Worker URL (for example `https://gaplingo-cors-proxy.<subdomain>.workers.dev`) and set it as the GitHub repository Actions variable `CORS_PROXY_URL` under **Settings -> Secrets and variables -> Actions -> Variables**. The `build-web` job in `.github/workflows/release.yml` passes it automatically when present.
 
 ## Configuration
 

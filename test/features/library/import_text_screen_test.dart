@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gaplingo/core/database/app_database.dart';
@@ -9,6 +10,7 @@ import 'package:gaplingo/features/discover/data/bookmarklet_import.dart';
 import 'package:gaplingo/features/discover/data/public_url_validator.dart';
 import 'package:gaplingo/features/discover/data/url_import_service.dart';
 import 'package:gaplingo/features/discover/domain/text_source_adapter.dart';
+import 'package:gaplingo/features/library/presentation/import_platform_capabilities.dart';
 import 'package:gaplingo/features/library/presentation/import_text_screen.dart';
 import 'package:gaplingo/features/reader/presentation/reader_screen.dart';
 import 'package:gaplingo/l10n/app_localizations.dart';
@@ -57,6 +59,10 @@ void main() {
   Widget buildHarness({
     required Widget screen,
     required UrlImportService urlService,
+    ImportPlatformCapabilities capabilities = const ImportPlatformCapabilities(
+      isWeb: true,
+      targetPlatform: TargetPlatform.macOS,
+    ),
   }) {
     final router = GoRouter(
       initialLocation: '/import-text',
@@ -85,6 +91,7 @@ void main() {
         appDatabaseProvider.overrideWithValue(db),
         languagePacksProvider.overrideWith((_) async => const {}),
         urlImportServiceProvider.overrideWithValue(urlService),
+        importPlatformCapabilitiesProvider.overrideWithValue(capabilities),
       ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -546,5 +553,250 @@ void main() {
     final saved = await db.getAllTexts();
     expect(saved, hasLength(1));
     expect(saved.single.languageCode, 'en');
+  });
+
+  testWidgets('iOS Web shows iPhone Shortcut sheet without bookmarklet',
+      (tester) async {
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: _StubUrlImportService((_, _) => throw UnimplementedError()),
+        capabilities: const ImportPlatformCapabilities(
+          isWeb: true,
+          targetPlatform: TargetPlatform.iOS,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bookmarklet'), findsNothing);
+    expect(find.text('iPhone Shortcut'), findsOneWidget);
+
+    await tester.tap(find.text('iPhone Shortcut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Send to GapLingo Shortcut'), findsOneWidget);
+    expect(find.text('Copy Import URL Template'), findsOneWidget);
+    expect(find.text('Install Apple Shortcut'), findsNothing);
+
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: _StubUrlImportService((_, _) => throw UnimplementedError()),
+        capabilities: const ImportPlatformCapabilities(
+          isWeb: true,
+          targetPlatform: TargetPlatform.iOS,
+          iosShortcutUrl: 'https://www.icloud.com/shortcuts/example123',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('iPhone Shortcut'));
+    await tester.pumpAndSettle();
+    expect(find.text('Install Apple Shortcut'), findsOneWidget);
+    expect(find.text('Copy Import URL Template'), findsOneWidget);
+  });
+
+  testWidgets('Android Web shows Share from Chrome sheet and mobile CORS help',
+      (tester) async {
+    final service = _StubUrlImportService((_, _) async {
+      throw const UrlImportException(UrlImportErrorKind.corsBlocked, 'CORS');
+    });
+
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: service,
+        capabilities: const ImportPlatformCapabilities(
+          isWeb: true,
+          targetPlatform: TargetPlatform.android,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bookmarklet'), findsNothing);
+    expect(find.text('Share from Chrome'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      'https://news.example.org/story',
+    );
+    await tester.tap(find.text('Fetch'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Paste from Clipboard'), findsWidgets);
+    expect(find.text('Web Bookmarklet'), findsNothing);
+
+    await tester.tap(find.text('Share from Chrome'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Install GapLingo to your Home Screen'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Android Native shows Share from any app sheet without bookmarklet',
+      (tester) async {
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: _StubUrlImportService((_, _) => throw UnimplementedError()),
+        capabilities: const ImportPlatformCapabilities(
+          isWeb: false,
+          targetPlatform: TargetPlatform.android,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bookmarklet'), findsNothing);
+    expect(find.text('Share from any app'), findsOneWidget);
+
+    await tester.tap(find.text('Share from any app'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import from Any Android App'), findsOneWidget);
+    expect(find.textContaining('text selection menu'), findsOneWidget);
+  });
+
+  testWidgets('Paste from Clipboard handles empty input and URL auto-fetch',
+      (tester) async {
+    String? clipboardText = '';
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') {
+        return <String, dynamic>{'text': clipboardText};
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    final service = _StubUrlImportService((rawUrl, lang) async {
+      return RemoteTextFull(
+        sourceId: 'web_url',
+        sourceName: 'Example News',
+        sourceUrl: rawUrl,
+        languageCode: lang,
+        title: 'Fetched From Clipboard',
+        body:
+            'This article was fetched automatically after tapping Paste from Clipboard with a URL.',
+        license: UrlImportService.personalStudyLicense,
+      );
+    });
+
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: service,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Paste from Clipboard'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Clipboard is empty. Copy a URL or article text first.'),
+      findsOneWidget,
+    );
+
+    clipboardText = 'https://news.example.org/clipboard-url';
+    await tester.tap(find.text('Paste from Clipboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fetched From Clipboard'), findsOneWidget);
+  });
+
+  testWidgets('Paste from Clipboard imports article prose with inferred title',
+      (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') {
+        return <String, dynamic>{
+          'text': 'Copied Headline\n\n'
+              'This copied paragraph has enough length to be imported directly without a URL fetch.\n\n'
+              'A second paragraph keeps its break.',
+        };
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: _StubUrlImportService((_, _) => throw UnimplementedError()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Paste from Clipboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Copied Headline'), findsOneWidget);
+    expect(find.text('Text pasted from clipboard'), findsOneWidget);
+  });
+
+  testWidgets('Paste from Clipboard handles PlatformException gracefully',
+      (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') {
+        throw PlatformException(code: 'NotAllowedError');
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(),
+        urlService: _StubUrlImportService((_, _) => throw UnimplementedError()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Paste from Clipboard'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Clipboard is empty. Copy a URL or article text first.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shared body without title infers title and preserves paragraphs',
+      (tester) async {
+    await tester.pumpWidget(
+      buildHarness(
+        screen: const ImportTextScreen(
+          initialBody:
+              'Selected Heading\n\n'
+              'This highlighted paragraph arrived from Android text selection without a separate title.\n\n'
+              'Paragraph breaks remain intact.',
+        ),
+        urlService: _StubUrlImportService((_, _) => throw UnimplementedError()),
+        capabilities: const ImportPlatformCapabilities(
+          isWeb: false,
+          targetPlatform: TargetPlatform.android,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selected Heading'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'This highlighted paragraph arrived from Android text selection without a separate title.\n\nParagraph breaks remain intact.',
+      ),
+      findsOneWidget,
+    );
   });
 }

@@ -767,7 +767,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importResponseTooLargeError =>
-      'Diese Seite ist zu groß für den Import (Limit: 2 MB).';
+      'Diese Seite ist zu groß für den Import (Limit: 10 MB).';
 
   @override
   String get importEmptyContentError =>
@@ -801,6 +801,78 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importBookmarkletInvalid =>
       'Die importierten Bookmarklet-Daten konnten nicht gelesen werden.';
+
+  @override
+  String get importPasteClipboardButton => 'Aus Zwischenablage einfügen';
+
+  @override
+  String get importClipboardPastedText =>
+      'Text aus der Zwischenablage eingefügt';
+
+  @override
+  String get importClipboardEmpty =>
+      'Die Zwischenablage ist leer. Kopiere zuerst eine URL oder einen Artikeltext.';
+
+  @override
+  String get importClipboardTooShort =>
+      'Kopiere eine gültige URL oder mindestens 40 Zeichen Artikeltext.';
+
+  @override
+  String get importCorsBlockedMobileError =>
+      'Diese Website blockiert direkte Browser-Abrufe. Kopiere den Artikeltext und tippe auf \"Aus Zwischenablage einfügen\" oder nutze die Teilen-Option.';
+
+  @override
+  String get importIosShortcutButton => 'iPhone-Kurzbefehl';
+
+  @override
+  String get importIosShortcutTitle => 'Kurzbefehl \"An GapLingo senden\"';
+
+  @override
+  String get importIosShortcutDescription =>
+      'Importiere Artikel direkt aus Safari über das iOS-Teilen-Menü ohne Bookmarklet.';
+
+  @override
+  String get importIosShortcutInstall => 'Apple-Kurzbefehl installieren';
+
+  @override
+  String get importIosShortcutSteps =>
+      '1. Öffne Kurzbefehle, erstelle einen Kurzbefehl und aktiviere \"Im Teilen-Menü anzeigen\" für Safari-Webseiten und URLs.\n2. Füge \"URL-codieren\" mit der Kurzbefehl-Eingabe hinzu.\n3. Füge \"URLs öffnen\" mit der Vorlage unten gefolgt von der codierten URL hinzu.';
+
+  @override
+  String get importIosShortcutCopyTemplate => 'Import-URL-Vorlage kopieren';
+
+  @override
+  String get importIosShortcutTemplateCopied =>
+      'Import-URL-Vorlage in die Zwischenablage kopiert';
+
+  @override
+  String get importAndroidPwaShareButton => 'Aus Chrome teilen';
+
+  @override
+  String get importAndroidPwaShareTitle => 'Aus dem Android-Browser teilen';
+
+  @override
+  String get importAndroidPwaShareDescription =>
+      'Füge GapLingo zum Startbildschirm hinzu, um Artikel mit einem Tipp aus Chrome zu senden.';
+
+  @override
+  String get importAndroidPwaShareSteps =>
+      '1. Öffne das Chrome-Menü und tippe auf \"Zum Startbildschirm hinzufügen\" oder \"App installieren\".\n2. Öffne einen öffentlichen Artikel und tippe auf Teilen -> GapLingo.\n3. Alternativ kannst du Text kopieren und oben auf \"Aus Zwischenablage einfügen\" tippen.';
+
+  @override
+  String get importAndroidNativeShareButton => 'Aus Apps teilen';
+
+  @override
+  String get importAndroidNativeShareTitle =>
+      'Aus beliebigen Android-Apps importieren';
+
+  @override
+  String get importAndroidNativeShareDescription =>
+      'Sende ganze Artikel oder markierte Absätze direkt an GapLingo ohne Bookmarklet.';
+
+  @override
+  String get importAndroidNativeShareSteps =>
+      '1. Tippe im Browser auf Teilen -> GapLingo, um eine Artikel-URL automatisch zu importieren.\n2. Markiere in einer beliebigen App einen Absatz und tippe im Textauswahlmenü auf GapLingo.';
 
   @override
   String get settingsBackupSection => 'Sicherung & Wiederherstellung';

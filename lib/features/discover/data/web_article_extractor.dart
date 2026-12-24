@@ -133,11 +133,41 @@ class WebArticleExtractor {
     );
   }
 
+  static final RegExp _heavyStyleRegex = RegExp(
+    r'<style\b[^>]*>[\s\S]*?</style>',
+    caseSensitive: false,
+  );
+  static final RegExp _heavySvgRegex = RegExp(
+    r'<svg\b[^>]*>[\s\S]*?</svg>',
+    caseSensitive: false,
+  );
+  static final RegExp _heavyNoscriptRegex = RegExp(
+    r'<noscript\b[^>]*>[\s\S]*?</noscript>',
+    caseSensitive: false,
+  );
+  static final RegExp _heavyTemplateRegex = RegExp(
+    r'<template\b[^>]*>[\s\S]*?</template>',
+    caseSensitive: false,
+  );
+  static final RegExp _heavyNonLdJsonScriptRegex = RegExp(
+    r'''<script\b(?![^>]*type\s*=\s*["']?application/ld\+json\b)[^>]*>[\s\S]*?</script>''',
+    caseSensitive: false,
+  );
+
+  static String _preStripHeavyBlocks(String rawHtml) {
+    return rawHtml
+        .replaceAll(_heavyNonLdJsonScriptRegex, '')
+        .replaceAll(_heavyStyleRegex, '')
+        .replaceAll(_heavySvgRegex, '')
+        .replaceAll(_heavyNoscriptRegex, '')
+        .replaceAll(_heavyTemplateRegex, '');
+  }
+
   static ExtractedWebArticle extractHtml(
     String rawHtml, {
     required Uri sourceUri,
   }) {
-    final doc = html_parser.parse(rawHtml);
+    final doc = html_parser.parse(_preStripHeavyBlocks(rawHtml));
 
     // Run paywall and login-gate checks before stripping metadata/forms.
     final jsonLdMeta = _extractJsonLdMetadata(doc);

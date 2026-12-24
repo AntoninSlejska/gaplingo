@@ -203,6 +203,27 @@ class BookmarkletImport {
         '})();';
   }
 
+  /// Builds the GapLingo URL prefix used by the iOS Share Sheet Shortcut.
+  static String buildIosShortcutUrlTemplate({
+    String appBaseUrl = ShareCodec.defaultWebBaseUrl,
+  }) {
+    final normalizedBase = normalizeAppBaseUrl(appBaseUrl);
+    return '$normalizedBase#/import-text?autoFetch=1&url=';
+  }
+
+  /// Cleans shared text while preserving paragraph breaks (`\n\n`).
+  static String _cleanRemainingSharedText(String input) {
+    final normalizedNewlines =
+        input.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final cleanedLines = normalizedNewlines
+        .split('\n')
+        .map((line) => line.replaceAll(RegExp(r'[ \t]+'), ' ').trim());
+    return cleanedLines
+        .join('\n')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+  }
+
   /// Extracts a public HTTP(S) URL from Web Share Target or Android ACTION_SEND
   /// inputs, where Chrome often embeds the URL inside [text].
   static ({String? url, String? text}) extractUrlFromSharedInput({
@@ -215,10 +236,9 @@ class BookmarkletImport {
       if (parsed != null &&
           (parsed.scheme == 'http' || parsed.scheme == 'https') &&
           parsed.host.isNotEmpty) {
-        final strippedText = (text ?? '')
-            .replaceAll(_urlInTextRegex, '')
-            .replaceAll(RegExp(r'\s+'), ' ')
-            .trim();
+        final strippedText = _cleanRemainingSharedText(
+          (text ?? '').replaceAll(_urlInTextRegex, ''),
+        );
         return (
           url: trimmedUrl,
           text: strippedText.length >= 40 ? strippedText : null,
@@ -233,7 +253,8 @@ class BookmarkletImport {
 
     final match = _urlInTextRegex.firstMatch(trimmedText);
     if (match == null) {
-      return (url: null, text: trimmedText);
+      final cleaned = _cleanRemainingSharedText(trimmedText);
+      return (url: null, text: cleaned.isNotEmpty ? cleaned : null);
     }
 
     var matchedUrl = match.group(0)!;
@@ -242,10 +263,9 @@ class BookmarkletImport {
       matchedUrl = matchedUrl.substring(0, matchedUrl.length - 1);
     }
 
-    final remaining = trimmedText
-        .replaceFirst(match.group(0)!, '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    final remaining = _cleanRemainingSharedText(
+      trimmedText.replaceFirst(match.group(0)!, ''),
+    );
 
     return (
       url: matchedUrl,

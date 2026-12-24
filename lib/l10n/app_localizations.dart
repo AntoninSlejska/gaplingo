@@ -1435,7 +1435,7 @@ abstract class AppLocalizations {
   /// No description provided for @importResponseTooLargeError.
   ///
   /// In en, this message translates to:
-  /// **'This page is too large to import (limit: 2 MB).'**
+  /// **'This page is too large to import (limit: 10 MB).'**
   String get importResponseTooLargeError;
 
   /// No description provided for @importEmptyContentError.
@@ -1491,6 +1491,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read the imported bookmarklet data.'**
   String get importBookmarkletInvalid;
+
+  /// No description provided for @importPasteClipboardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste from Clipboard'**
+  String get importPasteClipboardButton;
+
+  /// No description provided for @importClipboardPastedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text pasted from clipboard'**
+  String get importClipboardPastedText;
+
+  /// No description provided for @importClipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard is empty. Copy a URL or article text first.'**
+  String get importClipboardEmpty;
+
+  /// No description provided for @importClipboardTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a valid URL or at least 40 characters of article text.'**
+  String get importClipboardTooShort;
+
+  /// No description provided for @importCorsBlockedMobileError.
+  ///
+  /// In en, this message translates to:
+  /// **'This website blocks direct browser requests. Copy the article text and tap Paste from Clipboard, or use the Share shortcut.'**
+  String get importCorsBlockedMobileError;
+
+  /// No description provided for @importIosShortcutButton.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone Shortcut'**
+  String get importIosShortcutButton;
+
+  /// No description provided for @importIosShortcutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to GapLingo Shortcut'**
+  String get importIosShortcutTitle;
+
+  /// No description provided for @importIosShortcutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Import articles directly from Safari via the iOS Share menu without a bookmarklet.'**
+  String get importIosShortcutDescription;
+
+  /// No description provided for @importIosShortcutInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Apple Shortcut'**
+  String get importIosShortcutInstall;
+
+  /// No description provided for @importIosShortcutSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open Shortcuts and create a shortcut with Show in Share Sheet enabled for Safari web pages and URLs.\n2. Add URL Encode with Shortcut Input.\n3. Add Open URLs using the template below followed by the encoded URL.'**
+  String get importIosShortcutSteps;
+
+  /// No description provided for @importIosShortcutCopyTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Import URL Template'**
+  String get importIosShortcutCopyTemplate;
+
+  /// No description provided for @importIosShortcutTemplateCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Import URL template copied to clipboard'**
+  String get importIosShortcutTemplateCopied;
+
+  /// No description provided for @importAndroidPwaShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share from Chrome'**
+  String get importAndroidPwaShareButton;
+
+  /// No description provided for @importAndroidPwaShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share from Android Browser'**
+  String get importAndroidPwaShareTitle;
+
+  /// No description provided for @importAndroidPwaShareDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Install GapLingo to your Home Screen to send articles in one tap from Chrome.'**
+  String get importAndroidPwaShareDescription;
+
+  /// No description provided for @importAndroidPwaShareSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open Chrome menu and tap Add to Home Screen or Install app.\n2. Open any public article and tap Share -> GapLingo.\n3. Alternatively, copy text and tap Paste from Clipboard above.'**
+  String get importAndroidPwaShareSteps;
+
+  /// No description provided for @importAndroidNativeShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share from any app'**
+  String get importAndroidNativeShareButton;
+
+  /// No description provided for @importAndroidNativeShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Any Android App'**
+  String get importAndroidNativeShareTitle;
+
+  /// No description provided for @importAndroidNativeShareDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Send full articles or highlighted paragraphs straight into GapLingo without a bookmarklet.'**
+  String get importAndroidNativeShareDescription;
+
+  /// No description provided for @importAndroidNativeShareSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. In your browser, tap Share -> GapLingo to import an article URL automatically.\n2. In any app, highlight a paragraph and tap GapLingo in the text selection menu.'**
+  String get importAndroidNativeShareSteps;
 
   /// No description provided for @settingsBackupSection.
   ///
