@@ -259,7 +259,20 @@ jobs:
           flutter gen-l10n
 
       - name: Build Web PWA
-        run: flutter build web --release --no-wasm-dry-run --base-href="/gaplingo/" --dart-define=APP_VERSION="${APP_VERSION}"
+        env:
+          CORS_PROXY_URL: ${{ vars.CORS_PROXY_URL }}
+          IOS_SHORTCUT_URL: ${{ vars.IOS_SHORTCUT_URL }}
+        run: |
+          EXTRA_ARGS=()
+          if [[ -n "${CORS_PROXY_URL}" ]]; then
+            EXTRA_ARGS+=(--dart-define="CORS_PROXY_URL=${CORS_PROXY_URL}")
+          fi
+          if [[ -n "${IOS_SHORTCUT_URL}" ]]; then
+            EXTRA_ARGS+=(--dart-define="IOS_SHORTCUT_URL=${IOS_SHORTCUT_URL}")
+          fi
+          flutter build web --release --no-wasm-dry-run --base-href="/gaplingo/" \
+            --dart-define=APP_VERSION="${APP_VERSION}" \
+            "${EXTRA_ARGS[@]}"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v6

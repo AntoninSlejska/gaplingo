@@ -792,7 +792,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get importResponseTooLargeError =>
-      'Tato stránka je pro import příliš velká (limit: 2 MB).';
+      'Tato stránka je pro import příliš velká (limit: 10 MB).';
 
   @override
   String get importEmptyContentError =>
@@ -825,6 +825,77 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get importBookmarkletInvalid =>
       'Data importovaná ze záložkovky se nepodařilo přečíst.';
+
+  @override
+  String get importPasteClipboardButton => 'Vložit ze schránky';
+
+  @override
+  String get importClipboardPastedText => 'Text byl vložen ze schránky';
+
+  @override
+  String get importClipboardEmpty =>
+      'Schránka je prázdná. Nejprve zkopírujte URL nebo text článku.';
+
+  @override
+  String get importClipboardTooShort =>
+      'Zkopírujte platnou URL nebo alespoň 40 znaků textu článku.';
+
+  @override
+  String get importCorsBlockedMobileError =>
+      'Tento web blokuje přímé požadavky z prohlížeče. Zkopírujte text článku a klepněte na Vložit ze schránky, nebo použijte zkratku Sdílet.';
+
+  @override
+  String get importIosShortcutButton => 'Zkratka pro iPhone';
+
+  @override
+  String get importIosShortcutTitle => 'Zkratka Poslat do GapLingo';
+
+  @override
+  String get importIosShortcutDescription =>
+      'Importujte články přímo ze Safari přes nabídku Sdílet v iOS bez záložkovky.';
+
+  @override
+  String get importIosShortcutInstall => 'Nainstalovat Apple zkratku';
+
+  @override
+  String get importIosShortcutSteps =>
+      '1. Otevřete Zkratky a vytvořte zkratku s volbou Zobrazit v listu sdílení pro webové stránky Safari a URL.\n2. Přidejte akci Kódovat URL se vstupem zkratky.\n3. Přidejte akci Otevřít URL se šablonou níže a následnou zakódovanou URL.';
+
+  @override
+  String get importIosShortcutCopyTemplate => 'Kopírovat šablonu importní URL';
+
+  @override
+  String get importIosShortcutTemplateCopied =>
+      'Šablona importní URL zkopírována do schránky';
+
+  @override
+  String get importAndroidPwaShareButton => 'Sdílet z Chromu';
+
+  @override
+  String get importAndroidPwaShareTitle => 'Sdílet z prohlížeče Android';
+
+  @override
+  String get importAndroidPwaShareDescription =>
+      'Přidejte GapLingo na domovskou obrazovku a posílejte články z Chromu jedním klepnutím.';
+
+  @override
+  String get importAndroidPwaShareSteps =>
+      '1. Otevřete nabídku Chromu a klepněte na Přidat na plochu nebo Nainstalovat aplikaci.\n2. Otevřete veřejný článek a klepněte na Sdílet -> GapLingo.\n3. Případně zkopírujte text a klepněte výše na Vložit ze schránky.';
+
+  @override
+  String get importAndroidNativeShareButton => 'Sdílet z aplikací';
+
+  @override
+  String get importAndroidNativeShareTitle =>
+      'Importovat z libovolné aplikace Android';
+
+  @override
+  String get importAndroidNativeShareDescription =>
+      'Posílejte celé články nebo označené odstavce přímo do GapLingo bez záložkovky.';
+
+  @override
+  String get importAndroidNativeShareSteps =>
+      '1. V prohlížeči klepněte na Sdílet -> GapLingo pro automatický import URL článku.\n2. V libovolné aplikaci označte odstavec a v nabídce výběru textu klepněte na GapLingo.';
 
   @override
   String get settingsBackupSection => 'Záloha a obnovení';

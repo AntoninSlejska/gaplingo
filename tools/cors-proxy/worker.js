@@ -3,11 +3,11 @@
 // - Zero logging of URLs, content, headers, or client IP addresses.
 // - Zero caching on edge or client (Cache-Control: no-store, cf.cacheTtl: 0).
 // - Strictly GET/OPTIONS with Origin allowlist, SSRF guard on every redirect hop,
-//   stripped auth/cookie headers, MIME allowlist, 2 MB cap, and 10s timeout.
+//   stripped auth/cookie headers, MIME allowlist, 10 MB cap, and 10s timeout.
 
 const DEFAULT_ALLOWED_ORIGINS = ['https://www.slejska.eu'];
 const MAX_REDIRECTS = 3;
-const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
 
 const BLOCKED_EXACT_HOSTS = new Set([
@@ -54,14 +54,18 @@ function baseCorsHeaders(allowedOrigin) {
     headers.set('Access-Control-Allow-Origin', allowedOrigin);
     headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
     headers.set('Access-Control-Allow-Headers', 'Accept');
+    headers.set('Access-Control-Expose-Headers', 'X-GapLingo-Final-Url, X-GapLingo-Error-Kind');
     headers.set('Access-Control-Max-Age', '600');
   }
   return headers;
 }
 
-function errorResponse(status, message, allowedOrigin) {
+function errorResponse(status, message, allowedOrigin, errorKind = null) {
   const headers = baseCorsHeaders(allowedOrigin);
   headers.set('Content-Type', 'text/plain; charset=utf-8');
+  if (errorKind) {
+    headers.set('X-GapLingo-Error-Kind', errorKind);
+  }
   return new Response(message, { status, headers });
 }
 
@@ -262,7 +266,7 @@ export default {
   async fetch(request, env) {
     const allowedOrigin = getAllowedOrigin(request, env);
     if (!allowedOrigin) {
-      return errorResponse(403, 'Origin not allowed.', null);
+      return errorResponse(403, 'Origin not allowed.', null, 'origin_denied');
     }
 
     if (request.method === 'OPTIONS') {
@@ -280,7 +284,12 @@ export default {
 
     let currentCheck = validatePublicUrl(targetParam);
     if (!currentCheck.ok) {
-      return errorResponse(currentCheck.status, currentCheck.message, allowedOrigin);
+      return errorResponse(
+        currentCheck.status,
+        currentCheck.message,
+        allowedOrigin,
+        currentCheck.status === 403 ? 'private_url' : null,
+      );
     }
 
     let currentUrl = currentCheck.url;
@@ -314,7 +323,12 @@ export default {
           }
           const nextCheck = validatePublicUrl(nextUrl.toString());
           if (!nextCheck.ok) {
-            return errorResponse(nextCheck.status, nextCheck.message, allowedOrigin);
+            return errorResponse(
+              nextCheck.status,
+              nextCheck.message,
+              allowedOrigin,
+              nextCheck.status === 403 ? 'private_url' : null,
+            );
           }
           currentUrl = nextCheck.url;
           continue;
@@ -330,7 +344,7 @@ export default {
     }
 
     if (AUTH_OR_PAYWALL_STATUSES.has(upstream.status)) {
-      return errorResponse(upstream.status, 'Page requires login or subscription.', allowedOrigin);
+      return errorResponse(upstream.status, 'Page requires login or subscription.', allowedOrigin, 'paywall');
     }
     if (!upstream.ok) {
       return errorResponse(502, `Upstream returned HTTP ${upstream.status}.`, allowedOrigin);
@@ -344,16 +358,17 @@ export default {
 
     const contentLength = parseInt(upstream.headers.get('Content-Length') || '', 10);
     if (!Number.isNaN(contentLength) && contentLength > MAX_RESPONSE_BYTES) {
-      return errorResponse(413, 'Response exceeds 2 MB limit.', allowedOrigin);
+      return errorResponse(413, 'Response exceeds 10 MB limit.', allowedOrigin);
     }
 
     const payload = await readWithLimit(upstream.body, MAX_RESPONSE_BYTES);
     if (payload === null) {
-      return errorResponse(413, 'Response exceeds 2 MB limit.', allowedOrigin);
+      return errorResponse(413, 'Response exceeds 10 MB limit.', allowedOrigin);
     }
 
     const headers = baseCorsHeaders(allowedOrigin);
     headers.set('Content-Type', rawType || 'text/html; charset=utf-8');
+    headers.set('X-GapLingo-Final-Url', currentUrl.toString());
     return new Response(payload, { status: 200, headers });
   },
 };

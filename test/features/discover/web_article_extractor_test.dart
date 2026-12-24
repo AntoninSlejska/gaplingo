@@ -118,6 +118,65 @@ void main() {
       );
     });
 
+    test('strips heavy script, style, and svg blocks while keeping JSON-LD', () {
+      final hugeScript = 'var x = "${'a' * 5000}";';
+      final hugeStyle = '.cls { color: red; } /* ${'b' * 5000} */';
+      final hugeSvg = '<svg viewBox="0 0 100 100">${'<path d="M0 0"/>' * 200}</svg>';
+      final html = '''
+      <html lang="en">
+        <head>
+          <style>$hugeStyle</style>
+          <script>$hugeScript</script>
+          <script type="application/ld+json">
+            {"@type":"NewsArticle","headline":"Voyager 1 Resumes Science Data","author":{"name":"Ashley Strickland"}}
+          </script>
+        </head>
+        <body>
+          $hugeSvg
+          <article>
+            <p>NASA spacecraft Voyager 1 resumed returning science data from interstellar space after a brief communication pause.</p>
+            <p>Engineers adjusted the flight data subsystem and verified clean telemetry across all active instruments.</p>
+          </article>
+        </body>
+      </html>
+      ''';
+
+      final extracted = WebArticleExtractor.extractHtml(
+        html,
+        sourceUri: Uri.parse('https://edition.cnn.com/2026/12/23/science/voyager-1'),
+      );
+      expect(extracted.title, 'Voyager 1 Resumes Science Data');
+      expect(extracted.author, 'Ashley Strickland');
+      expect(extracted.body, contains('Voyager 1 resumed returning science data'));
+      expect(extracted.body, isNot(contains('var x =')));
+
+      final paywalledHtml = '''
+      <html lang="en">
+        <head>
+          <script>$hugeScript</script>
+          <script type="application/ld+json">
+            {"@type":"NewsArticle","isAccessibleForFree":false}
+          </script>
+        </head>
+        <body><article><p>Preview paragraph that appears before a subscription gate blocks the rest of the article.</p></article></body>
+      </html>
+      ''';
+
+      expect(
+        () => WebArticleExtractor.extractHtml(
+          paywalledHtml,
+          sourceUri: sourceUri,
+        ),
+        throwsA(
+          isA<UrlImportException>().having(
+            (e) => e.kind,
+            'kind',
+            UrlImportErrorKind.paywallOrLoginRequired,
+          ),
+        ),
+      );
+    });
+
     test('throws emptyContent when page has insufficient prose', () {
       const html = '<html><body><p>Too short</p></body></html>';
       expect(

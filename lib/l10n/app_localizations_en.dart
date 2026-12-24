@@ -763,7 +763,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importResponseTooLargeError =>
-      'This page is too large to import (limit: 2 MB).';
+      'This page is too large to import (limit: 10 MB).';
 
   @override
   String get importEmptyContentError =>
@@ -796,6 +796,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importBookmarkletInvalid =>
       'Could not read the imported bookmarklet data.';
+
+  @override
+  String get importPasteClipboardButton => 'Paste from Clipboard';
+
+  @override
+  String get importClipboardPastedText => 'Text pasted from clipboard';
+
+  @override
+  String get importClipboardEmpty =>
+      'Clipboard is empty. Copy a URL or article text first.';
+
+  @override
+  String get importClipboardTooShort =>
+      'Copy a valid URL or at least 40 characters of article text.';
+
+  @override
+  String get importCorsBlockedMobileError =>
+      'This website blocks direct browser requests. Copy the article text and tap Paste from Clipboard, or use the Share shortcut.';
+
+  @override
+  String get importIosShortcutButton => 'iPhone Shortcut';
+
+  @override
+  String get importIosShortcutTitle => 'Send to GapLingo Shortcut';
+
+  @override
+  String get importIosShortcutDescription =>
+      'Import articles directly from Safari via the iOS Share menu without a bookmarklet.';
+
+  @override
+  String get importIosShortcutInstall => 'Install Apple Shortcut';
+
+  @override
+  String get importIosShortcutSteps =>
+      '1. Open Shortcuts and create a shortcut with Show in Share Sheet enabled for Safari web pages and URLs.\n2. Add URL Encode with Shortcut Input.\n3. Add Open URLs using the template below followed by the encoded URL.';
+
+  @override
+  String get importIosShortcutCopyTemplate => 'Copy Import URL Template';
+
+  @override
+  String get importIosShortcutTemplateCopied =>
+      'Import URL template copied to clipboard';
+
+  @override
+  String get importAndroidPwaShareButton => 'Share from Chrome';
+
+  @override
+  String get importAndroidPwaShareTitle => 'Share from Android Browser';
+
+  @override
+  String get importAndroidPwaShareDescription =>
+      'Install GapLingo to your Home Screen to send articles in one tap from Chrome.';
+
+  @override
+  String get importAndroidPwaShareSteps =>
+      '1. Open Chrome menu and tap Add to Home Screen or Install app.\n2. Open any public article and tap Share -> GapLingo.\n3. Alternatively, copy text and tap Paste from Clipboard above.';
+
+  @override
+  String get importAndroidNativeShareButton => 'Share from any app';
+
+  @override
+  String get importAndroidNativeShareTitle => 'Import from Any Android App';
+
+  @override
+  String get importAndroidNativeShareDescription =>
+      'Send full articles or highlighted paragraphs straight into GapLingo without a bookmarklet.';
+
+  @override
+  String get importAndroidNativeShareSteps =>
+      '1. In your browser, tap Share -> GapLingo to import an article URL automatically.\n2. In any app, highlight a paragraph and tap GapLingo in the text selection menu.';
 
   @override
   String get settingsBackupSection => 'Backup & Restore';

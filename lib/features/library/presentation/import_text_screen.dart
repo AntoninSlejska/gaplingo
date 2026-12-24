@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/supported_languages.dart';
 import '../../../core/database/database_providers.dart';
@@ -12,10 +13,12 @@ import '../../../domain/nlp/readability_estimator.dart';
 import '../../../domain/nlp/unicode_tokenizer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../discover/data/bookmarklet_import.dart';
+import '../../discover/data/clipboard_import_parser.dart';
 import '../../discover/data/public_url_validator.dart';
 import '../../discover/data/url_import_service.dart';
 import '../../discover/domain/text_source_adapter.dart';
 import '../../share/domain/share_payload.dart';
+import 'import_platform_capabilities.dart';
 
 class ImportTextScreen extends ConsumerStatefulWidget {
   const ImportTextScreen({
@@ -134,7 +137,13 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
       _titleController.text = rawTitle;
     }
     if (shared.text != null && shared.text!.isNotEmpty) {
-      _bodyController.text = shared.text!;
+      if (_titleController.text.trim().isEmpty) {
+        final inferred = ClipboardImportParser.inferTitleFromBody(shared.text!);
+        _titleController.text = inferred.title;
+        _bodyController.text = inferred.body;
+      } else {
+        _bodyController.text = shared.text!;
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _updateEstimatedLevel();
       });
@@ -142,6 +151,14 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
     if (shared.url != null && shared.url!.isNotEmpty) {
       _fetchUrlController.text = shared.url!;
       _urlController.text = shared.url!;
+      if (_sourceController.text.trim().isEmpty) {
+        final host = Uri.tryParse(shared.url!)
+            ?.host
+            .replaceFirst(RegExp(r'^www\.'), '');
+        if (host != null && host.isNotEmpty) {
+          _sourceController.text = host;
+        }
+      }
       if (widget.autoFetch && (shared.text == null || shared.text!.isEmpty)) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && !_fetchingUrl) {
@@ -229,12 +246,19 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
     }
   }
 
-  String _mapUrlImportError(AppLocalizations l10n, UrlImportException e) {
+  String _mapUrlImportError(
+    AppLocalizations l10n,
+    UrlImportException e,
+    ImportPlatformCapabilities capabilities,
+  ) {
     return switch (e.kind) {
       UrlImportErrorKind.invalidUrl => l10n.importInvalidUrl,
       UrlImportErrorKind.privateNetworkBlocked => l10n.importPrivateUrlBlocked,
       UrlImportErrorKind.paywallOrLoginRequired => l10n.importPaywallOrLoginError,
-      UrlImportErrorKind.corsBlocked => l10n.importCorsBlockedError,
+      UrlImportErrorKind.corsBlocked =>
+        capabilities.helperMode == ImportHelperMode.desktopWeb
+            ? l10n.importCorsBlockedError
+            : l10n.importCorsBlockedMobileError,
       UrlImportErrorKind.unsupportedContentType =>
         l10n.importUnsupportedContentError,
       UrlImportErrorKind.responseTooLarge => l10n.importResponseTooLargeError,
@@ -243,8 +267,91 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
     };
   }
 
+  Future<void> _pasteFromClipboard() async {
+    final l10n = AppLocalizations.of(context);
+    ClipboardData? data;
+    try {
+      data = await Clipboard.getData(Clipboard.kTextPlain);
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.importClipboardEmpty)));
+      return;
+    } on MissingPluginException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.importClipboardEmpty)));
+      return;
+    }
+    if (!mounted) return;
+    final parsed = ClipboardImportParser.parse(data?.text);
+    switch (parsed.kind) {
+      case ClipboardImportKind.empty:
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.importClipboardEmpty)));
+        return;
+      case ClipboardImportKind.tooShort:
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.importClipboardTooShort)));
+        return;
+      case ClipboardImportKind.url:
+        setState(() {
+          _fetchUrlController.text = parsed.url!;
+          _urlController.text = parsed.url!;
+          if (_titleController.text.trim().isEmpty &&
+              parsed.suggestedTitle != null &&
+              parsed.suggestedTitle!.isNotEmpty) {
+            _titleController.text = parsed.suggestedTitle!;
+          }
+          if (_sourceController.text.trim().isEmpty &&
+              parsed.sourceName != null &&
+              parsed.sourceName!.isNotEmpty) {
+            _sourceController.text = parsed.sourceName!;
+          }
+        });
+        await _fetchFromUrl();
+        return;
+      case ClipboardImportKind.articleText:
+        setState(() {
+          _bodyController.text = parsed.body!;
+          if (_titleController.text.trim().isEmpty &&
+              parsed.suggestedTitle != null &&
+              parsed.suggestedTitle!.isNotEmpty) {
+            _titleController.text = parsed.suggestedTitle!;
+          }
+          if (parsed.url != null && parsed.url!.isNotEmpty) {
+            _urlController.text = parsed.url!;
+            _fetchUrlController.text = parsed.url!;
+          }
+          if (_sourceController.text.trim().isEmpty &&
+              parsed.sourceName != null &&
+              parsed.sourceName!.isNotEmpty) {
+            _sourceController.text = parsed.sourceName!;
+          }
+          _urlFetchError = null;
+          _showCorsHelp = false;
+          _fetchedCollection = null;
+          _fetchedAuthor = null;
+          _fetchedLicense = null;
+          _manualOverride = false;
+        });
+        _updateEstimatedLevel();
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.importClipboardPastedText)),
+          );
+        return;
+    }
+  }
+
   Future<void> _fetchFromUrl() async {
     final l10n = AppLocalizations.of(context);
+    final capabilities = ref.read(importPlatformCapabilitiesProvider);
     final raw = _fetchUrlController.text.trim();
     try {
       PublicUrlValidator.validate(raw);
@@ -256,7 +363,7 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
       return;
     } on UrlImportException catch (e) {
       setState(() {
-        _urlFetchError = _mapUrlImportError(l10n, e);
+        _urlFetchError = _mapUrlImportError(l10n, e, capabilities);
         _showCorsHelp = e.kind == UrlImportErrorKind.corsBlocked;
       });
       return;
@@ -308,7 +415,7 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
       if (!mounted) return;
       setState(() {
         _fetchingUrl = false;
-        _urlFetchError = _mapUrlImportError(l10n, e);
+        _urlFetchError = _mapUrlImportError(l10n, e, capabilities);
         _showCorsHelp = e.kind == UrlImportErrorKind.corsBlocked;
       });
     } catch (_) {
@@ -430,6 +537,267 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
         );
       },
     );
+  }
+
+  Future<void> _showIosShortcutSheet(
+    BuildContext context,
+    ImportPlatformCapabilities capabilities,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final template = BookmarkletImport.buildIosShortcutUrlTemplate(
+      appBaseUrl: _resolveAppBaseUrl(),
+    );
+    Uri? validatedShortcutUri;
+    if (capabilities.hasIosShortcutUrl) {
+      try {
+        final parsed = PublicUrlValidator.validate(capabilities.iosShortcutUrl!);
+        if (parsed.scheme == 'https') {
+          validatedShortcutUri = parsed;
+        }
+      } catch (_) {
+        validatedShortcutUri = null;
+      }
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.ios_share),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.importIosShortcutTitle,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.importIosShortcutDescription,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  if (validatedShortcutUri != null) ...[
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        await launchUrl(
+                          validatedShortcutUri!,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      },
+                      icon: const Icon(Icons.download_outlined),
+                      label: Text(l10n.importIosShortcutInstall),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.importIosShortcutSteps,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: SelectableText(
+                      template,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: template));
+                      if (!ctx.mounted) return;
+                      Navigator.of(ctx).pop();
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.importIosShortcutTemplateCopied),
+                          ),
+                        );
+                    },
+                    icon: const Icon(Icons.copy_rounded),
+                    label: Text(l10n.importIosShortcutCopyTemplate),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showInfoHelperSheet(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String description,
+    required String steps,
+  }) async {
+    final theme = Theme.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(title, style: theme.textTheme.titleLarge),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    description,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(steps, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showAndroidPwaShareSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _showInfoHelperSheet(
+      context,
+      icon: Icons.share_outlined,
+      title: l10n.importAndroidPwaShareTitle,
+      description: l10n.importAndroidPwaShareDescription,
+      steps: l10n.importAndroidPwaShareSteps,
+    );
+  }
+
+  Future<void> _showAndroidNativeShareSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _showInfoHelperSheet(
+      context,
+      icon: Icons.share_outlined,
+      title: l10n.importAndroidNativeShareTitle,
+      description: l10n.importAndroidNativeShareDescription,
+      steps: l10n.importAndroidNativeShareSteps,
+    );
+  }
+
+  Widget? _buildPlatformHelperButton(
+    BuildContext context,
+    AppLocalizations l10n,
+    ImportPlatformCapabilities capabilities,
+  ) {
+    return switch (capabilities.helperMode) {
+      ImportHelperMode.desktopWeb => TextButton.icon(
+          onPressed: () => _showBookmarkletSheet(context),
+          icon: const Icon(Icons.bookmark_add_outlined, size: 16),
+          label: Text(l10n.importBookmarkletButton),
+        ),
+      ImportHelperMode.iosWeb => TextButton.icon(
+          onPressed: () => _showIosShortcutSheet(context, capabilities),
+          icon: const Icon(Icons.ios_share, size: 16),
+          label: Text(l10n.importIosShortcutButton),
+        ),
+      ImportHelperMode.androidWeb => TextButton.icon(
+          onPressed: () => _showAndroidPwaShareSheet(context),
+          icon: const Icon(Icons.share_outlined, size: 16),
+          label: Text(l10n.importAndroidPwaShareButton),
+        ),
+      ImportHelperMode.androidNative => TextButton.icon(
+          onPressed: () => _showAndroidNativeShareSheet(context),
+          icon: const Icon(Icons.share_outlined, size: 16),
+          label: Text(l10n.importAndroidNativeShareButton),
+        ),
+      ImportHelperMode.iosNative => null,
+    };
+  }
+
+  Widget _buildCorsHelpActions(
+    BuildContext context,
+    AppLocalizations l10n,
+    ImportPlatformCapabilities capabilities,
+  ) {
+    return switch (capabilities.helperMode) {
+      ImportHelperMode.desktopWeb => OutlinedButton.icon(
+          onPressed: () => _showBookmarkletSheet(context),
+          icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+          label: Text(l10n.importBookmarkletTitle),
+        ),
+      ImportHelperMode.iosWeb => Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => _showIosShortcutSheet(context, capabilities),
+              icon: const Icon(Icons.ios_share, size: 18),
+              label: Text(l10n.importIosShortcutTitle),
+            ),
+            TextButton.icon(
+              onPressed: _fetchingUrl ? null : _pasteFromClipboard,
+              icon: const Icon(Icons.content_paste_go_rounded, size: 18),
+              label: Text(l10n.importPasteClipboardButton),
+            ),
+          ],
+        ),
+      ImportHelperMode.androidWeb => Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => _showAndroidPwaShareSheet(context),
+              icon: const Icon(Icons.share_outlined, size: 18),
+              label: Text(l10n.importAndroidPwaShareTitle),
+            ),
+            TextButton.icon(
+              onPressed: _fetchingUrl ? null : _pasteFromClipboard,
+              icon: const Icon(Icons.content_paste_go_rounded, size: 18),
+              label: Text(l10n.importPasteClipboardButton),
+            ),
+          ],
+        ),
+      _ => OutlinedButton.icon(
+          onPressed: _fetchingUrl ? null : _pasteFromClipboard,
+          icon: const Icon(Icons.content_paste_go_rounded, size: 18),
+          label: Text(l10n.importPasteClipboardButton),
+        ),
+    };
   }
 
   void _openDestination(String path) {
@@ -594,6 +962,8 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final capabilities = ref.watch(importPlatformCapabilitiesProvider);
+    final helperButton = _buildPlatformHelperButton(context, l10n, capabilities);
     final defaultLang = ref.watch(
       appPreferencesProvider.select((s) => s.targetLanguageCode),
     );
@@ -643,14 +1013,7 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
                             ),
                           ),
                         ),
-                        TextButton.icon(
-                          onPressed: () => _showBookmarkletSheet(context),
-                          icon: const Icon(
-                            Icons.bookmark_add_outlined,
-                            size: 16,
-                          ),
-                          label: Text(l10n.importBookmarkletButton),
-                        ),
+                        ?helperButton,
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -687,13 +1050,18 @@ class _ImportTextScreenState extends ConsumerState<ImportTextScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _fetchingUrl ? null : _pasteFromClipboard,
+                        icon: const Icon(Icons.content_paste_go_rounded, size: 18),
+                        label: Text(l10n.importPasteClipboardButton),
+                      ),
+                    ),
                     if (_showCorsHelp) ...[
                       const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: () => _showBookmarkletSheet(context),
-                        icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                        label: Text(l10n.importBookmarkletTitle),
-                      ),
+                      _buildCorsHelpActions(context, l10n, capabilities),
                     ],
                     if (_fetchedCollection != null) ...[
                       const SizedBox(height: 12),
