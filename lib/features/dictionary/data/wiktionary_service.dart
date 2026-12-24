@@ -40,9 +40,11 @@ class WiktionaryService {
     required String uiLocaleCode,
   }) {
     final clean = normalizeWord(word);
-    final host = uiLocaleCode.toLowerCase() == 'de'
-        ? 'de.wiktionary.org'
-        : 'en.wiktionary.org';
+    final host = switch (uiLocaleCode.toLowerCase()) {
+      'de' => 'de.wiktionary.org',
+      'cs' => 'cs.wiktionary.org',
+      _ => 'en.wiktionary.org',
+    };
     return Uri.parse(
       'https://$host/wiki/${Uri.encodeComponent(clean.isEmpty ? word.trim() : clean)}',
     );
@@ -68,6 +70,15 @@ class WiktionaryService {
 
     if (uiCode == 'de') {
       entry = await _lookupDeWiktionary(
+        candidates: candidates,
+        textLanguageCode: langCode,
+      );
+      entry ??= await _lookupEnWiktionary(
+        candidates: candidates,
+        textLanguageCode: langCode,
+      );
+    } else if (uiCode == 'cs') {
+      entry = await _lookupCsWiktionary(
         candidates: candidates,
         textLanguageCode: langCode,
       );
@@ -197,6 +208,41 @@ class WiktionaryService {
                     textLanguageCode: textLanguageCode,
                   )
                 : null);
+        if (parsed != null) return parsed;
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 404) {
+          continue;
+        }
+        rethrow;
+      }
+    }
+    return null;
+  }
+  Future<WiktionaryEntry?> _lookupCsWiktionary({
+    required List<String> candidates,
+    required String textLanguageCode,
+  }) async {
+    for (final candidate in candidates) {
+      try {
+        final response = await dio.get<Map<String, dynamic>>(
+          'https://cs.wiktionary.org/w/api.php',
+          queryParameters: {
+            'action': 'parse',
+            'page': candidate,
+            'prop': 'text',
+            'redirects': '1',
+            'format': 'json',
+            'formatversion': '2',
+            'origin': '*',
+          },
+        );
+        final data = response.data;
+        if (data == null) continue;
+        final parsed = WiktionaryParser.parseCsParseResponse(
+          data: data,
+          headword: candidate,
+          textLanguageCode: textLanguageCode,
+        );
         if (parsed != null) return parsed;
       } on DioException catch (e) {
         if (e.response?.statusCode == 404) {

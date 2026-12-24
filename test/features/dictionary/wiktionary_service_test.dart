@@ -265,5 +265,76 @@ void main() {
       );
       expect(missing, isEmpty);
     });
+
+    test('Czech UI queries cs.wiktionary first and falls back to en.wiktionary',
+        () async {
+      final adapter = _FakeHttpClientAdapter((options) async {
+        final host = options.uri.host;
+        final page = options.uri.queryParameters['page'];
+        if (host == 'cs.wiktionary.org' && page == 'liška') {
+          return _jsonBody({
+            'parse': {
+              'title': 'liška',
+              'text': '''
+<h2>čeština</h2>
+<h3>podstatné jméno</h3>
+<h4>význam</h4>
+<ol><li><a href="/wiki/rod">rod</a> psovitých šelem</li></ol>
+''',
+            },
+          }, 200);
+        }
+        if (host == 'cs.wiktionary.org') {
+          return _jsonBody({
+            'error': {'code': 'missingtitle'},
+          }, 200);
+        }
+        if (host == 'en.wiktionary.org' &&
+            options.uri.path.endsWith('/serendipity')) {
+          return _jsonBody({
+            'en': [
+              {
+                'partOfSpeech': 'Noun',
+                'definitions': [
+                  {'definition': 'Fortunate discovery.'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        return _jsonBody({}, 404);
+      });
+
+      final dio = Dio()..httpClientAdapter = adapter;
+      final service = WiktionaryService(dio: dio);
+
+      final liska = await service.lookup(
+        word: 'liška',
+        textLanguageCode: 'cs',
+        uiLocaleCode: 'cs',
+      );
+      expect(liska?.wiktionaryEdition, 'cs');
+      expect(liska?.sections.first.definitions.first.text, 'rod psovitých šelem');
+      expect(adapter.requestedUris.first.host, 'cs.wiktionary.org');
+
+      final fallback = await service.lookup(
+        word: 'serendipity',
+        textLanguageCode: 'en',
+        uiLocaleCode: 'cs',
+      );
+      expect(fallback?.wiktionaryEdition, 'en');
+      expect(
+        adapter.requestedUris.any((u) => u.host == 'en.wiktionary.org'),
+        isTrue,
+      );
+
+      expect(
+        WiktionaryService.fallbackWebUrl(
+          word: 'liška',
+          uiLocaleCode: 'cs',
+        ).toString(),
+        'https://cs.wiktionary.org/wiki/li%C5%A1ka',
+      );
+    });
   });
 }

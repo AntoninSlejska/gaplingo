@@ -1,3 +1,5 @@
+import 'package:html/parser.dart' as html_parser;
+
 import '../domain/wiktionary_entry.dart';
 
 class WiktionaryParser {
@@ -39,6 +41,10 @@ class WiktionaryParser {
   );
   static final RegExp _h3HtmlRegex = RegExp(
     r'<h3\b[^>]*>([\s\S]*?)</h3>',
+    caseSensitive: false,
+  );
+  static final RegExp _h4HtmlRegex = RegExp(
+    r'<h4\b[^>]*>([\s\S]*?)</h4>',
     caseSensitive: false,
   );
   static final RegExp _pHtmlRegex = RegExp(
@@ -91,7 +97,7 @@ class WiktionaryParser {
     caseSensitive: false,
   );
   static final RegExp _editBracketRegex = RegExp(
-    r'\s*\[(?:Bearbeiten|edit)\]\s*$',
+    r'\s*\[(?:Bearbeiten|edit|editovat)\]\s*$',
     caseSensitive: false,
   );
   static final RegExp _senseMarkerRegex = RegExp(r'^\[[0-9a-zA-Z.,\s-]+\]\s*');
@@ -255,12 +261,21 @@ class WiktionaryParser {
     var languageCode = defaultLinkLanguageCode;
     if (rawFragment != null && rawFragment.isNotEmpty) {
       try {
-        final frag = Uri.decodeComponent(rawFragment).toLowerCase();
-        if (frag.startsWith('english') || frag.startsWith('englisch')) {
+        final decodedFrag = rawFragment.contains('%')
+            ? Uri.decodeComponent(rawFragment)
+            : rawFragment;
+        final frag = decodedFrag.toLowerCase();
+        if (frag.startsWith('english') ||
+            frag.startsWith('englisch') ||
+            frag.startsWith('angličtina')) {
           languageCode = 'en';
-        } else if (frag.startsWith('german') || frag.startsWith('deutsch')) {
+        } else if (frag.startsWith('german') ||
+            frag.startsWith('deutsch') ||
+            frag.startsWith('němčina')) {
           languageCode = 'de';
-        } else if (frag.startsWith('czech') || frag.startsWith('tschechisch')) {
+        } else if (frag.startsWith('czech') ||
+            frag.startsWith('tschechisch') ||
+            frag.startsWith('čeština')) {
           languageCode = 'cs';
         }
       } on ArgumentError {
@@ -896,5 +911,234 @@ class WiktionaryParser {
       ipa: ipa,
       definitions: definitions,
     );
+  }
+
+  /// Parses `https://cs.wiktionary.org/w/api.php?action=parse&prop=text...` JSON
+  /// including clickable internal word links, IPA, usage examples, and audio.
+  static WiktionaryEntry? parseCsParseResponse({
+    required Map<String, dynamic> data,
+    required String headword,
+    required String textLanguageCode,
+  }) {
+    if (data['error'] != null) return null;
+    final parse = data['parse'];
+    if (parse is! Map) return null;
+    final html = parse['text'];
+    if (html is! String || html.trim().isEmpty) return null;
+
+    final pageTitle = (parse['title'] ?? headword).toString().trim();
+    final targetLang = textLanguageCode.toLowerCase();
+    final langLabel = _csLanguageLabel(targetLang);
+    if (langLabel == null) return null;
+
+    final languageHtml = _findCsLanguageBlockHtml(html, langLabel);
+    if (languageHtml == null) return null;
+
+    final h3Blocks = _splitHeadings(languageHtml, _h3HtmlRegex);
+    String? languageLevelIpa;
+    final combinedAudio = <String>[];
+    final seenAudio = <String>{};
+    void addAudioUrls(List<String> urls) {
+      for (final url in urls) {
+        if (seenAudio.add(url)) {
+          combinedAudio.add(url);
+        }
+      }
+    }
+
+    final sections = <WiktionarySection>[];
+    for (final block in h3Blocks) {
+      final headingText = _cleanCsHeading(block.heading);
+      final lowerHeading = headingText.toLowerCase();
+      if (lowerHeading.startsWith('výslovnost')) {
+        languageLevelIpa ??= _extractDeHtmlIpa(block.body);
+        addAudioUrls(extractCsAudioUrls(block.body));
+        continue;
+      }
+      if (lowerHeading.startsWith('význam')) {
+        continue;
+      }
+
+      final h4Blocks = _splitHeadings(block.body, _h4HtmlRegex);
+      String? posIpa;
+      final definitions = <WiktionaryDefinition>[];
+      for (final sub in h4Blocks) {
+        final subHeading = _cleanCsHeading(sub.heading).toLowerCase();
+        if (subHeading.startsWith('výslovnost')) {
+          posIpa ??= _extractDeHtmlIpa(sub.body);
+          addAudioUrls(extractCsAudioUrls(sub.body));
+        } else if (subHeading.startsWith('význam')) {
+          definitions.addAll(_parseCsVyznamDefinitions(sub.body));
+        }
+      }
+
+      if (definitions.isNotEmpty) {
+        sections.add(
+          WiktionarySection(
+            partOfSpeech:
+                headingText.isEmpty ? 'Význam' : _capitalizeFirst(headingText),
+            ipa: posIpa ?? languageLevelIpa,
+            definitions: definitions.take(6).toList(),
+          ),
+        );
+      }
+    }
+
+    if (sections.isEmpty) {
+      for (final block in h3Blocks) {
+        final lowerHeading = _cleanCsHeading(block.heading).toLowerCase();
+        if (!lowerHeading.startsWith('význam')) continue;
+        final definitions = _parseCsVyznamDefinitions(block.body);
+        if (definitions.isNotEmpty) {
+          sections.add(
+            WiktionarySection(
+              partOfSpeech: 'Význam',
+              ipa: languageLevelIpa,
+              definitions: definitions.take(6).toList(),
+            ),
+          );
+          break;
+        }
+      }
+    }
+
+    if (sections.isEmpty) return null;
+
+    return WiktionaryEntry(
+      headword: pageTitle,
+      languageCode: targetLang,
+      wiktionaryEdition: 'cs',
+      sourceUrl:
+          'https://cs.wiktionary.org/wiki/${Uri.encodeComponent(pageTitle)}',
+      sections: sections,
+      audioUrls: combinedAudio,
+    );
+  }
+
+  /// Extracts pronunciation audio URLs from a Czech Wiktionary HTML slice.
+  static List<String> extractCsAudioUrls(String html) {
+    if (html.isEmpty) return const [];
+    final results = <String>[];
+    final seen = <String>{};
+    var recordingCount = 0;
+
+    for (final match in _wikimediaAudioUrlRegex.allMatches(html)) {
+      if (recordingCount >= 2) break;
+      final candidates = buildAudioCandidates(match.group(0)!);
+      if (candidates.isEmpty) continue;
+      recordingCount++;
+      for (final candidate in candidates) {
+        if (seen.add(candidate)) {
+          results.add(candidate);
+        }
+      }
+    }
+
+    return results;
+  }
+
+  static String? _csLanguageLabel(String code) {
+    return switch (code) {
+      'cs' => 'čeština',
+      'de' => 'němčina',
+      'en' => 'angličtina',
+      _ => null,
+    };
+  }
+
+  static String _cleanCsHeading(String rawHeadingHtml) {
+    return cleanDefinitionHtml(rawHeadingHtml)
+        .replaceFirst(_editBracketRegex, '')
+        .trim();
+  }
+
+  static String _capitalizeFirst(String value) {
+    if (value.isEmpty) return value;
+    return value[0].toUpperCase() + value.substring(1);
+  }
+
+  static String? _findCsLanguageBlockHtml(String html, String langLabel) {
+    final l2Blocks = _splitHeadings(html, _h2HtmlRegex);
+    for (final block in l2Blocks) {
+      final headingText = _cleanCsHeading(block.heading).toLowerCase();
+      if (headingText == langLabel) {
+        return block.body;
+      }
+    }
+    return null;
+  }
+
+  static List<WiktionaryDefinition> _parseCsVyznamDefinitions(
+    String vyznamHtml,
+  ) {
+    if (vyznamHtml.trim().isEmpty) return const [];
+    final fragment = html_parser.parseFragment(vyznamHtml);
+    final definitions = <WiktionaryDefinition>[];
+
+    final topLevelOls = fragment.querySelectorAll('ol').where((ol) {
+      var parent = ol.parent;
+      while (parent != null) {
+        final name = parent.localName;
+        if (name == 'li' || name == 'ul' || name == 'ol' || name == 'dl') {
+          return false;
+        }
+        parent = parent.parent;
+      }
+      return true;
+    }).toList();
+
+    for (final ol in topLevelOls) {
+      for (final li in ol.children.where((e) => e.localName == 'li')) {
+        if (definitions.length >= 6) break;
+
+        final examples = <String>[];
+        final nestedLists = li.children
+            .where(
+              (e) =>
+                  e.localName == 'ul' ||
+                  e.localName == 'ol' ||
+                  e.localName == 'dl',
+            )
+            .toList();
+        for (final listEl in nestedLists) {
+          if (listEl.localName == 'ul' || listEl.localName == 'dl') {
+            for (final exEl in listEl.children.where(
+              (e) => e.localName == 'li' || e.localName == 'dd',
+            )) {
+              if (examples.length >= 2) break;
+              for (final sup in exEl.querySelectorAll('sup')) {
+                sup.remove();
+              }
+              final cleaned = cleanDefinitionHtml(exEl.innerHtml);
+              if (cleaned.isNotEmpty) {
+                examples.add(cleaned);
+              }
+            }
+          }
+          listEl.remove();
+        }
+
+        for (final sup in li.querySelectorAll('sup')) {
+          sup.remove();
+        }
+
+        final segments = _stripSensePrefix(
+          parseHtmlSegments(li.innerHtml, defaultLinkLanguageCode: 'cs'),
+        );
+        final text = segments.map((s) => s.text).join().trim();
+        if (text.isEmpty) continue;
+
+        definitions.add(
+          WiktionaryDefinition(
+            text: text,
+            segments: segments,
+            examples: examples,
+          ),
+        );
+      }
+      if (definitions.length >= 6) break;
+    }
+
+    return definitions;
   }
 }

@@ -484,4 +484,277 @@ Genitiv Plural des Substantivs Haus
       expect(deLink.linkLanguageCode, 'cs');
     });
   });
+
+  group('WiktionaryParser.parseCsParseResponse', () {
+    test('parses Czech headword with language-level IPA, definitions, examples, sup stripping, and links', () {
+      final data = {
+        'parse': {
+          'title': 'liška',
+          'text': '''
+<div id="toc"><h2>Obsah</h2></div>
+<h2>čeština<span class="mw-editsection">[<a href="/w/index.php?title=li%C5%A1ka">editovat</a>]</span></h2>
+<h3>výslovnost</h3>
+<ul><li>IPA: <span class="IPA">[ˈlɪʃka]</span></li></ul>
+<h3>podstatné jméno</h3>
+<h4>skloňování</h4>
+<table><tr><td>liška</td></tr></table>
+<h4>význam</h4>
+<ol>
+  <li><a href="/wiki/rod" title="rod">rod</a> psovitých <a href="/wiki/%C5%A1elma" title="šelma">šelem</a><sup class="reference">[1]</sup>
+    <ul><li><span class="usageexample">Po lese se proháněla liška s liščaty.</span><sup class="reference">[2]</sup></li></ul>
+  </li>
+  <li><a href="/wiki/samice" title="samice">samice</a> lišky [1]</li>
+</ol>
+<h2>hornolužická srbština</h2>
+<h3>podstatné jméno</h3>
+<h4>význam</h4>
+<ol><li>other language</li></ol>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseCsParseResponse(
+        data: data,
+        headword: 'liška',
+        textLanguageCode: 'cs',
+      );
+
+      expect(entry, isNotNull);
+      expect(entry!.headword, 'liška');
+      expect(entry.languageCode, 'cs');
+      expect(entry.wiktionaryEdition, 'cs');
+      expect(
+        entry.sourceUrl,
+        'https://cs.wiktionary.org/wiki/li%C5%A1ka',
+      );
+      expect(entry.sections.length, 1);
+      final section = entry.sections.first;
+      expect(section.partOfSpeech, 'Podstatné jméno');
+      expect(section.ipa, '[ˈlɪʃka]');
+      expect(section.definitions.length, 2);
+
+      final firstDef = section.definitions.first;
+      expect(firstDef.text, 'rod psovitých šelem');
+      expect(firstDef.text, isNot(contains('[1]')));
+      expect(firstDef.text, isNot(contains('Po lese')));
+      expect(firstDef.examples, ['Po lese se proháněla liška s liščaty.']);
+      final links = firstDef.segments.where((s) => s.isLink).toList();
+      expect(links.map((s) => s.linkWord), ['rod', 'šelma']);
+      expect(links.every((s) => s.linkLanguageCode == 'cs'), isTrue);
+    });
+
+    test('parses inflected Czech form preserving lemma link', () {
+      final data = {
+        'parse': {
+          'title': 'lišky',
+          'text': '''
+<h2>čeština</h2>
+<h3>podstatné jméno</h3>
+<h4>význam</h4>
+<ol>
+  <li><i>genitiv jednotného čísla substantiva <a href="/wiki/li%C5%A1ka" title="liška">liška</a></i></li>
+</ol>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseCsParseResponse(
+        data: data,
+        headword: 'lišky',
+        textLanguageCode: 'cs',
+      );
+      expect(entry, isNotNull);
+      final link = entry!.sections.first.definitions.first.segments
+          .firstWhere((s) => s.isLink);
+      expect(link.linkWord, 'liška');
+      expect(link.linkLanguageCode, 'cs');
+    });
+
+    test('parses German entry with ext-phonos audio, multiple POS sections, and non-clickable redlink', () {
+      final data = {
+        'parse': {
+          'title': 'Haus',
+          'text': '''
+<h2>němčina</h2>
+<h3>výslovnost</h3>
+<ul>
+  <li>IPA: <span class="IPA">[haʊ̯s]</span></li>
+  <li><span class="ext-phonos" data-ooui="{&quot;href&quot;:&quot;\\/\\/upload.wikimedia.org\\/wikipedia\\/commons\\/transcoded\\/7\\/7e\\/De-Haus.ogg\\/De-Haus.ogg.mp3&quot;}"><a href="//upload.wikimedia.org/wikipedia/commons/transcoded/7/7e/De-Haus.ogg/De-Haus.ogg.mp3">Haus</a></span></li>
+</ul>
+<h3>podstatné jméno (1)</h3>
+<h4>význam</h4>
+<ol><li><a href="/wiki/d%C5%AFm" title="dům">dům</a></li></ol>
+<h3>podstatné jméno (2)</h3>
+<h4>význam</h4>
+<ol><li><a class="new" href="/w/index.php?title=zakonodarny_sbor&amp;redlink=1">zákonodárný sbor</a></li></ol>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseCsParseResponse(
+        data: data,
+        headword: 'Haus',
+        textLanguageCode: 'de',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.sections.length, 2);
+      expect(entry.sections[0].partOfSpeech, 'Podstatné jméno (1)');
+      expect(entry.sections[1].partOfSpeech, 'Podstatné jméno (2)');
+      expect(
+        entry.audioUrls,
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7e/De-Haus.ogg/De-Haus.ogg.mp3',
+        ],
+      );
+      final redlinkSegments = entry.sections[1].definitions.first.segments;
+      expect(redlinkSegments.where((s) => s.isLink), isEmpty);
+      expect(entry.sections[1].definitions.first.text, 'zákonodárný sbor');
+    });
+
+    test('parses English entry ignoring Obsah and Czech homograph, with POS-level IPA and audio', () {
+      final data = {
+        'parse': {
+          'title': 'house',
+          'text': '''
+<div id="toc"><h2>Obsah</h2></div>
+<h2>čeština</h2>
+<h3>podstatné jméno</h3>
+<h4>význam</h4>
+<ol><li>mládě husy</li></ol>
+<h2>angličtina</h2>
+<h3>podstatné jméno</h3>
+<h4>výslovnost</h4>
+<ul>
+  <li>IPA: <span class="IPA">[ɦaʊ̯s]</span></li>
+  <li><a href="//upload.wikimedia.org/wikipedia/commons/transcoded/5/55/En-us-house-noun.ogg/En-us-house-noun.ogg.mp3">house (USA)</a></li>
+</ul>
+<h4>význam</h4>
+<ol>
+  <li><a href="/wiki/d%C5%AFm">dům</a>
+    <ul><li><span lang="en" class="usageexample">The house was very old.</span> – Dům byl velmi starý.</li></ul>
+  </li>
+</ol>
+<h3>sloveso</h3>
+<h4>výslovnost</h4>
+<ul><li>IPA: <span class="IPA">[ɦaʊ̯z]</span></li></ul>
+<h4>význam</h4>
+<ol><li><a href="/wiki/hostit">hostit</a></li></ol>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseCsParseResponse(
+        data: data,
+        headword: 'house',
+        textLanguageCode: 'en',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.languageCode, 'en');
+      expect(entry.sections.length, 2);
+      expect(entry.sections[0].partOfSpeech, 'Podstatné jméno');
+      expect(entry.sections[0].ipa, '[ɦaʊ̯s]');
+      expect(entry.sections[0].definitions.first.text, 'dům');
+      expect(
+        entry.sections[0].definitions.first.examples,
+        ['The house was very old. – Dům byl velmi starý.'],
+      );
+      expect(entry.sections[1].partOfSpeech, 'Sloveso');
+      expect(entry.sections[1].ipa, '[ɦaʊ̯z]');
+      expect(
+        entry.audioUrls,
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/5/55/En-us-house-noun.ogg/En-us-house-noun.ogg.mp3',
+        ],
+      );
+    });
+
+    test('returns null on missing language section or API error', () {
+      expect(
+        WiktionaryParser.parseCsParseResponse(
+          data: {
+            'error': {'code': 'missingtitle'},
+          },
+          headword: 'unknown',
+          textLanguageCode: 'cs',
+        ),
+        isNull,
+      );
+      expect(
+        WiktionaryParser.parseCsParseResponse(
+          data: {
+            'parse': {
+              'title': 'liška',
+              'text': '<h2>čeština</h2><h3>podstatné jméno</h3><h4>význam</h4><ol><li>šelma</li></ol>',
+            },
+          },
+          headword: 'liška',
+          textLanguageCode: 'en',
+        ),
+        isNull,
+      );
+    });
+
+    test('infers language codes from Czech Wiktionary fragment names', () {
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/slovo#čeština">slovo</a>',
+          defaultLinkLanguageCode: 'en',
+        ).first.linkLanguageCode,
+        'cs',
+      );
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/Haus#němčina">Haus</a>',
+          defaultLinkLanguageCode: 'cs',
+        ).first.linkLanguageCode,
+        'de',
+      );
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/house#angličtina">house</a>',
+          defaultLinkLanguageCode: 'cs',
+        ).first.linkLanguageCode,
+        'en',
+      );
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/slovo#%C4%8De%C5%A1tina">slovo</a>',
+          defaultLinkLanguageCode: 'en',
+        ).first.linkLanguageCode,
+        'cs',
+      );
+    });
+
+    test('ignores nested <ol> sub-senses and <ol> inside example lists', () {
+      final data = {
+        'parse': {
+          'title': 'test',
+          'text': '''
+<h2>čeština</h2>
+<h3>podstatné jméno</h3>
+<h4>význam</h4>
+<ol>
+  <li>hlavní význam
+    <ol><li>vnořený podvýznam</li></ol>
+    <ul><li>příklad<ol><li>vnořený seznam v příkladu</li></ol></li></ul>
+  </li>
+  <li>druhý význam</li>
+</ol>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseCsParseResponse(
+        data: data,
+        headword: 'test',
+        textLanguageCode: 'cs',
+      );
+      expect(entry, isNotNull);
+      final defs = entry!.sections.first.definitions;
+      expect(defs.map((d) => d.text).toList(), [
+        'hlavní význam',
+        'druhý význam',
+      ]);
+    });
+  });
 }
