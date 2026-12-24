@@ -92,6 +92,7 @@ Widget _wrap({
   required WiktionaryService service,
   PronunciationPlayer? player,
   AppDatabase? db,
+  Locale locale = const Locale('en'),
   required Widget child,
 }) {
   return ProviderScope(
@@ -117,7 +118,7 @@ Widget _wrap({
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('en'),
+      locale: locale,
       home: Scaffold(body: child),
     ),
   );
@@ -895,6 +896,82 @@ void main() {
     );
     expect(afterManual, isNotNull);
     expect(afterManual!.primaryDefinition, 'A fictional creature.');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+      'Czech UI renders cs.wiktionary.org definitions and falls back to EN audio lookup',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'cs'});
+    final prefs = await SharedPreferences.getInstance();
+    final requestedHosts = <String>[];
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        requestedHosts.add(options.uri.host);
+        if (options.uri.host == 'cs.wiktionary.org') {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': 'liška',
+                'text': '''
+<h2>čeština</h2>
+<h3>podstatné jméno</h3>
+<h4>význam</h4>
+<ol><li><a href="/wiki/rod">rod</a> psovitých šelem</li></ol>
+''',
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        if (options.uri.host == 'en.wiktionary.org' &&
+            options.uri.path.endsWith('/w/api.php')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': 'liška',
+                'text': '''
+<h2>Czech</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Cs-liska.ogg/Cs-liska.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString(
+          '{}',
+          404,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        locale: const Locale('cs'),
+        child: const WiktionaryDefinitionSheet(
+          word: 'liška',
+          textLanguageCode: 'cs',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('rod psovitých šelem'), findsOneWidget);
+    expect(requestedHosts.first, 'cs.wiktionary.org');
+    expect(requestedHosts, contains('en.wiktionary.org'));
+    expect(find.byTooltip('Přehrát výslovnost'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
