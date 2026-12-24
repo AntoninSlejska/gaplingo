@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/exercise_config.dart';
+import '../config/supported_languages.dart';
 import '../theme/app_theme.dart';
 
 class AppPreferencesState {
@@ -212,7 +213,10 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
         : state.hasCompletedOnboarding;
 
     final rawUi = data['uiLocaleCode'] as String?;
-    final uiLocale = (rawUi == 'en' || rawUi == 'de') ? rawUi! : state.uiLocaleCode;
+    final uiLocale =
+        (rawUi != null && SupportedLanguages.uiLocaleCodes.contains(rawUi))
+            ? rawUi
+            : state.uiLocaleCode;
 
     final rawTarget = (data['targetLanguageCode'] as String?)?.trim();
     final targetLang = (rawTarget != null && rawTarget.isNotEmpty)

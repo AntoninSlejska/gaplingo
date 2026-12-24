@@ -9,13 +9,15 @@ import 'app_database.dart';
 
 class DatabaseSeeder {
   static const supportedPackPaths = [
-    'assets/language_packs/de.json',
     'assets/language_packs/en.json',
+    'assets/language_packs/de.json',
+    'assets/language_packs/cs.json',
   ];
 
   static const starterCorpusPaths = {
-    'de': 'assets/starter_corpus/de_starter.json',
     'en': 'assets/starter_corpus/en_starter.json',
+    'de': 'assets/starter_corpus/de_starter.json',
+    'cs': 'assets/starter_corpus/cs_starter.json',
   };
 
   static Future<Map<String, LanguagePack>> loadLanguagePacks([

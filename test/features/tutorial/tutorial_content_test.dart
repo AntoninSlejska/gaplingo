@@ -3,7 +3,7 @@ import 'package:gaplingo/features/tutorial/domain/tutorial_content.dart';
 
 void main() {
   group('TutorialContent', () {
-    for (final lang in ['de', 'en']) {
+    for (final lang in ['en', 'de', 'cs']) {
       test('provides valid cloze and flashcard demo pack for $lang', () {
         final pack = TutorialContent.forTargetLanguage(lang);
 
@@ -29,14 +29,18 @@ void main() {
         expect(entry.word, isNotEmpty);
         expect(entry.partOfSpeechEn, isNotEmpty);
         expect(entry.partOfSpeechDe, isNotEmpty);
+        expect(entry.partOfSpeechCs, isNotEmpty);
         expect(entry.ipa, isNotEmpty);
         expect(entry.definitionEn, isNotEmpty);
         expect(entry.definitionDe, isNotEmpty);
+        expect(entry.definitionCs, isNotEmpty);
         expect(entry.example, isNotEmpty);
         expect(entry.partOfSpeechForLocale('en'), entry.partOfSpeechEn);
         expect(entry.partOfSpeechForLocale('de'), entry.partOfSpeechDe);
+        expect(entry.partOfSpeechForLocale('cs'), entry.partOfSpeechCs);
         expect(entry.definitionForLocale('en'), entry.definitionEn);
         expect(entry.definitionForLocale('de'), entry.definitionDe);
+        expect(entry.definitionForLocale('cs'), entry.definitionCs);
       });
     }
 

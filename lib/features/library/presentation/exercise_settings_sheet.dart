@@ -148,10 +148,20 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
 
   Future<void> _saveSettings() async {
     final db = ref.read(appDatabaseProvider);
+    final languageCode =
+        widget.textEntry?.languageCode ?? widget.collection?.languageCode;
+    final packs = ref.read(languagePacksProvider).valueOrNull;
+    final pack =
+        languageCode != null && packs != null ? packs[languageCode] : null;
+    final resolvedType =
+        (_exerciseType != null &&
+                (pack == null || pack.supportsExercise(_exerciseType!)))
+            ? _exerciseType
+            : null;
     if (_isTextMode) {
       await db.updateTextSettings(
         textId: widget.textEntry!.id,
-        defaultExerciseType: _exerciseType?.name,
+        defaultExerciseType: resolvedType?.name,
         defaultInputMode: _inputMode.name,
         defaultDensity: _density.name,
         defaultParagraphsPerPart: _paragraphsPerPart,
@@ -161,7 +171,7 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
     } else {
       await db.updateCollectionSettings(
         collectionId: widget.collection!.id,
-        defaultExerciseType: _exerciseType?.name,
+        defaultExerciseType: resolvedType?.name,
         defaultInputMode: _inputMode.name,
         defaultDensity: _density.name,
         defaultParagraphsPerPart: _paragraphsPerPart,
@@ -216,10 +226,22 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
     final activeTypeList = ref.watch(
       appPreferencesProvider.select((s) => s.activeExerciseTypeList),
     );
+    final languageCode =
+        widget.textEntry?.languageCode ?? widget.collection?.languageCode;
+    final packs = ref.watch(languagePacksProvider).valueOrNull;
+    final pack =
+        languageCode != null && packs != null ? packs[languageCode] : null;
+    final supportedActiveTypes = pack != null
+        ? pack.filterSupportedExercises(activeTypeList)
+        : activeTypeList;
+    final selectedType =
+        (_exerciseType != null && (pack == null || pack.supportsExercise(_exerciseType!)))
+            ? _exerciseType
+            : null;
     final visibleTypes = [
-      ...activeTypeList,
-      if (_exerciseType != null && !activeTypeList.contains(_exerciseType))
-        _exerciseType!,
+      ...supportedActiveTypes,
+      if (selectedType != null && !supportedActiveTypes.contains(selectedType))
+        selectedType,
     ];
     final appDefaultLabel =
         appParagraphs == 0 ? l10n.settingsParagraphsAll : '$appParagraphs';
@@ -234,12 +256,12 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
     }
 
     final showInputMode =
-        _exerciseType == null || _exerciseType!.supportsInputModes;
-    final showDensity = _exerciseType == null || _exerciseType!.isCloze;
+        selectedType == null || selectedType.supportsInputModes;
+    final showDensity = selectedType == null || selectedType.isCloze;
     final showCaseSensitive =
-        _exerciseType == null ||
-        _exerciseType == ExerciseType.cTest ||
-        (_exerciseType!.supportsInputModes &&
+        selectedType == null ||
+        selectedType == ExerciseType.cTest ||
+        (selectedType.supportsInputModes &&
             _inputMode == ClozeInputMode.typeIn);
 
     return SafeArea(
@@ -296,14 +318,14 @@ class _ExerciseSettingsSheetState extends ConsumerState<ExerciseSettingsSheet> {
                   ChoiceChip(
                     visualDensity: VisualDensity.compact,
                     label: Text(l10n.collectionSettingsAutoType),
-                    selected: _exerciseType == null,
+                    selected: selectedType == null,
                     onSelected: (_) => setState(() => _exerciseType = null),
                   ),
                   for (final type in visibleTypes)
                     ChoiceChip(
                       visualDensity: VisualDensity.compact,
                       label: Text(exerciseTypeLabel(l10n, type)),
-                      selected: _exerciseType == type,
+                      selected: selectedType == type,
                       onSelected: (_) => setState(() => _exerciseType = type),
                     ),
                 ],

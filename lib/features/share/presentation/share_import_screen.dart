@@ -8,6 +8,7 @@ import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/models/exercise_config.dart';
+import '../../../domain/models/language_pack.dart';
 import '../../../domain/nlp/unicode_tokenizer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/presentation/exercise_settings_sheet.dart';
@@ -150,8 +151,13 @@ class _ShareImportScreenState extends ConsumerState<ShareImportScreen> {
     setState(() => _saving = true);
     try {
       await _ensureOnboarded(exercise.languageCode);
-      final packs = ref.read(languagePacksProvider).valueOrNull;
-      final pack = packs?[exercise.languageCode];
+      Map<String, LanguagePack>? loadedPacks;
+      try {
+        loadedPacks = await ref.read(languagePacksProvider.future);
+      } catch (_) {
+        loadedPacks = ref.read(languagePacksProvider).valueOrNull;
+      }
+      final pack = loadedPacks?[exercise.languageCode];
       final textId = await ref
           .read(shareRepositoryProvider)
           .importExercise(exercise, pack: pack);
@@ -160,12 +166,19 @@ class _ShareImportScreenState extends ConsumerState<ShareImportScreen> {
       final router = GoRouter.of(context);
       if (startPractice) {
         final prefs = ref.read(appPreferencesProvider);
+        final fallbackTypes = pack != null
+            ? pack.filterSupportedExercises(prefs.activeExerciseTypeList)
+            : prefs.activeExerciseTypeList;
         final fallback = ExerciseConfig(
-          type: prefs.activeExerciseTypeList.isNotEmpty
-              ? prefs.activeExerciseTypeList.first
+          type: fallbackTypes.isNotEmpty
+              ? fallbackTypes.first
               : ExerciseType.articles,
         );
-        final config = exercise.config?.toExerciseConfig(fallback) ?? fallback;
+        final rawConfig =
+            exercise.config?.toExerciseConfig(fallback) ?? fallback;
+        final config = (pack != null && !pack.supportsExercise(rawConfig.type))
+            ? rawConfig.copyWith(type: fallback.type)
+            : rawConfig;
         router.go('/library');
         router.push('/exercise/$textId', extra: config);
       } else {

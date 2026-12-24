@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/supported_languages.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
@@ -222,9 +223,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   ? packs.values
                   : const <LanguagePack>[];
               if (entries.isEmpty) {
-                return const [
-                  PopupMenuItem(value: 'de', child: Text('Deutsch (DE)')),
-                  PopupMenuItem(value: 'en', child: Text('English (EN)')),
+                return [
+                  for (final langOption in SupportedLanguages.targetLanguages)
+                    PopupMenuItem(
+                      value: langOption.code,
+                      child: Text(langOption.labelWithCode),
+                    ),
                 ];
               }
               return entries

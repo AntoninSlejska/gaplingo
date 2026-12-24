@@ -1,0 +1,123 @@
+{
+  "code": "cs",
+  "nativeName": "Čeština",
+  "englishName": "Czech",
+  "textDirection": "ltr",
+  "quickChars": [
+    "á", "č", "ď", "é", "ě", "í", "ň", "ó", "ř", "š", "ť", "ú", "ů", "ý", "ž",
+    "Á", "Č", "Ď", "É", "Ě", "Í", "Ň", "Ó", "Ř", "Š", "Ť", "Ú", "Ů", "Ý", "Ž"
+  ],
+  "readabilityMetric": "lix",
+  "abbreviations": [
+    "např.", "tj.", "tzv.", "atd.", "aj.", "apod.", "mj.", "cca.", "č.",
+    "str.", "obr.", "prof.", "doc.", "Mgr.", "Ing.", "Bc.", "MUDr.", "JUDr.",
+    "PhDr.", "RNDr.", "Dr.", "p.", "sl.", "sv.", "r.", "př.", "n.", "Kr.",
+    "st.", "mil.", "mld."
+  ],
+  "wordlists": {
+    "articles": [],
+    "prepositions": [
+      "bez", "beze", "během", "blízko", "díky", "dle", "do", "k", "ke", "kolem",
+      "kromě", "ku", "kvůli", "mezi", "mimo", "místo", "na", "nad", "nade",
+      "namísto", "naproti", "navzdory", "nedaleko", "o", "od", "ode", "ohledně",
+      "okolo", "po", "pod", "pode", "podle", "pro", "proti", "před", "přede",
+      "přes", "přese", "při", "s", "se", "skrz", "skrze", "u", "uprostřed",
+      "uvnitř", "v", "ve", "vedle", "vně", "vstříc", "vůči", "z", "za", "ze"
+    ],
+    "conjunctions": [
+      "a", "aby", "ač", "ačkoliv", "ale", "ani", "avšak", "či", "dokud", "i",
+      "jak", "jakmile", "jelikož", "jenže", "jestli", "jestliže", "kdyby",
+      "když", "nebo", "neboli", "neboť", "než", "ovšem", "pokud", "poněvadž",
+      "proto", "protože", "přestože", "přitom", "rovněž", "taktéž", "takže",
+      "tedy", "totiž", "však", "zatímco", "zato", "že"
+    ],
+    "auxiliaries": [
+      "bude", "budeme", "budete", "budeš", "budou", "budu", "by", "bych",
+      "bychom", "byl", "byla", "byli", "bylo", "byly", "bys", "byste", "být",
+      "chce", "chceme", "chcete", "chceš", "chci", "chtějí", "chtěl", "chtěla",
+      "chtěli", "chtělo", "chtěly", "je", "jsem", "jsi", "jsme", "jsou", "jste",
+      "má", "mají", "mám", "máme", "máte", "máš", "měl", "měla", "měli", "mělo",
+      "měly", "mohl", "mohla", "mohli", "mohlo", "mohly", "mohou", "mohu",
+      "musel", "musela", "museli", "muselo", "musely", "musí", "musím",
+      "musíme", "musíte", "musíš", "může", "můžeme", "můžete", "můžeš", "můžou",
+      "můžu", "nebude", "nebudeme", "nebudete", "nebudeš", "nebudou", "nebudu",
+      "nebyl", "nebyla", "nebyli", "nebylo", "nebyly", "nechce", "nechci",
+      "nechtěl", "nechtěla", "nechtěli", "nejsem", "nejsi", "nejsme", "nejsou",
+      "nejste", "nemá", "nemají", "nemám", "nemáme", "nemáte", "nemáš", "neměl",
+      "neměla", "neměli", "nemohl", "nemohla", "nemohli", "nemohou", "nemusí",
+      "nemusím", "nemusíme", "nemusíte", "nemusíš", "nemůže", "nemůžeme",
+      "nemůžete", "nemůžeš", "nemůžou", "nemůžu", "není", "nesměl", "nesměla",
+      "nesměli", "nesmí", "nesmím", "nesmíme", "nesmíte", "nesmíš", "směl",
+      "směla", "směli", "smělo", "směly", "smí", "smím", "smíme", "smíte",
+      "smíš"
+    ]
+  },
+  "confusionGroups": {
+    "prepositions": [
+      ["v", "ve", "na", "do", "u"],
+      ["z", "ze", "od", "ode", "bez", "beze"],
+      ["s", "se", "k", "ke", "pro", "proti"],
+      ["nad", "pod", "před", "za", "mezi", "vedle", "přes"],
+      ["během", "podle", "kvůli", "kromě", "místo", "vůči", "navzdory"]
+    ],
+    "conjunctions": [
+      ["a", "i", "ale", "nebo", "ani", "či", "avšak", "však", "jenže"],
+      ["protože", "jelikož", "poněvadž", "neboť", "přestože", "ačkoliv", "ač", "proto", "takže"],
+      ["že", "aby", "pokud", "jestli", "jestliže", "kdyby", "když"],
+      ["když", "dokud", "než", "jakmile", "zatímco", "jak"],
+      ["tedy", "totiž", "neboli", "zato", "přitom", "ovšem", "rovněž", "taktéž"]
+    ],
+    "auxiliaries": [
+      ["jsem", "jsi", "je", "jsme", "jste", "jsou"],
+      ["nejsem", "nejsi", "není", "nejsme", "nejste", "nejsou"],
+      ["byl", "byla", "bylo", "byli", "byly"],
+      ["nebyl", "nebyla", "nebylo", "nebyli", "nebyly"],
+      ["budu", "budeš", "bude", "budeme", "budete", "budou"],
+      ["nebudu", "nebudeš", "nebude", "nebudeme", "nebudete", "nebudou"],
+      ["by", "bych", "bys", "bychom", "byste"],
+      ["můžu", "můžeš", "může", "můžeme", "můžete", "můžou", "mohu", "mohou"],
+      ["nemůžu", "nemůžeš", "nemůže", "nemůžeme", "nemůžete", "nemůžou", "nemohou"],
+      ["musím", "musíš", "musí", "musíme", "musíte"],
+      ["nemusím", "nemusíš", "nemusí", "nemusíme", "nemusíte"],
+      ["smím", "smíš", "smí", "smíme", "smíte"],
+      ["nesmím", "nesmíš", "nesmí", "nesmíme", "nesmíte"],
+      ["chci", "chceš", "chce", "chceme", "chcete", "chtějí"],
+      ["mám", "máš", "má", "máme", "máte", "mají"],
+      ["nemám", "nemáš", "nemá", "nemáme", "nemáte", "nemají"],
+      ["měl", "měla", "mělo", "měli", "mohl", "mohla", "mohli", "musel", "musela", "museli", "chtěl", "chtěla", "chtěli"]
+    ]
+  },
+  "sources": [
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia (CS)",
+      "description": "Kvalitní encyklopedické články z české Wikipedie (úroveň B2–C1).",
+      "license": "CC BY-SA 4.0",
+      "baseUrl": "https://cs.wikipedia.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Kategorie:Wikipedie:Dobré_články"
+    },
+    {
+      "id": "global_voices",
+      "name": "Global Voices (CS)",
+      "description": "Nezávislé mezinárodní reportáže a zprávy pro úroveň B1–B2.",
+      "license": "CC BY 3.0",
+      "baseUrl": "https://cs.globalvoices.org",
+      "adapterType": "wordpress",
+      "apiPath": "/wp-json/wp/v2/posts"
+    },
+    {
+      "id": "wikisource",
+      "name": "Wikisource (CS)",
+      "description": "Klasické české pohádky a literární texty.",
+      "license": "Public Domain / CC BY-SA",
+      "baseUrl": "https://cs.wikisource.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Kategorie:Pohádky",
+      "allowEmptyPreviewExtract": true,
+      "preferHtmlParse": true
+    }
+  ]
+}

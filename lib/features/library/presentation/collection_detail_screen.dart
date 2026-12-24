@@ -411,8 +411,9 @@ class _CollectionDetailScreenState
     final preferredTypeStr =
         entry.defaultExerciseType ?? collection.defaultExerciseType;
 
-    final activeTypeList =
-        ref.read(appPreferencesProvider).activeExerciseTypeList;
+    final activeTypeList = pack.filterSupportedExercises(
+      ref.read(appPreferencesProvider).activeExerciseTypeList,
+    );
     ExerciseType? selectedType;
     if (preferredTypeStr != null) {
       final preferred = ExerciseType.fromName(preferredTypeStr);

@@ -1567,7 +1567,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialIntroBody =>
-      'GapLingo helps you learn German and English from real texts using interactive exercises and spaced-repetition vocabulary review.';
+      'GapLingo helps you learn English, German, and Czech from real texts using interactive exercises and spaced-repetition vocabulary review.';
 
   @override
   String get tutorialIntroPointRealTexts =>

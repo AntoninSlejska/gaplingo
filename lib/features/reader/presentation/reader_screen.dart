@@ -127,7 +127,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             _currentPartIndex.clamp(0, safeParts.length - 1);
         final activeBody = safeParts[activePartIndex];
         final activeTypes = prefs.activeExerciseTypes;
-        final activeTypeList = prefs.activeExerciseTypeList;
+        final activeTypeList = pack != null
+            ? pack.filterSupportedExercises(prefs.activeExerciseTypeList)
+            : prefs.activeExerciseTypeList;
         final inProgressSession =
             ref.watch(inProgressSessionForTextProvider(entry.id)).valueOrNull;
         final inProgressSnapshot = inProgressSession != null
@@ -138,7 +140,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           _StudyHighlightMode.prepositions,
           _StudyHighlightMode.conjunctions,
           _StudyHighlightMode.auxiliaries,
-        ].where((mode) => activeTypes.contains(_exerciseTypeForHighlight(mode))).toList();
+        ].where((mode) {
+          final type = _exerciseTypeForHighlight(mode);
+          if (type == null || !activeTypes.contains(type)) return false;
+          return pack == null || pack.supportsExercise(type);
+        }).toList();
         final effectiveHighlightMode =
             _highlightMode == _StudyHighlightMode.off ||
                     visibleHighlightModes.contains(_highlightMode)
@@ -296,7 +302,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                                   _exerciseTypeForHighlight(
                                         effectiveHighlightMode,
                                       ) ??
-                                      ExerciseType.articles;
+                                      activeTypeList.first;
                               final matchesSaved = inProgressSession != null &&
                                   inProgressSession.exerciseType == type.name &&
                                   inProgressSnapshot?.partIndex ==

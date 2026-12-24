@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/supported_languages.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/language_pack.dart';
@@ -73,9 +74,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: 8),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'en', label: Text('English')),
-                    ButtonSegment(value: 'de', label: Text('Deutsch')),
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final lang in SupportedLanguages.uiLocales)
+                      ButtonSegment(
+                        value: lang.code,
+                        label: Text(
+                          lang.nativeName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                   selected: {_uiLocale},
                   onSelectionChanged: (values) {
@@ -91,9 +100,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: 8),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'de', label: Text('Deutsch (DE)')),
-                    ButtonSegment(value: 'en', label: Text('English (EN)')),
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final lang in SupportedLanguages.targetLanguages)
+                      ButtonSegment(
+                        value: lang.code,
+                        label: Text(
+                          lang.labelWithCode,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                   selected: {_targetLang},
                   onSelectionChanged: (values) {

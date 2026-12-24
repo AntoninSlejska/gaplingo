@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/supported_languages.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
@@ -173,9 +174,12 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen> {
                       ? packs.values
                       : const <LanguagePack>[];
                   if (entries.isEmpty) {
-                    return const [
-                      PopupMenuItem(value: 'de', child: Text('Deutsch (DE)')),
-                      PopupMenuItem(value: 'en', child: Text('English (EN)')),
+                    return [
+                      for (final lang in SupportedLanguages.targetLanguages)
+                        PopupMenuItem(
+                          value: lang.code,
+                          child: Text(lang.labelWithCode),
+                        ),
                     ];
                   }
                   return entries

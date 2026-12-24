@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
+import 'exercise_config.dart';
+
 enum CefrLevel {
   a1,
   a2,
@@ -149,4 +151,19 @@ class LanguagePack {
 
   List<List<String>> confusionGroupsFor(String key) =>
       confusionGroups[key] ?? const [];
+
+  bool supportsExercise(ExerciseType type) {
+    final key = type.wordlistKey;
+    if (key == null) return true;
+    return wordlistFor(key).isNotEmpty;
+  }
+
+  /// Filters [types] to those supported by this pack.
+  /// Falls back to all pack-supported types so callers never receive an empty
+  /// list (for example, if only `articles` is enabled in Advanced Mode).
+  List<ExerciseType> filterSupportedExercises(Iterable<ExerciseType> types) {
+    final supported = types.where(supportsExercise).toList();
+    if (supported.isNotEmpty) return supported;
+    return ExerciseType.values.where(supportsExercise).toList();
+  }
 }

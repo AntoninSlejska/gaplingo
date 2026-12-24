@@ -104,5 +104,29 @@ Zweiter Absatz über Berlin[12].
       const poem = 'Ruhe ist viel wert,\nsagte das Nilpferd.';
       expect(TextCleaner.stripLeadingMetadata(poem), equals(poem));
     });
+
+    test('strips Czech Wikipedia trailing sections, markers, and sister project nav lines', () {
+      const raw = '''
+Sesterské projekty: Commons, Wikidata
+
+První odstavec s poznámkou[1] a textem[editovat] či [zdroj?].
+
+== Historie ==
+Druhý odstavec o Praze[editovat zdroj].
+
+== Odkazy ==
+=== Reference ===
+1. První zdroj
+''';
+      final cleaned = TextCleaner.cleanMediaWikiPlainText(raw);
+      expect(cleaned, isNot(contains('Sesterské projekty')));
+      expect(cleaned, isNot(contains('[editovat]')));
+      expect(cleaned, isNot(contains('[zdroj?]')));
+      expect(cleaned, isNot(contains('[editovat zdroj]')));
+      expect(cleaned, isNot(contains('Odkazy')));
+      expect(cleaned, isNot(contains('První zdroj')));
+      expect(cleaned, contains('První odstavec s poznámkou a textem či .'));
+      expect(cleaned, contains('Druhý odstavec o Praze.'));
+    });
   });
 }
