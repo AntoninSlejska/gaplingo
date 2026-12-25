@@ -52,17 +52,20 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  Future<void> pumpSettings(
+  Future<SharedPreferences> pumpSettings(
     WidgetTester tester, {
     required bool isPlayStoreBuild,
     required AppReleaseService releaseService,
     List<Uri>? launchedUris,
     VoidCallback? onOpenTutorial,
+    double? initialFontScale,
+    ThemeData? theme,
   }) async {
     SharedPreferences.setMockInitialValues({
       'has_completed_onboarding': true,
       'ui_locale_code': 'en',
       'target_language_code': 'en',
+      'font_scale': ?initialFontScale,
     });
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase(NativeDatabase.memory());
@@ -83,7 +86,7 @@ void main() {
           appReleaseServiceProvider.overrideWithValue(releaseService),
         ],
         child: MaterialApp(
-          theme: AppTheme.dark(),
+          theme: theme ?? AppTheme.dark(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
@@ -98,6 +101,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return prefs;
   }
 
   group('SettingsScreen Play Store compliance', () {
@@ -186,6 +190,103 @@ void main() {
       await tester.pump();
 
       expect(opened, isTrue);
+    });
+  });
+
+  group('SettingsScreen font size preview', () {
+    testWidgets('renders default preview using reading theme styling',
+        (tester) async {
+      final adapter = _CountingHttpClientAdapter();
+      final service = AppReleaseService(dio: Dio()..httpClientAdapter = adapter);
+
+      await pumpSettings(
+        tester,
+        isPlayStoreBuild: true,
+        releaseService: service,
+        theme: AppTheme.sepia(),
+      );
+
+      final previewTextFinder =
+          find.byKey(const Key('settings_font_size_preview_text'));
+      await tester.scrollUntilVisible(previewTextFinder, 200);
+      await tester.ensureVisible(previewTextFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Applies to reading texts and exercises.'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
+      expect(find.text('100%'), findsOneWidget);
+
+      final previewText = tester.widget<Text>(previewTextFinder);
+      expect(previewText.style?.fontSize, closeTo(17.0, 0.01));
+      expect(previewText.style?.color, ReadingThemeExtension.sepia.paperText);
+
+      final previewBox = tester.widget<Container>(
+        find.byKey(const Key('settings_font_size_preview_box')),
+      );
+      final decoration = previewBox.decoration as BoxDecoration;
+      expect(decoration.color, ReadingThemeExtension.sepia.paperBg);
+    });
+
+    testWidgets('updates preview font size live when dragging slider',
+        (tester) async {
+      final adapter = _CountingHttpClientAdapter();
+      final service = AppReleaseService(dio: Dio()..httpClientAdapter = adapter);
+
+      final prefs = await pumpSettings(
+        tester,
+        isPlayStoreBuild: true,
+        releaseService: service,
+      );
+
+      final sliderFinder = find.byKey(const Key('settings_font_size_slider'));
+      final previewTextFinder =
+          find.byKey(const Key('settings_font_size_preview_text'));
+      await tester.scrollUntilVisible(sliderFinder, 200);
+      await tester.ensureVisible(sliderFinder);
+      await tester.pumpAndSettle();
+
+      await tester.drag(sliderFinder, const Offset(400, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('140%'), findsOneWidget);
+      expect(
+        tester.widget<Text>(previewTextFinder).style?.fontSize,
+        closeTo(17 * 1.4, 0.01),
+      );
+      expect(prefs.getDouble('font_scale'), closeTo(1.4, 0.01));
+
+      await tester.drag(sliderFinder, const Offset(-400, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('85%'), findsOneWidget);
+      expect(
+        tester.widget<Text>(previewTextFinder).style?.fontSize,
+        closeTo(17 * 0.85, 0.01),
+      );
+    });
+
+    testWidgets('respects persisted initial font scale', (tester) async {
+      final adapter = _CountingHttpClientAdapter();
+      final service = AppReleaseService(dio: Dio()..httpClientAdapter = adapter);
+
+      await pumpSettings(
+        tester,
+        isPlayStoreBuild: true,
+        releaseService: service,
+        initialFontScale: 1.2,
+      );
+
+      final previewTextFinder =
+          find.byKey(const Key('settings_font_size_preview_text'));
+      await tester.scrollUntilVisible(previewTextFinder, 200);
+      await tester.ensureVisible(previewTextFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.text('120%'), findsOneWidget);
+      expect(
+        tester.widget<Text>(previewTextFinder).style?.fontSize,
+        closeTo(17 * 1.2, 0.01),
+      );
     });
   });
 }

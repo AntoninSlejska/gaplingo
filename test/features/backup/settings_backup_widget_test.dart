@@ -149,6 +149,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Source Code (GitHub)'), 200);
+    await tester.ensureVisible(find.text('Source Code (GitHub)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Source Code (GitHub)'));
     await tester.pump();
 
@@ -156,6 +158,10 @@ void main() {
       find.text('Report a Problem or Suggest an Improvement'),
       200,
     );
+    await tester.ensureVisible(
+      find.text('Report a Problem or Suggest an Improvement'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Report a Problem or Suggest an Improvement'));
     await tester.pump();
 

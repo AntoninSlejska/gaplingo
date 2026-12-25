@@ -173,8 +173,8 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
 
   Future<void> setFontScale(double scale) async {
     final clamped = scale.clamp(0.85, 1.4);
-    await _prefs.setDouble(_kFontScale, clamped);
     state = state.copyWith(fontScale: clamped);
+    await _prefs.setDouble(_kFontScale, clamped);
   }
 
   Future<void> setParagraphsPerPart(int value) async {

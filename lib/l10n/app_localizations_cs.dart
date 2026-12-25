@@ -603,6 +603,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsFontSize => 'Výchozí velikost písma';
 
   @override
+  String get settingsFontSizeDescription =>
+      'Platí pro texty ke čtení a cvičení.';
+
+  @override
+  String get settingsFontSizePreviewLabel => 'Náhled';
+
+  @override
+  String get settingsFontSizePreviewText =>
+      'Každodenní čtení krátkých textů pomáhá přirozeně si osvojit novou slovní zásobu v kontextu.';
+
+  @override
   String get settingsLanguagePacks => 'Nainstalované jazykové balíčky';
 
   @override

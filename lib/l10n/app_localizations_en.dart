@@ -581,6 +581,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontSize => 'Default Font Size';
 
   @override
+  String get settingsFontSizeDescription =>
+      'Applies to reading texts and exercises.';
+
+  @override
+  String get settingsFontSizePreviewLabel => 'Preview';
+
+  @override
+  String get settingsFontSizePreviewText =>
+      'Reading short texts every day helps new vocabulary feel natural in context.';
+
+  @override
   String get settingsLanguagePacks => 'Installed Language Packs';
 
   @override
