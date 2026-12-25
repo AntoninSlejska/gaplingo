@@ -1818,4 +1818,42 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get progressDiscardConfirm => 'Verwerfen';
+
+  @override
+  String exerciseInsufficientItemsPart(String exercise) {
+    return 'In diesem Teil gibt es nicht genügend passende Wörter für $exercise.';
+  }
+
+  @override
+  String exerciseInsufficientItemsText(String exercise) {
+    return 'In diesem Text gibt es nicht genügend passende Wörter für $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreParagraphsPart(String exercise) {
+    return 'Dieser Teil benötigt mindestens 2 Absätze für $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreParagraphsText(String exercise) {
+    return 'Dieser Text benötigt mindestens 2 Absätze für $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreSentencesPart(String exercise) {
+    return 'Dieser Teil benötigt mindestens 2 Sätze für $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreSentencesText(String exercise) {
+    return 'Dieser Text benötigt mindestens 2 Sätze für $exercise.';
+  }
+
+  @override
+  String get exerciseInsufficientContinuePartHint =>
+      'Du kannst diesen Teil unten weiterlesen und andere Teile des Textes üben.';
+
+  @override
+  String get exerciseInsufficientContinueTextHint =>
+      'Du kannst den Text unten weiterlesen oder eine andere Übung ausprobieren.';
 }

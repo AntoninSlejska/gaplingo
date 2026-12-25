@@ -868,5 +868,43 @@
   "progressDiscardSession": "Discard session",
   "progressDiscardSessionTitle": "Discard unfinished exercise?",
   "progressDiscardSessionBody": "Your saved progress for this session will be removed.",
-  "progressDiscardConfirm": "Discard"
+  "progressDiscardConfirm": "Discard",
+  "exerciseInsufficientItemsPart": "Not enough matching items in this part for {exercise}.",
+  "@exerciseInsufficientItemsPart": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "exerciseInsufficientItemsText": "Not enough matching items in this text for {exercise}.",
+  "@exerciseInsufficientItemsText": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "exerciseNeedsMoreParagraphsPart": "This part needs at least 2 paragraphs for {exercise}.",
+  "@exerciseNeedsMoreParagraphsPart": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "exerciseNeedsMoreParagraphsText": "This text needs at least 2 paragraphs for {exercise}.",
+  "@exerciseNeedsMoreParagraphsText": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "exerciseNeedsMoreSentencesPart": "This part needs at least 2 sentences for {exercise}.",
+  "@exerciseNeedsMoreSentencesPart": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "exerciseNeedsMoreSentencesText": "This text needs at least 2 sentences for {exercise}.",
+  "@exerciseNeedsMoreSentencesText": {
+    "placeholders": {
+      "exercise": { "type": "String" }
+    }
+  },
+  "exerciseInsufficientContinuePartHint": "You can continue reading this part below and practice other parts of the text.",
+  "exerciseInsufficientContinueTextHint": "You can continue reading the text below or try a different exercise."
 }

@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/part_navigation_bar.dart';
 import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
@@ -18,6 +19,7 @@ import '../../../domain/nlp/text_chunker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../dictionary/presentation/interactive_reader_text.dart';
 import '../../dictionary/presentation/wiktionary_definition_sheet.dart';
+import '../../library/presentation/exercise_settings_sheet.dart';
 import 'cloze_exercise_view.dart';
 import 'paragraph_order_view.dart';
 import 'sentence_order_view.dart';
@@ -60,6 +62,7 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
     with WidgetsBindingObserver {
   TextEntry? _textEntry;
   LanguagePack? _pack;
+  ChapterNavigationContext? _chapterNav;
   ExercisePayload? _payload;
   late ExerciseConfig _activeConfig;
   ExerciseProgressSnapshot? _initialProgress;
@@ -69,6 +72,7 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
   int _partIndex = 0;
   int _partCount = 1;
   String? _error;
+  bool _insufficientItems = false;
   bool _loading = true;
   bool _showOriginal = false;
   bool _originalViewed = false;
@@ -76,6 +80,7 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
   bool _hasInteracted = false;
   int _progressDone = 0;
   int _baseElapsedSeconds = 0;
+  int _loadGeneration = 0;
   Future<void> _pendingSave = Future<void>.value();
 
   final Stopwatch _stopwatch = Stopwatch();
@@ -172,11 +177,26 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
     unawaited(_enqueueSaveInProgress());
   }
 
-  Future<void> _loadExercise() async {
+  Future<void> _loadExercise({int? partIndexOverride}) async {
+    final loadGen = ++_loadGeneration;
+    _ticker?.cancel();
+    _ticker = null;
+    _stopwatch.stop();
+    _stopwatch.reset();
+
+    if (partIndexOverride != null) {
+      setState(() {
+        _loading = true;
+        _error = null;
+        _insufficientItems = false;
+      });
+    }
+
     try {
       final db = ref.read(appDatabaseProvider);
       final entry = await db.getTextById(widget.textId);
       final packs = await ref.read(languagePacksProvider.future);
+      if (!mounted || loadGen != _loadGeneration) return;
       if (entry == null) {
         setState(() {
           _error = 'Text not found';
@@ -196,6 +216,11 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
       final collection = entry.collectionId != null
           ? await db.getCollectionById(entry.collectionId!)
           : null;
+      final chapterNav = entry.collectionId != null
+          ? await db.getChapterNavigationForText(entry.id)
+          : null;
+      if (!mounted || loadGen != _loadGeneration) return;
+
       final paragraphsPerPart = entry.defaultParagraphsPerPart ??
           collection?.defaultParagraphsPerPart ??
           ref.read(appPreferencesProvider).paragraphsPerPart;
@@ -204,29 +229,33 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
         paragraphsPerPart: paragraphsPerPart,
       );
       final safeParts = parts.isEmpty ? [entry.body] : parts;
-      final requestedPartIdx =
-          widget.config.partIndex.clamp(0, safeParts.length - 1);
+      final requestedPartIdx = (partIndexOverride ?? widget.config.partIndex)
+          .clamp(0, safeParts.length - 1);
+      final baseConfig = partIndexOverride != null
+          ? _activeConfig.copyWith(partIndex: requestedPartIdx)
+          : widget.config;
 
       TestSession? resumable;
-      if (widget.resumeSessionId != null) {
+      if (partIndexOverride == null && widget.resumeSessionId != null) {
         final byId = await db.getSessionById(widget.resumeSessionId!);
         if (byId != null &&
             byId.textId == widget.textId &&
             byId.status == AppDatabase.sessionStatusInProgress) {
           resumable = byId;
         }
-      } else if (!widget.forceNew) {
+      } else if (!widget.forceNew || partIndexOverride != null) {
         resumable = await db.getLatestInProgressSessionForText(
           widget.textId,
           partIndex: requestedPartIdx,
-          exerciseType: widget.config.type.name,
-          inputMode: widget.config.effectiveInputMode.name,
-          density: widget.config.density.name,
+          exerciseType: baseConfig.type.name,
+          inputMode: baseConfig.effectiveInputMode.name,
+          density: baseConfig.density.name,
         );
       }
+      if (!mounted || loadGen != _loadGeneration) return;
 
       ExercisePayload? payload;
-      ExerciseConfig activeConfig = widget.config;
+      ExerciseConfig activeConfig = baseConfig;
       ExerciseProgressSnapshot? initialProgress;
       int partIdx = requestedPartIdx;
       int? sessionId;
@@ -254,31 +283,42 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
       }
 
       final partBody = safeParts[partIdx];
-      payload ??= ExerciseGenerator.generate(
-        text: partBody,
-        pack: pack,
-        config: activeConfig,
-      );
-
-      _stopwatch.start();
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted) {
-          setState(
-            () => _elapsedSeconds =
-                _baseElapsedSeconds + _stopwatch.elapsed.inSeconds,
+      var insufficientItems = false;
+      if (payload == null) {
+        try {
+          payload = ExerciseGenerator.generate(
+            text: partBody,
+            pack: pack,
+            config: activeConfig,
           );
+        } on ExerciseGenerationException {
+          insufficientItems = true;
         }
-      });
+      }
 
-      if (!mounted) return;
+      if (!insufficientItems && payload != null) {
+        _stopwatch.start();
+        _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted) {
+            setState(
+              () => _elapsedSeconds =
+                  _baseElapsedSeconds + _stopwatch.elapsed.inSeconds,
+            );
+          }
+        });
+      }
+
+      if (!mounted || loadGen != _loadGeneration) return;
       setState(() {
         _textEntry = entry;
         _pack = pack;
+        _chapterNav = chapterNav;
         _payload = payload;
         _activeConfig = activeConfig;
         _initialProgress = initialProgress;
         _latestProgress = initialProgress;
         _sessionId = sessionId;
+        _showOriginal = false;
         _originalViewed = originalViewed;
         _baseElapsedSeconds = baseElapsed;
         _elapsedSeconds = baseElapsed;
@@ -287,15 +327,22 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
         _partBody = partBody;
         _partIndex = partIdx;
         _partCount = safeParts.length;
+        _insufficientItems = insufficientItems;
+        _error = null;
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || loadGen != _loadGeneration) return;
       setState(() {
         _error = e.toString();
         _loading = false;
       });
     }
+  }
+
+  void _switchToPart(int targetPartIndex) {
+    if (targetPartIndex < 0 || targetPartIndex >= _partCount) return;
+    unawaited(_loadExercise(partIndexOverride: targetPartIndex));
   }
 
   Future<void> _handleComplete(ExerciseSubmission submission) async {
@@ -366,11 +413,43 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
   }
 
   void _exitExercise() {
-    if (context.canPop()) {
-      context.pop();
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/library');
+      }
     } else {
-      context.go('/library');
+      Navigator.maybePop(context);
     }
+  }
+
+  void _openInReader() {
+    final entry = _textEntry;
+    if (entry == null) return;
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.pushReplacement('/reader/${entry.id}?part=$_partIndex');
+    } else {
+      Navigator.maybePop(context);
+    }
+  }
+
+  String _insufficientWarningTitle(AppLocalizations l10n) {
+    final label = exerciseTypeLabel(l10n, _activeConfig.type);
+    final isMultiPart = _partCount > 1;
+    return switch (_activeConfig.type) {
+      ExerciseType.paragraphOrder => isMultiPart
+          ? l10n.exerciseNeedsMoreParagraphsPart(label)
+          : l10n.exerciseNeedsMoreParagraphsText(label),
+      ExerciseType.sentenceOrder => isMultiPart
+          ? l10n.exerciseNeedsMoreSentencesPart(label)
+          : l10n.exerciseNeedsMoreSentencesText(label),
+      _ => isMultiPart
+          ? l10n.exerciseInsufficientItemsPart(label)
+          : l10n.exerciseInsufficientItemsText(label),
+    };
   }
 
   String _formatDuration(int seconds) {
@@ -400,6 +479,228 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
 
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_insufficientItems && _textEntry != null && _pack != null) {
+      final entry = _textEntry!;
+      final isMultiPart = _partCount > 1;
+      final hasNextPart = _partIndex + 1 < _partCount;
+      final nextChapter = _chapterNav?.next;
+      final partSuffix = isMultiPart
+          ? ' · ${l10n.partIndicator(_partIndex + 1, _partCount)}'
+          : '';
+      return Scaffold(
+        backgroundColor: readingTheme.paperBg,
+        appBar: AppBar(
+          backgroundColor: readingTheme.paperBg,
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: _exitExercise,
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                entry.title,
+                style: Theme.of(context).textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                '${exerciseTypeLabel(l10n, _activeConfig.type)}$partSuffix',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: readingTheme.paperMuted,
+                    ),
+              ),
+            ],
+          ),
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: readingTheme.hintBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: readingTheme.hintFg.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: readingTheme.hintFg,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _insufficientWarningTitle(l10n),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: readingTheme.hintFg,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                isMultiPart
+                                    ? l10n.exerciseInsufficientContinuePartHint
+                                    : l10n.exerciseInsufficientContinueTextHint,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: readingTheme.hintFg,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isMultiPart) ...[
+                    const SizedBox(height: 14),
+                    PartNavigationBar(
+                      currentPartIndex: _partIndex,
+                      totalParts: _partCount,
+                      label: l10n.partIndicator(_partIndex + 1, _partCount),
+                      onSelectPart: _switchToPart,
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.touch_app_outlined,
+                        size: 15,
+                        color: readingTheme.paperMuted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.readerTapWordHint,
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: readingTheme.paperMuted,
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  InteractiveReaderText(
+                    body: _partBody,
+                    baseStyle: TextStyle(
+                      fontSize: 17 * fontScale,
+                      height: 1.65,
+                      color: readingTheme.paperText,
+                    ),
+                    onWordTap: _lookupWord,
+                  ),
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  SourceAttributionFooter(
+                    sourceName: entry.sourceName,
+                    license: entry.license,
+                    sourceUrl: entry.sourceUrl,
+                  ),
+                ],
+              ),
+            ),
+            Material(
+              elevation: 4,
+              color: Theme.of(context).colorScheme.surface,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (hasNextPart) ...[
+                        FilledButton.icon(
+                          onPressed: () => _switchToPart(_partIndex + 1),
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                          label: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              l10n.resultsContinuePart(
+                                _partIndex + 2,
+                                _partCount,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _openInReader,
+                          icon: const Icon(Icons.menu_book_outlined),
+                          label: Text(l10n.resultsTryAnother),
+                        ),
+                      ] else if (nextChapter != null) ...[
+                        FilledButton.icon(
+                          onPressed: () {
+                            final router = GoRouter.maybeOf(context);
+                            if (router == null) {
+                              Navigator.maybePop(context);
+                              return;
+                            }
+                            if (nextChapter.isDownloaded) {
+                              router.pushReplacement(
+                                '/reader/${nextChapter.textEntry!.id}',
+                              );
+                            } else {
+                              router.pushReplacement(
+                                '/collection/${_chapterNav!.collection.id}',
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.skip_next_rounded),
+                          label: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              l10n.collectionNextChapter(
+                                nextChapter.chapter.title,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _openInReader,
+                          icon: const Icon(Icons.menu_book_outlined),
+                          label: Text(l10n.resultsTryAnother),
+                        ),
+                      ] else
+                        FilledButton.icon(
+                          onPressed: _openInReader,
+                          icon: const Icon(Icons.menu_book_outlined),
+                          label: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(l10n.resultsTryAnother),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
     }
     if (_error != null ||
         _payload == null ||
@@ -516,6 +817,9 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
                   Expanded(
                     child: switch (_payload!) {
                       final ClozeExercise cloze => ClozeExerciseView(
+                          key: ValueKey(
+                            'exercise-$_partIndex-${_activeConfig.type.name}-$_loadGeneration',
+                          ),
                           exercise: cloze,
                           pack: _pack!,
                           config: _activeConfig,
@@ -533,6 +837,9 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
                           onComplete: _handleComplete,
                         ),
                       final ParagraphOrderExercise para => ParagraphOrderView(
+                          key: ValueKey(
+                            'exercise-$_partIndex-${_activeConfig.type.name}-$_loadGeneration',
+                          ),
                           exercise: para,
                           fontScale: fontScale,
                           initialProgress:
@@ -550,6 +857,9 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
                           onComplete: _handleComplete,
                         ),
                       final SentenceOrderExercise sent => SentenceOrderView(
+                          key: ValueKey(
+                            'exercise-$_partIndex-${_activeConfig.type.name}-$_loadGeneration',
+                          ),
                           exercise: sent,
                           fontScale: fontScale,
                           initialProgress:
@@ -567,6 +877,9 @@ class _ExerciseRunnerScreenState extends ConsumerState<ExerciseRunnerScreen>
                           onComplete: _handleComplete,
                         ),
                       final WordOrderExercise words => WordOrderView(
+                          key: ValueKey(
+                            'exercise-$_partIndex-${_activeConfig.type.name}-$_loadGeneration',
+                          ),
                           exercise: words,
                           fontScale: fontScale,
                           initialProgress:

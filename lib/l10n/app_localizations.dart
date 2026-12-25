@@ -3236,6 +3236,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get progressDiscardConfirm;
+
+  /// No description provided for @exerciseInsufficientItemsPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough matching items in this part for {exercise}.'**
+  String exerciseInsufficientItemsPart(String exercise);
+
+  /// No description provided for @exerciseInsufficientItemsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough matching items in this text for {exercise}.'**
+  String exerciseInsufficientItemsText(String exercise);
+
+  /// No description provided for @exerciseNeedsMoreParagraphsPart.
+  ///
+  /// In en, this message translates to:
+  /// **'This part needs at least 2 paragraphs for {exercise}.'**
+  String exerciseNeedsMoreParagraphsPart(String exercise);
+
+  /// No description provided for @exerciseNeedsMoreParagraphsText.
+  ///
+  /// In en, this message translates to:
+  /// **'This text needs at least 2 paragraphs for {exercise}.'**
+  String exerciseNeedsMoreParagraphsText(String exercise);
+
+  /// No description provided for @exerciseNeedsMoreSentencesPart.
+  ///
+  /// In en, this message translates to:
+  /// **'This part needs at least 2 sentences for {exercise}.'**
+  String exerciseNeedsMoreSentencesPart(String exercise);
+
+  /// No description provided for @exerciseNeedsMoreSentencesText.
+  ///
+  /// In en, this message translates to:
+  /// **'This text needs at least 2 sentences for {exercise}.'**
+  String exerciseNeedsMoreSentencesText(String exercise);
+
+  /// No description provided for @exerciseInsufficientContinuePartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue reading this part below and practice other parts of the text.'**
+  String get exerciseInsufficientContinuePartHint;
+
+  /// No description provided for @exerciseInsufficientContinueTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue reading the text below or try a different exercise.'**
+  String get exerciseInsufficientContinueTextHint;
 }
 
 class _AppLocalizationsDelegate
