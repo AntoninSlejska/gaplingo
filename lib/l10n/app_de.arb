@@ -533,5 +533,13 @@
   "progressDiscardSession": "Sitzung verwerfen",
   "progressDiscardSessionTitle": "Unvollständige Übung verwerfen?",
   "progressDiscardSessionBody": "Dein gespeicherter Fortschritt für diese Sitzung wird entfernt.",
-  "progressDiscardConfirm": "Verwerfen"
+  "progressDiscardConfirm": "Verwerfen",
+  "exerciseInsufficientItemsPart": "In diesem Teil gibt es nicht genügend passende Wörter für {exercise}.",
+  "exerciseInsufficientItemsText": "In diesem Text gibt es nicht genügend passende Wörter für {exercise}.",
+  "exerciseNeedsMoreParagraphsPart": "Dieser Teil benötigt mindestens 2 Absätze für {exercise}.",
+  "exerciseNeedsMoreParagraphsText": "Dieser Text benötigt mindestens 2 Absätze für {exercise}.",
+  "exerciseNeedsMoreSentencesPart": "Dieser Teil benötigt mindestens 2 Sätze für {exercise}.",
+  "exerciseNeedsMoreSentencesText": "Dieser Text benötigt mindestens 2 Sätze für {exercise}.",
+  "exerciseInsufficientContinuePartHint": "Du kannst diesen Teil unten weiterlesen und andere Teile des Textes üben.",
+  "exerciseInsufficientContinueTextHint": "Du kannst den Text unten weiterlesen oder eine andere Übung ausprobieren."
 }

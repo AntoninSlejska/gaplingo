@@ -1880,4 +1880,42 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get progressDiscardConfirm => 'Zahodit';
+
+  @override
+  String exerciseInsufficientItemsPart(String exercise) {
+    return 'V této části není dostatek vhodných položek pro cvičení $exercise.';
+  }
+
+  @override
+  String exerciseInsufficientItemsText(String exercise) {
+    return 'V tomto textu není dostatek vhodných položek pro cvičení $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreParagraphsPart(String exercise) {
+    return 'Tato část potřebuje alespoň 2 odstavce pro cvičení $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreParagraphsText(String exercise) {
+    return 'Tento text potřebuje alespoň 2 odstavce pro cvičení $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreSentencesPart(String exercise) {
+    return 'Tato část potřebuje alespoň 2 věty pro cvičení $exercise.';
+  }
+
+  @override
+  String exerciseNeedsMoreSentencesText(String exercise) {
+    return 'Tento text potřebuje alespoň 2 věty pro cvičení $exercise.';
+  }
+
+  @override
+  String get exerciseInsufficientContinuePartHint =>
+      'Tuto část si můžete přečíst níže a procvičit ostatní části textu.';
+
+  @override
+  String get exerciseInsufficientContinueTextHint =>
+      'Text si můžete přečíst níže nebo vyzkoušet jiné cvičení.';
 }

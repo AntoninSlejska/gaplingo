@@ -533,5 +533,13 @@
   "progressDiscardSession": "Zahodit relaci",
   "progressDiscardSessionTitle": "Zahodit nedokončené cvičení?",
   "progressDiscardSessionBody": "Uložený postup pro tuto relaci bude odstraněn.",
-  "progressDiscardConfirm": "Zahodit"
+  "progressDiscardConfirm": "Zahodit",
+  "exerciseInsufficientItemsPart": "V této části není dostatek vhodných položek pro cvičení {exercise}.",
+  "exerciseInsufficientItemsText": "V tomto textu není dostatek vhodných položek pro cvičení {exercise}.",
+  "exerciseNeedsMoreParagraphsPart": "Tato část potřebuje alespoň 2 odstavce pro cvičení {exercise}.",
+  "exerciseNeedsMoreParagraphsText": "Tento text potřebuje alespoň 2 odstavce pro cvičení {exercise}.",
+  "exerciseNeedsMoreSentencesPart": "Tato část potřebuje alespoň 2 věty pro cvičení {exercise}.",
+  "exerciseNeedsMoreSentencesText": "Tento text potřebuje alespoň 2 věty pro cvičení {exercise}.",
+  "exerciseInsufficientContinuePartHint": "Tuto část si můžete přečíst níže a procvičit ostatní části textu.",
+  "exerciseInsufficientContinueTextHint": "Text si můžete přečíst níže nebo vyzkoušet jiné cvičení."
 }
