@@ -682,6 +682,12 @@ abstract class AppLocalizations {
   /// **'Hint'**
   String get exerciseHint;
 
+  /// No description provided for @exerciseReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal'**
+  String get exerciseReveal;
+
   /// No description provided for @exerciseCheck.
   ///
   /// In en, this message translates to:

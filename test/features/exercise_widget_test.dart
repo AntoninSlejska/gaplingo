@@ -98,15 +98,20 @@ void main() {
     await tester.tap(find.text('Start Exercise'));
     await tester.pumpAndSettle();
 
-    // Use Hint repeatedly to solve every blank and reach Finish
-    for (var i = 0; i < 12; i++) {
+    // Use Hint then Reveal repeatedly to solve every blank and reach Finish
+    for (var i = 0; i < 24; i++) {
       final finishFinder = find.text('Finish');
       if (finishFinder.evaluate().isNotEmpty) {
         await tester.tap(finishFinder);
         await tester.pumpAndSettle();
         break;
       }
-      await tester.tap(find.text('Hint'));
+      final revealFinder = find.text('Reveal');
+      if (revealFinder.evaluate().isNotEmpty) {
+        await tester.tap(revealFinder);
+      } else {
+        await tester.tap(find.text('Hint'));
+      }
       await tester.pumpAndSettle();
     }
 
@@ -308,14 +313,19 @@ void main() {
     // AppBar shows Part 1 of 3
     expect(find.textContaining('Part 1 of 3'), findsOneWidget);
 
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 16; i++) {
       final finishFinder = find.text('Finish');
       if (finishFinder.evaluate().isNotEmpty) {
         await tester.tap(finishFinder);
         await tester.pumpAndSettle();
         break;
       }
-      await tester.tap(find.text('Hint'));
+      final revealFinder = find.text('Reveal');
+      if (revealFinder.evaluate().isNotEmpty) {
+        await tester.tap(revealFinder);
+      } else {
+        await tester.tap(find.text('Hint'));
+      }
       await tester.pumpAndSettle();
     }
 

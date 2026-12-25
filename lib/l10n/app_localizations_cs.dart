@@ -342,6 +342,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get exerciseHint => 'Nápověda';
 
   @override
+  String get exerciseReveal => 'Odhalit';
+
+  @override
   String get exerciseCheck => 'Zkontrolovat';
 
   @override

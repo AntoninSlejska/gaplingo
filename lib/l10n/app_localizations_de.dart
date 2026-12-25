@@ -327,6 +327,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exerciseHint => 'Hinweis';
 
   @override
+  String get exerciseReveal => 'Aufdecken';
+
+  @override
   String get exerciseCheck => 'Prüfen';
 
   @override

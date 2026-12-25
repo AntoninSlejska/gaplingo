@@ -141,6 +141,7 @@
   "exerciseShowOriginal": "Original",
   "exerciseShowTest": "Exercise",
   "exerciseHint": "Hint",
+  "exerciseReveal": "Reveal",
   "exerciseCheck": "Check",
   "exerciseFinish": "Finish",
   "exerciseNext": "Next",
