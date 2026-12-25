@@ -1,0 +1,781 @@
+Language,Locale,App name,Short description,Full description
+English (United States),en-US,GapLingo,"Learn English, German, and Czech offline with interactive gap-fill exercises.","GapLingo is an offline-first language-learning app that turns open-licensed texts into interactive reading and grammar exercises.
+
+Practice English, German, and Czech (with an English, German, or Czech app interface) using built-in texts from A1 to C2, or bring your own reading material.
+
+What you can do:
+- Read and practice offline with starter texts organized by CEFR level (A1 to C2).
+- Discover free articles and multi-chapter books from Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, and Global Voices.
+- Paste your own text, import from a URL, or edit saved texts anytime.
+- Organize books and articles in Collections, download chapters individually or all at once, and set default exercise preferences per collection or chapter.
+- Tap any word while reading or practicing to look up its Wiktionary definition and follow linked words to keep exploring.
+- Train with five exercise types: Articles, Prepositions, Missing Words, Paragraph Order, and Sentence Word Order, with Multiple Choice, Word Bank, Type-in, and Hints.
+- Customize reading comfort with Light, Sepia, and Dark themes, adjustable font sizes, and automatic splitting of long texts into parts.
+- Track your accuracy and streak in Progress, and back up or restore your library and progress with a local JSON file.
+- Share exercises and collections via link.
+
+Privacy:
+GapLingo requires no account, contains no ads, and uses no analytics or tracking SDKs. Your library, progress, and settings stay on your device. Network requests only run when you choose to fetch articles, dictionary definitions, audio pronunciations, or shared items.
+
+Open source:
+GapLingo is released under the MIT License. Bundled and fetched texts remain under their respective open licenses."
+German (Germany),de-DE,GapLingo,"Englisch, Deutsch und Tschechisch offline mit Lückentext-Übungen lernen.","GapLingo ist eine Offline-first-App zum Sprachenlernen, die frei lizenzierte Texte in interaktive Lese- und Grammatikübungen verwandelt.
+
+Übe Englisch, Deutsch und Tschechisch (mit englischer, deutscher oder tschechischer App-Oberfläche) mit integrierten Texten von A1 bis C2 oder nutze deine eigenen Lesetexte.
+
+Funktionen:
+- Offline lesen und üben mit Startertexten nach GER-Niveau (A1 bis C2).
+- Kostenlose Artikel und mehrteilige Bücher aus Wikipedia, Simple English Wikipedia, Klexikon, Wikisource und Global Voices entdecken und speichern.
+- Eigene Texte einfügen, per URL abrufen und gespeicherte Texte jederzeit bearbeiten.
+- Bücher und Artikel in Sammlungen organisieren, Kapitel einzeln oder komplett herunterladen und Standard-Übungseinstellungen pro Sammlung oder Kapitel festlegen.
+- Beim Lesen oder Üben auf jedes Wort tippen, um die Wiktionary-Definition anzuzeigen und verlinkte Begriffe weiterzuverfolgen.
+- Mit fünf Übungstypen trainieren: Artikel, Präpositionen, Lückenwörter, Absatzreihenfolge und Satzreihenfolge – mit Multiple Choice, Wortbank, Eingabefeld und Hinweisen.
+- Angenehm lesen mit hellem, Sepia- und dunklem Design, einstellbarer Schriftgröße und automatischer Aufteilung langer Texte in Abschnitte.
+- Genauigkeit und Lernserie im Fortschritt verfolgen sowie Bibliothek und Fortschritt lokal als JSON-Datei sichern oder wiederherstellen.
+- Übungen und Sammlungen per Link teilen.
+
+Datenschutz:
+GapLingo benötigt kein Konto, enthält keine Werbung und nutzt keine Analyse- oder Tracking-SDKs. Deine Texte, Fortschritte und Einstellungen bleiben auf deinem Gerät. Netzwerkabrufe finden nur statt, wenn du aktiv Artikel, Wörterbuchdefinitionen, Aussprache-Audio oder geteilte Inhalte abrufst.
+
+Open Source:
+GapLingo steht unter der MIT-Lizenz. Integrierte und abgerufene Texte unterliegen ihren jeweiligen freien Lizenzen."
+Czech (Czechia),cs-CZ,GapLingo,"Učte se angličtinu, němčinu a češtinu offline pomocí doplňovacích cvičení.","GapLingo je offline aplikace pro učení cizích jazyků, která mění volně licencované texty na interaktivní cvičení ze čtení a gramatiky.
+
+Procvičujte angličtinu, němčinu a češtinu (s anglickým, německým nebo českým rozhraním aplikace) pomocí vestavěných textů od A1 po C2, nebo si přidejte vlastní čtecí materiály.
+
+Co aplikace umí:
+- Čtěte a cvičte offline se startovními texty podle úrovně SERR (A1 až C2).
+- Objevujte a ukládejte volně dostupné články a vícekapitolové knihy z Wikipedie, Simple English Wikipedia, Klexikonu, Wikizdrojů a Global Voices.
+- Vkládejte vlastní texty, importujte obsah z URL adresy a uložené texty kdykoli upravujte.
+- Uspořádejte knihy a články do sbírek, stahujte kapitoly jednotlivě nebo všechny najednou a nastavte výchozí volby cvičení pro celou sbírku i jednotlivé kapitoly.
+- Při čtení nebo cvičení klepněte na libovolné slovo a zobrazte jeho definici z Wikislovníku (Wiktionary) včetně odkazů na související slova.
+- Trénujte pět typů cvičení: členy, předložky, doplňování slov, pořadí odstavců a pořadí slov ve větě – s možností výběru z odpovědí, banky slov, vlastního psaní i nápověd.
+- Přizpůsobte si čtení pomocí světlého, sépiového a tmavého motivu, nastavitelné velikosti písma a automatického dělení dlouhých textů na části.
+- Sledujte přesnost a denní sérii v sekci Pokrok a zálohujte nebo obnovujte knihovnu i pokrok pomocí lokálního souboru JSON.
+- Sdílejte cvičení a sbírky pomocí odkazu.
+
+Soukromí:
+GapLingo nevyžaduje účet, neobsahuje reklamy a nepoužívá žádné analytické ani sledovací SDK. Vaše knihovna, pokrok i nastavení zůstávají uloženy v zařízení. Síťové požadavky probíhají jen tehdy, když se rozhodnete stáhnout články, slovníkové definice, výslovnost nebo sdílený obsah.
+
+Open source:
+GapLingo je vydáno pod licencí MIT. Vestavěné i stažené texty se řídí svými příslušnými otevřenými licencemi."
+Spanish (Spain),es-ES,GapLingo,"Aprende inglés, alemán y checo sin conexión con ejercicios interactivos.","GapLingo es una aplicación de aprendizaje de idiomas pensada para funcionar sin conexión que convierte textos con licencia abierta en ejercicios interactivos de lectura y gramática.
+
+Practica inglés, alemán y checo (con la interfaz en inglés, alemán o checo) usando textos integrados del nivel A1 al C2, o añade tus propios materiales de lectura.
+
+Qué puedes hacer:
+- Leer y practicar sin conexión con textos iniciales organizados por nivel del MCER (A1 a C2).
+- Descubrir artículos gratuitos y libros de varios capítulos en Wikipedia, Simple English Wikipedia, Klexikon, Wikisource y Global Voices.
+- Pegar tu propio texto, importar contenido desde una URL o editar los textos guardados en cualquier momento.
+- Organizar libros y artículos en colecciones, descargar capítulos uno a uno o todos a la vez, y definir preferencias predeterminadas de ejercicio por colección o capítulo.
+- Tocar cualquier palabra al leer o practicar para consultar su definición en Wiktionary y seguir palabras enlazadas para continuar explorando.
+- Practicar con cinco tipos de ejercicios: artículos, preposiciones, palabras faltantes, orden de párrafos y orden de palabras en la oración, con opción múltiple, banco de palabras, escritura y pistas.
+- Ajustar la comodidad de lectura con los temas claro, sepia y oscuro, tamaño de letra regulable y división automática de textos largos en partes.
+- Seguir tu precisión y racha en Progreso, y hacer copias de seguridad o restaurar tu biblioteca y tu progreso con un archivo JSON local.
+- Compartir ejercicios y colecciones mediante un enlace.
+
+Privacidad:
+GapLingo no requiere cuenta, no contiene anuncios y no usa SDK de análisis ni de seguimiento. Tu biblioteca, progreso y ajustes permanecen en tu dispositivo. Las solicitudes de red solo se ejecutan cuando decides descargar artículos, definiciones de diccionario, audio de pronunciación o elementos compartidos.
+
+Código abierto:
+GapLingo se publica bajo la licencia MIT. Los textos incluidos y descargados mantienen sus respectivas licencias abiertas."
+Spanish (Latin America),es-419,GapLingo,"Aprende inglés, alemán y checo sin conexión con ejercicios interactivos.","GapLingo es una app para aprender idiomas sin conexión que convierte textos de licencia abierta en ejercicios interactivos de lectura y gramática.
+
+Practica inglés, alemán y checo (con interfaz en inglés, alemán o checo) usando textos integrados de A1 a C2, o agrega tu propio material de lectura.
+
+Qué puedes hacer:
+- Leer y practicar sin conexión con textos iniciales organizados por nivel del MCER (A1 a C2).
+- Descubrir artículos gratuitos y libros de varios capítulos en Wikipedia, Simple English Wikipedia, Klexikon, Wikisource y Global Voices.
+- Pegar tu propio texto, importar desde una URL o editar textos guardados en cualquier momento.
+- Organizar libros y artículos en colecciones, descargar capítulos uno por uno o todos juntos, y configurar opciones predeterminadas de ejercicio por colección o capítulo.
+- Tocar cualquier palabra al leer o practicar para ver su definición en Wiktionary y abrir palabras relacionadas para seguir explorando.
+- Entrenar con cinco tipos de ejercicios: artículos, preposiciones, palabras faltantes, orden de párrafos y orden de palabras en la oración, con opción múltiple, banco de palabras, escritura y pistas.
+- Personalizar la lectura con los temas claro, sepia y oscuro, tamaño de letra ajustable y división automática de textos largos en partes.
+- Seguir tu precisión y racha en Progreso, y respaldar o restaurar tu biblioteca y tu avance con un archivo JSON local.
+- Compartir ejercicios y colecciones mediante un enlace.
+
+Privacidad:
+GapLingo no requiere cuenta, no muestra anuncios y no usa SDK de análisis ni rastreo. Tu biblioteca, progreso y configuración permanecen en tu dispositivo. Las solicitudes de red solo se realizan cuando eliges obtener artículos, definiciones, audio de pronunciación o elementos compartidos.
+
+Código abierto:
+GapLingo se distribuye bajo la licencia MIT. Los textos integrados y descargados conservan sus respectivas licencias abiertas."
+French (France),fr-FR,GapLingo,"Apprenez l'anglais, l'allemand et le tchèque hors ligne par exercices.","GapLingo est une application d'apprentissage des langues hors ligne qui transforme des textes sous licence libre en exercices interactifs de lecture et de grammaire.
+
+Pratiquez l'anglais, l'allemand et le tchèque (avec une interface en anglais, allemand ou tchèque) grâce aux textes intégrés du niveau A1 au niveau C2, ou importez vos propres textes.
+
+Fonctionnalités :
+- Lire et s'entraîner hors ligne avec des textes de départ classés par niveau CECRL (A1 à C2).
+- Découvrir des articles gratuits et des livres à plusieurs chapitres depuis Wikipedia, Simple English Wikipedia, Klexikon, Wikisource et Global Voices.
+- Coller votre propre texte, importer depuis une URL ou modifier les textes enregistrés à tout moment.
+- Organiser livres et articles dans des collections, télécharger les chapitres un par un ou en une seule fois, et définir des réglages d'exercice par défaut pour chaque collection ou chapitre.
+- Toucher n'importe quel mot pendant la lecture ou un exercice pour consulter sa définition Wiktionary et suivre les mots liés.
+- S'entraîner avec cinq types d'exercices : articles, prépositions, mots manquants, ordre des paragraphes et ordre des mots dans la phrase, avec choix multiple, banque de mots, saisie libre et indices.
+- Adapter le confort de lecture avec les thèmes clair, sépia et sombre, la taille de police réglable et le découpage automatique des textes longs en parties.
+- Suivre votre précision et votre série dans Progrès, et sauvegarder ou restaurer votre bibliothèque et votre progression avec un fichier JSON local.
+- Partager des exercices et des collections par lien.
+
+Confidentialité :
+GapLingo ne demande aucun compte, ne contient aucune publicité et n'utilise aucun SDK d'analyse ou de suivi. Votre bibliothèque, votre progression et vos réglages restent sur votre appareil. Les requêtes réseau ne s'exécutent que lorsque vous choisissez de récupérer des articles, des définitions, des enregistrements de prononciation ou des éléments partagés.
+
+Open source :
+GapLingo est publié sous licence MIT. Les textes intégrés et récupérés restent soumis à leurs licences libres respectives."
+Portuguese (Brazil),pt-BR,GapLingo,"Aprenda inglês, alemão e tcheco offline com exercícios de lacunas.","GapLingo é um aplicativo offline para aprender idiomas que transforma textos de licença aberta em exercícios interativos de leitura e gramática.
+
+Pratique inglês, alemão e tcheco (com interface em inglês, alemão ou tcheco) usando textos integrados do nível A1 ao C2, ou traga seu próprio material de leitura.
+
+O que você pode fazer:
+- Ler e praticar offline com textos iniciais organizados por nível do QECR (A1 a C2).
+- Descobrir artigos gratuitos e livros com vários capítulos na Wikipedia, Simple English Wikipedia, Klexikon, Wikisource e Global Voices.
+- Colar seu próprio texto, importar de uma URL ou editar textos salvos quando quiser.
+- Organizar livros e artigos em coleções, baixar capítulos individualmente ou todos de uma vez e definir preferências padrão de exercício por coleção ou capítulo.
+- Tocar em qualquer palavra durante a leitura ou os exercícios para ver sua definição no Wiktionary e seguir palavras vinculadas.
+- Treinar com cinco tipos de exercício: artigos, preposições, palavras ausentes, ordem de parágrafos e ordem das palavras na frase, com múltipla escolha, banco de palavras, digitação e dicas.
+- Personalizar a leitura com temas claro, sépia e escuro, tamanho de fonte ajustável e divisão automática de textos longos em partes.
+- Acompanhar sua precisão e sequência em Progresso, além de fazer backup ou restaurar sua biblioteca e seu progresso com um arquivo JSON local.
+- Compartilhar exercícios e coleções por link.
+
+Privacidade:
+O GapLingo não exige conta, não exibe anúncios e não usa SDKs de análise ou rastreamento. Sua biblioteca, progresso e configurações ficam no seu dispositivo. As requisições de rede só ocorrem quando você escolhe baixar artigos, definições de dicionário, áudios de pronúncia ou itens compartilhados.
+
+Código aberto:
+O GapLingo é distribuído sob a licença MIT. Os textos incluídos e baixados permanecem sob suas respectivas licenças abertas."
+Portuguese (Portugal),pt-PT,GapLingo,"Aprenda inglês, alemão e checo offline com exercícios de lacunas.","GapLingo é uma aplicação offline de aprendizagem de línguas que transforma textos de licença aberta em exercícios interativos de leitura e gramática.
+
+Pratique inglês, alemão e checo (com interface em inglês, alemão ou checo) com textos integrados de A1 a C2, ou adicione o seu próprio material de leitura.
+
+O que pode fazer:
+- Ler e praticar offline com textos iniciais organizados por nível do QECR (A1 a C2).
+- Descobrir artigos gratuitos e livros com vários capítulos na Wikipedia, Simple English Wikipedia, Klexikon, Wikisource e Global Voices.
+- Colar o seu próprio texto, importar a partir de um URL ou editar textos guardados a qualquer momento.
+- Organizar livros e artigos em coleções, transferir capítulos individualmente ou todos de uma vez e definir preferências predefinidas de exercício por coleção ou capítulo.
+- Tocar em qualquer palavra ao ler ou praticar para consultar a definição no Wiktionary e seguir palavras ligadas.
+- Treinar com cinco tipos de exercícios: artigos, preposições, palavras em falta, ordem dos parágrafos e ordem das palavras na frase, com escolha múltipla, banco de palavras, escrita e dicas.
+- Ajustar o conforto de leitura com os temas claro, sépia e escuro, tamanho de letra regulável e divisão automática de textos longos em partes.
+- Acompanhar a precisão e a série em Progresso, e fazer cópia de segurança ou restaurar a biblioteca e o progresso com um ficheiro JSON local.
+- Partilhar exercícios e coleções através de ligação.
+
+Privacidade:
+O GapLingo não exige conta, não contém anúncios e não utiliza SDKs de análise ou rastreamento. A biblioteca, o progresso e as definições permanecem no seu dispositivo. Os pedidos de rede só ocorrem quando escolhe obter artigos, definições de dicionário, áudio de pronúncia ou itens partilhados.
+
+Código aberto:
+O GapLingo é disponibilizado sob a licença MIT. Os textos integrados e obtidos permanecem sob as respetivas licenças abertas."
+Italian (Italy),it-IT,GapLingo,"Impara inglese, tedesco e ceco offline con esercizi interattivi.","GapLingo è un'app offline per l'apprendimento delle lingue che trasforma testi con licenza aperta in esercizi interattivi di lettura e grammatica.
+
+Esercitati con inglese, tedesco e ceco (con interfaccia in inglese, tedesco o ceco) usando testi integrati dal livello A1 al C2, oppure importa i tuoi materiali di lettura.
+
+Cosa puoi fare:
+- Leggere ed esercitarti offline con testi iniziali organizzati per livello QCER (da A1 a C2).
+- Scoprire articoli gratuiti e libri a più capitoli da Wikipedia, Simple English Wikipedia, Klexikon, Wikisource e Global Voices.
+- Incollare il tuo testo, importare da un URL o modificare i testi salvati in qualsiasi momento.
+- Organizzare libri e articoli in raccolte, scaricare i capitoli uno alla volta o tutti insieme e impostare le preferenze predefinite degli esercizi per raccolta o capitolo.
+- Toccare qualsiasi parola mentre leggi o ti eserciti per consultare la definizione su Wiktionary e seguire le parole collegate.
+- Allenarti con cinque tipi di esercizio: articoli, preposizioni, parole mancanti, ordine dei paragrafi e ordine delle parole nella frase, con scelta multipla, banca parole, digitazione e suggerimenti.
+- Personalizzare la lettura con i temi chiaro, seppia e scuro, dimensione del carattere regolabile e suddivisione automatica dei testi lunghi in parti.
+- Monitorare precisione e serie in Progressi ed eseguire il backup o il ripristino della libreria e dei progressi tramite un file JSON locale.
+- Condividere esercizi e raccolte tramite link.
+
+Privacy:
+GapLingo non richiede account, non contiene pubblicità e non utilizza SDK di analisi o tracciamento. La libreria, i progressi e le impostazioni restano sul dispositivo. Le richieste di rete avvengono solo quando scegli di scaricare articoli, definizioni, pronunce audio o contenuti condivisi.
+
+Open source:
+GapLingo è rilasciato sotto licenza MIT. I testi inclusi e scaricati restano soggetti alle rispettive licenze aperte."
+Dutch (Netherlands),nl-NL,GapLingo,"Leer Engels, Duits en Tsjechisch offline met invuloefeningen.","GapLingo is een offline-first app voor het leren van talen die teksten met een open licentie omzet in interactieve lees- en grammaticaoefeningen.
+
+Oefen Engels, Duits en Tsjechisch (met een Engelse, Duitse of Tsjechische app-interface) met ingebouwde teksten van A1 tot C2, of voeg je eigen leesmateriaal toe.
+
+Wat je kunt doen:
+- Offline lezen en oefenen met startteksten per ERK-niveau (A1 tot C2).
+- Gratis artikelen en boeken met meerdere hoofdstukken ontdekken via Wikipedia, Simple English Wikipedia, Klexikon, Wikisource en Global Voices.
+- Eigen tekst plakken, importeren via een URL of opgeslagen teksten op elk moment bewerken.
+- Boeken en artikelen ordenen in collecties, hoofdstukken los of allemaal tegelijk downloaden en standaardoefeningen per collectie of hoofdstuk instellen.
+- Tijdens het lezen of oefenen op elk woord tikken om de definitie op Wiktionary te bekijken en door te klikken naar verwante woorden.
+- Trainen met vijf oefentypen: lidwoorden, voorzetsels, ontbrekende woorden, alineavolgorde en zinsvolgorde, met meerkeuze, woordenbank, typen en hints.
+- Comfortabel lezen met de thema's licht, sepia en donker, instelbare lettergrootte en automatische opdeling van lange teksten in delen.
+- Nauwkeurigheid en reeks volgen bij Voortgang en je bibliotheek en voortgang lokaal back-uppen of herstellen met een JSON-bestand.
+- Oefeningen en collecties delen via een link.
+
+Privacy:
+GapLingo vereist geen account, bevat geen advertenties en gebruikt geen analyse- of tracking-SDK's. Je bibliotheek, voortgang en instellingen blijven op je apparaat staan. Netwerkverzoeken vinden alleen plaats wanneer je zelf kiest om artikelen, woordenboekdefinities, uitspraakaudio of gedeelde items op te halen.
+
+Open source:
+GapLingo is uitgebracht onder de MIT-licentie. Meegeleverde en opgehaalde teksten vallen onder hun respectieve open licenties."
+Polish (Poland),pl-PL,GapLingo,"Ucz się angielskiego, niemieckiego i czeskiego offline z ćwiczeniami.","GapLingo to aplikacja offline do nauki języków, która zamienia teksty na otwartych licencjach w interaktywne ćwiczenia z czytania i gramatyki.
+
+Ćwicz język angielski, niemiecki i czeski (z interfejsem po angielsku, niemiecku lub czesku), korzystając z wbudowanych tekstów od A1 do C2 albo dodając własne materiały.
+
+Co możesz robić:
+- Czytać i ćwiczyć offline dzięki tekstom startowym ułożonym według poziomów CEFR (od A1 do C2).
+- Odkrywać darmowe artykuły i wielorozdziałowe książki z Wikipedii, Simple English Wikipedia, Klexikonu, Wikiźródeł i Global Voices.
+- Wklejać własne teksty, importować je z adresu URL oraz edytować zapisane materiały w dowolnym momencie.
+- Organizować książki i artykuły w kolekcje, pobierać rozdziały pojedynczo lub wszystkie naraz oraz ustawiać domyślne opcje ćwiczeń dla kolekcji lub rozdziału.
+- Stukać w dowolne słowo podczas czytania lub ćwiczeń, aby sprawdzić definicję w Wiktionary i przechodzić do powiązanych haseł.
+- Trenować pięć typów ćwiczeń: rodzajniki, przyimki, brakujące słowa, kolejność akapitów i szyk wyrazów w zdaniu, z wyborem wielokrotnym, bankiem słów, wpisywaniem i podpowiedziami.
+- Dostosować wygodę czytania dzięki motywom jasnemu, sepii i ciemnemu, regulacji rozmiaru czcionki oraz automatycznemu dzieleniu długich tekstów na części.
+- Śledzić dokładność i serię nauki w sekcji Postępy oraz tworzyć kopie zapasowe lub przywracać bibliotekę i postępy za pomocą lokalnego pliku JSON.
+- Udostępniać ćwiczenia i kolekcje za pomocą linku.
+
+Prywatność:
+GapLingo nie wymaga konta, nie zawiera reklam i nie używa narzędzi analitycznych ani śledzących SDK. Twoja biblioteka, postępy i ustawienia zostają na urządzeniu. Żądania sieciowe są wykonywane tylko wtedy, gdy zdecydujesz się pobrać artykuły, definicje ze słownika, nagrania wymowy lub udostępnione treści.
+
+Open source:
+GapLingo jest udostępniane na licencji MIT. Wbudowane i pobierane teksty podlegają swoim własnym otwartym licencjom."
+Slovak,sk,GapLingo,"Učte sa angličtinu, nemčinu a češtinu offline s dopĺňacími cvičeniami.","GapLingo je offline aplikácia na učenie cudzích jazykov, ktorá mení voľne licencované texty na interaktívne cvičenia z čítania a gramatiky.
+
+Precvičujte angličtinu, nemčinu a češtinu (s anglickým, nemeckým alebo českým rozhraním aplikácie) pomocou vstavaných textov od A1 po C2, alebo si pridajte vlastné texty na čítanie.
+
+Čo aplikácia dokáže:
+- Čítať a cvičiť offline so štartovacími textami podľa úrovne SERR (A1 až C2).
+- Objavovať a ukladať voľne dostupné články a viackapitolové knihy z Wikipédie, Simple English Wikipedia, Klexikonu, Wikizdrojov a Global Voices.
+- Vkladať vlastné texty, importovať obsah z URL adresy a uložené texty kedykoľvek upravovať.
+- Usporiadať knihy a články do zbierok, sťahovať kapitoly jednotlivo alebo naraz a nastaviť predvolené voľby cvičení pre celú zbierku aj jednotlivé kapitoly.
+- Pri čítaní alebo cvičení ťuknúť na ľubovoľné slovo a zobraziť jeho definíciu z Wiktionary vrátane odkazov na súvisiace slová.
+- Trénovať päť typov cvičení: členy, predložky, chýbajúce slová, poradie odsekov a slovosled vo vete, s výberom z možností, bankou slov, vlastným písaním a nápovedami.
+- Prispôsobiť čítanie pomocou svetlého, sépiového a tmavého motívu, nastaviteľnej veľkosti písma a automatického delenia dlhých textov na časti.
+- Sledovať presnosť a sériu v sekcii Pokrok a zálohovať alebo obnovovať knižnicu aj pokrok pomocou lokálneho súboru JSON.
+- Zdieľať cvičenia a zbierky prostredníctvom odkazu.
+
+Súkromie:
+GapLingo nevyžaduje účet, neobsahuje reklamy a nepoužíva žiadne analytické ani sledovacie SDK. Vaša knižnica, pokrok a nastavenia zostávajú uložené v zariadení. Sieťové požiadavky prebiehajú len vtedy, keď sa rozhodnete stiahnuť články, slovníkové definície, výslovnosť alebo zdieľaný obsah.
+
+Open source:
+GapLingo je vydané pod licenciou MIT. Vstavané aj stiahnuté texty sa riadia svojimi príslušnými otvorenými licenciami."
+Ukrainian,uk,GapLingo,"Вивчайте англійську, німецьку й чеську офлайн через інтерактивні вправи.","GapLingo це офлайн-застосунок для вивчення мов, який перетворює тексти з відкритими ліцензіями на інтерактивні вправи з читання та граматики.
+
+Практикуйте англійську, німецьку та чеську мови (з інтерфейсом англійською, німецькою або чеською) на основі вбудованих текстів від A1 до C2 або додавайте власні матеріали.
+
+Що ви можете робити:
+- Читати й тренуватися офлайн зі стартовими текстами за рівнями CEFR (від A1 до C2).
+- Знаходити безплатні статті та книги з кількох розділів у Wikipedia, Simple English Wikipedia, Klexikon, Wikisource і Global Voices.
+- Вставляти власний текст, імпортувати матеріали за URL та редагувати збережені тексти в будь-який час.
+- Упорядковувати книги й статті у колекції, завантажувати розділи окремо або всі одразу та задавати стандартні налаштування вправ для колекції чи розділу.
+- Торкатися будь-якого слова під час читання чи вправ, щоб переглянути його визначення у Wiktionary і переходити до пов'язаних слів.
+- Тренувати п'ять типів вправ: артиклі, прийменники, пропущені слова, порядок абзаців і порядок слів у реченні з вибором варіанта, банком слів, ручним введенням та підказками.
+- Налаштовувати зручність читання за допомогою світлої, сепії та темної тем, розміру шрифту й автоматичного поділу довгих текстів на частини.
+- Відстежувати точність і серію днів у розділі Прогрес, а також створювати резервні копії чи відновлювати бібліотеку й прогрес через локальний файл JSON.
+- Ділитися вправами та колекціями за посиланням.
+
+Конфіденційність:
+GapLingo не потребує облікового запису, не містить реклами та не використовує SDK аналітики чи відстеження. Ваша бібліотека, прогрес і налаштування залишаються на пристрої. Мережеві запити виконуються лише тоді, коли ви самі вирішуєте завантажити статті, визначення зі словника, аудіо вимови або спільні матеріали.
+
+Відкритий код:
+GapLingo поширюється під ліцензією MIT. Вбудовані та завантажені тексти залишаються під своїми відкритими ліцензіями."
+Russian (Russia),ru-RU,GapLingo,"Учите английский, немецкий и чешский офлайн с помощью упражнений.","GapLingo это офлайн-приложение для изучения языков, которое превращает тексты с открытыми лицензиями в интерактивные упражнения по чтению и грамматике.
+
+Практикуйте английский, немецкий и чешский языки (с интерфейсом на английском, немецком или чешском) с помощью встроенных текстов от A1 до C2 или добавляйте собственные материалы для чтения.
+
+Возможности:
+- Читать и заниматься офлайн со стартовыми текстами по уровням CEFR (от A1 до C2).
+- Находить бесплатные статьи и книги из нескольких глав в Wikipedia, Simple English Wikipedia, Klexikon, Wikisource и Global Voices.
+- Вставлять собственный текст, импортировать статьи по URL и редактировать сохраненные тексты в любое время.
+- Организовывать книги и статьи в коллекции, загружать главы по отдельности или все сразу и задавать настройки упражнений по умолчанию для коллекции или главы.
+- Нажимать на любое слово при чтении или выполнении упражнений, чтобы открыть определение в Wiktionary и переходить к связанным словам.
+- Тренировать пять типов упражнений: артикли, предлоги, пропущенные слова, порядок абзацев и порядок слов в предложении с выбором варианта, банком слов, вводом вручную и подсказками.
+- Настраивать чтение с помощью светлой, сепии и темной тем, регулируемого размера шрифта и автоматического деления длинных текстов на части.
+- Следить за точностью и серией занятий в разделе Прогресс, а также сохранять и восстанавливать библиотеку и прогресс в локальном файле JSON.
+- Делиться упражнениями и коллекциями по ссылке.
+
+Конфиденциальность:
+GapLingo не требует аккаунта, не содержит рекламы и не использует SDK аналитики или отслеживания. Ваша библиотека, прогресс и настройки остаются на устройстве. Сетевые запросы выполняются только тогда, когда вы сами решаете загрузить статьи, словарные определения, аудио произношения или общие материалы.
+
+Открытый исходный код:
+GapLingo распространяется под лицензией MIT. Встроенные и загруженные тексты остаются под действием своих открытых лицензий."
+Hungarian (Hungary),hu-HU,GapLingo,"Tanulj angolul, németül és csehül offline interaktív feladatokkal.","A GapLingo egy offline-first nyelvtanuló alkalmazás, amely nyílt licencű szövegekből interaktív olvasási és nyelvtani feladatokat készít.
+
+Gyakorold az angol, a német és a cseh nyelvet (angol, német vagy cseh felülettel) beépített, A1 és C2 közötti szintű szövegekkel, vagy adj hozzá saját olvasmányokat.
+
+Fő funkciók:
+- Olvass és gyakorolj offline a CEFR-szintek (A1-C2) szerint rendezett kezdő szövegekkel.
+- Fedezz fel ingyenes cikkeket és többfejezetes könyveket a Wikipedia, Simple English Wikipedia, Klexikon, Wikisource és Global Voices forrásokból.
+- Illeszd be a saját szövegedet, importálj tartalmat URL-ről, és szerkeszd a mentett szövegeket bármikor.
+- Rendezd a könyveket és cikkeket gyűjteményekbe, töltsd le a fejezeteket egyenként vagy egyszerre, és állíts be alapértelmezett gyakorlat-beállításokat gyűjteményenként vagy fejezetenként.
+- Olvasás vagy gyakorlás közben koppints bármelyik szóra a Wiktionary meghatározásának megtekintéséhez és a kapcsolódó szavak követéséhez.
+- Gyakorolj ötféle feladattípussal: névelők, elöljárószók, hiányzó szavak, bekezdés-sorrend és mondatbeli szórend, feleletválasztós, szóbankos, begépelős móddal és segítségekkel.
+- Állítsd be a kényelmes olvasást világos, szépia és sötét témákkal, állítható betűmérettel és a hosszú szövegek automatikus részekre bontásával.
+- Kövesd a pontosságodat és a sorozatodat a Haladás nézetben, és készíts biztonsági mentést vagy állítsd vissza a könyvtáradat egy helyi JSON-fájlból.
+- Oszd meg a feladatokat és gyűjteményeket hivatkozáson keresztül.
+
+Adatvédelem:
+A GapLingo nem kér fiókot, nem tartalmaz hirdetéseket, és nem használ elemző vagy követő SDK-kat. A könyvtárad, a haladásod és a beállításaid az eszközödön maradnak. Hálózati kérések csak akkor futnak, amikor cikkeket, szótári meghatározásokat, kiejtési hangot vagy megosztott elemeket töltesz le.
+
+Nyílt forráskód:
+A GapLingo az MIT licenc alatt jelenik meg. A beépített és letöltött szövegekre saját nyílt licenceik vonatkoznak."
+Romanian,ro,GapLingo,"Învață engleză, germană și cehă offline cu exerciții interactive.","GapLingo este o aplicație offline de învățare a limbilor străine care transformă texte cu licență deschisă în exerciții interactive de lectură și gramatică.
+
+Exersează engleza, germana și ceha (cu interfață în engleză, germană sau cehă) folosind texte integrate de la nivelul A1 la C2, sau adaugă propriile materiale de lectură.
+
+Ce poți face:
+- Citește și exersează offline cu texte de început organizate pe niveluri CEFR (de la A1 la C2).
+- Descoperă articole gratuite și cărți cu mai multe capitole din Wikipedia, Simple English Wikipedia, Klexikon, Wikisource și Global Voices.
+- Lipește propriul text, importă dintr-un URL sau editează oricând textele salvate.
+- Organizează cărți și articole în colecții, descarcă capitolele individual sau pe toate odată și setează preferințe implicite de exercițiu pentru fiecare colecție sau capitol.
+- Atinge orice cuvânt în timp ce citești sau exersezi pentru a vedea definiția din Wiktionary și pentru a naviga către cuvinte asociate.
+- Antrenează-te cu cinci tipuri de exerciții: articole, prepoziții, cuvinte lipsă, ordinea paragrafelor și ordinea cuvintelor în propoziție, cu alegere multiplă, bancă de cuvinte, tastare și indicii.
+- Personalizează confortul lecturii cu temele luminos, sepia și întunecat, dimensiune reglabilă a fontului și împărțirea automată a textelor lungi în părți.
+- Urmărește acuratețea și seria în Progres și fă backup sau restaurează biblioteca și progresul printr-un fișier JSON local.
+- Distribuie exerciții și colecții prin link.
+
+Confidențialitate:
+GapLingo nu necesită cont, nu conține reclame și nu folosește SDK-uri de analiză sau urmărire. Biblioteca, progresul și setările rămân pe dispozitivul tău. Solicitările de rețea rulează doar atunci când alegi să descarci articole, definiții de dicționar, pronunții audio sau elemente partajate.
+
+Open source:
+GapLingo este publicată sub licența MIT. Textele incluse și descărcate rămân sub licențele lor deschise respective."
+Croatian,hr,GapLingo,"Učite engleski, njemački i češki offline uz interaktivne vježbe.","GapLingo je offline aplikacija za učenje jezika koja pretvara tekstove pod otvorenim licencama u interaktivne vježbe čitanja i gramatike.
+
+Vježbajte engleski, njemački i češki (s engleskim, njemačkim ili češkim sučeljem) uz ugrađene tekstove od razine A1 do C2 ili dodajte vlastite materijale za čitanje.
+
+Što možete raditi:
+- Čitajte i vježbajte offline uz početne tekstove organizirane prema CEFR razinama (od A1 do C2).
+- Otkrijte besplatne članke i knjige s više poglavlja s Wikipedia, Simple English Wikipedia, Klexikon, Wikisource i Global Voices.
+- Zalijepite vlastiti tekst, uvezite ga s URL adrese ili uredite spremljene tekstove u bilo kojem trenutku.
+- Organizirajte knjige i članke u zbirke, preuzimajte poglavlja pojedinačno ili sva odjednom te postavite zadane opcije vježbi za svaku zbirku ili poglavlje.
+- Dodirnite bilo koju riječ dok čitate ili vježbate kako biste provjerili definiciju na Wiktionary i nastavili istraživati povezane riječi.
+- Vježbajte uz pet vrsta zadataka: članovi, prijedlozi, riječi koje nedostaju, redoslijed odlomaka i redoslijed riječi u rečenici, uz višestruki izbor, banku riječi, upisivanje i savjete.
+- Prilagodite čitanje uz svijetlu, sepija i tamnu temu, podesivu veličinu slova i automatsko dijeljenje dugih tekstova na dijelove.
+- Pratite točnost i niz dana u Napretku te izradite sigurnosnu kopiju ili vratite biblioteku i napredak pomoću lokalne JSON datoteke.
+- Dijelite vježbe i zbirke putem poveznice.
+
+Privatnost:
+GapLingo ne zahtijeva korisnički račun, ne sadrži oglase i ne koristi SDK-ove za analitiku ili praćenje. Vaša biblioteka, napredak i postavke ostaju na uređaju. Mrežni zahtjevi pokreću se samo kada odlučite preuzeti članke, definicije iz rječnika, zvučni izgovor ili dijeljene stavke.
+
+Otvoreni kod:
+GapLingo je objavljen pod licencom MIT. Ugrađeni i preuzeti tekstovi ostaju pod svojim otvorenim licencama."
+Bulgarian,bg,GapLingo,"Учете английски, немски и чешки офлайн с интерактивни упражнения.","GapLingo е офлайн приложение за изучаване на езици, което превръща текстове със свободен лиценз в интерактивни упражнения за четене и граматика.
+
+Упражнявайте английски, немски и чешки (с интерфейс на английски, немски или чешки) чрез вградени текстове от A1 до C2 или добавете собствени материали за четене.
+
+Какво можете да правите:
+- Четете и се упражнявайте офлайн със стартови текстове, подредени по нива CEFR (от A1 до C2).
+- Откривайте безплатни статии и книги с няколко глави от Wikipedia, Simple English Wikipedia, Klexikon, Wikisource и Global Voices.
+- Поставяйте собствен текст, импортирайте от URL или редактирайте запазените текстове по всяко време.
+- Подреждайте книги и статии в колекции, изтегляйте главите поотделно или всички наведнъж и задавайте настройки по подразбиране за упражненията за всяка колекция или глава.
+- Докосвайте всяка дума при четене или упражнение, за да видите определението от Wiktionary и да проследите свързаните думи.
+- Тренирайте с пет вида упражнения: определителен член, предлози, липсващи думи, ред на абзаците и словоред в изречението, с избираем отговор, банка от думи, въвеждане и подсказки.
+- Настройте удобството при четене със светла, сепия и тъмна тема, регулируем размер на шрифта и автоматично разделяне на дългите текстове на части.
+- Следете точността и серията си в Напредък и архивирайте или възстановявайте библиотеката и напредъка си чрез локален JSON файл.
+- Споделяйте упражнения и колекции чрез връзка.
+
+Поверителност:
+GapLingo не изисква акаунт, не съдържа реклами и не използва SDK за анализи или проследяване. Вашата библиотека, напредък и настройки остават на устройството ви. Мрежови заявки се изпълняват само когато решите да изтеглите статии, речникови определения, аудио произношение или споделено съдържание.
+
+Отворен код:
+GapLingo се разпространява под лиценза MIT. Включените и изтеглените текстове остават под съответните си свободни лицензи."
+Slovenian,sl,GapLingo,"Učite se angleščino, nemščino in češčino offline z vajami.","GapLingo je aplikacija brez povezave za učenje jezikov, ki besedila z odprto licenco pretvarja v interaktivne bralne in slovnične vaje.
+
+Vadite angleščino, nemščino in češčino (z angleškim, nemškim ali češkim vmesnikom) z vgrajenimi besedili od ravni A1 do C2 ali dodajte lastna besedila za branje.
+
+Kaj lahko počnete:
+- Berite in vadite brez povezave z začetnimi besedili, razvrščenimi po ravneh CEFR (od A1 do C2).
+- Odkrivajte brezplačne članke in večpoglavne knjige iz virov Wikipedia, Simple English Wikipedia, Klexikon, Wikisource in Global Voices.
+- Prilepite lastno besedilo, uvozite vsebino prek naslova URL ali kadarkoli uredite shranjena besedila.
+- Organizirajte knjige in članke v zbirke, prenesite poglavja posamično ali vsa hkrati ter nastavite privzete nastavitve vaj za zbirko ali poglavje.
+- Med branjem ali vajo tapnite katero koli besedo za ogled razlage v Wiktionary in sledite povezanim besedam.
+- Vadite pet vrst vaj: členi, predlogi, manjkajoče besede, vrstni red odstavkov in besedni red v stavku, z izbiro odgovorov, banko besed, vnosom besedila in namigi.
+- Prilagodite udobje branja s svetlo, sepija in temno temo, nastavljivo velikostjo pisave ter samodejnim deljenjem dolgih besedil na dele.
+- Spremljajte natančnost in zaporedje dni v Napredku ter varnostno kopirajte ali obnovite knjižnico in napredek z lokalno datoteko JSON.
+- Delite vaje in zbirke s povezavo.
+
+Zasebnost:
+GapLingo ne zahteva računa, ne vsebuje oglasov in ne uporablja orodij SDK za analitiko ali sledenje. Vaša knjižnica, napredek in nastavitve ostanejo v vaši napravi. Omrežne zahteve se izvedejo le, ko se odločite prenesti članke, slovarske razlage, zvočno izgovarjavo ali deljene elemente.
+
+Odprta koda:
+GapLingo je izdan pod licenco MIT. Vključena in prenesena besedila ostajajo pod svojimi odprtimi licencami."
+Serbian,sr,GapLingo,"Učite engleski, nemački i češki oflajn uz interaktivne vežbe.","GapLingo je oflajn aplikacija za učenje jezika koja pretvara tekstove pod otvorenim licencama u interaktivne vežbe čitanja i gramatike.
+
+Vežbajte engleski, nemački i češki (sa engleskim, nemačkim ili češkim interfejsom) pomoću ugrađenih tekstova od nivoa A1 do C2 ili dodajte sopstvene materijale za čitanje.
+
+Šta možete da radite:
+- Čitajte i vežbajte oflajn uz početne tekstove organizovane prema CEFR nivoima (od A1 do C2).
+- Otkrivajte besplatne članke i knjige sa više poglavlja sa servisa Wikipedia, Simple English Wikipedia, Klexikon, Wikisource i Global Voices.
+- Nalepite sopstveni tekst, uvezite ga preko URL adrese ili uredite sačuvane tekstove u bilo kom trenutku.
+- Organizujte knjige i članke u kolekcije, preuzimajte poglavlja pojedinačno ili sva odjednom i podesite podrazumevane opcije vežbi po kolekciji ili poglavlju.
+- Dodirnite bilo koju reč dok čitate ili vežbate da biste videli definiciju na Wiktionary i nastavili da istražujete povezane reči.
+- Vežbajte uz pet tipova vežbi: članovi, predlozi, reči koje nedostaju, redosled pasusa i redosled reči u rečenici, uz višestruki izbor, banku reči, kucanje i savete.
+- Prilagodite čitanje uz svetlu, sepija i tamnu temu, podesivu veličinu slova i automatsku podelu dugih tekstova na delove.
+- Pratite tačnost i niz dana u Napretku i pravite rezervne kopije ili vraćajte biblioteku i napredak pomoću lokalnog JSON fajla.
+- Delite vežbe i kolekcije putem linka.
+
+Privatnost:
+GapLingo ne zahteva nalog, ne sadrži oglase i ne koristi SDK alate za analitiku ili praćenje. Vaša biblioteka, napredak i podešavanja ostaju na uređaju. Mrežni zahtevi se izvršavaju samo kada odlučite da preuzmete članke, definicije iz rečnika, zvučni izgovor ili deljeni sadržaj.
+
+Otvoreni kod:
+GapLingo je objavljen pod licencom MIT. Ugrađeni i preuzeti tekstovi ostaju pod svojim otvorenim licencama."
+Swedish (Sweden),sv-SE,GapLingo,"Lär dig engelska, tyska och tjeckiska offline med luckövningar.","GapLingo är en offline-first-app för språkinlärning som förvandlar texter med öppen licens till interaktiva läs- och grammatikövningar.
+
+Öva engelska, tyska och tjeckiska (med engelskt, tyskt eller tjeckiskt gränssnitt) med inbyggda texter från A1 till C2, eller lägg till eget läsmaterial.
+
+Vad du kan göra:
+- Läs och öva offline med starttexter ordnade efter CEFR-nivå (A1 till C2).
+- Upptäck gratis artiklar och böcker med flera kapitel från Wikipedia, Simple English Wikipedia, Klexikon, Wikisource och Global Voices.
+- Klistra in egen text, importera från en URL eller redigera sparade texter när som helst.
+- Organisera böcker och artiklar i samlingar, ladda ned kapitel ett i taget eller alla på en gång och ange standardinställningar för övningar per samling eller kapitel.
+- Tryck på valfritt ord när du läser eller övar för att se dess definition i Wiktionary och klicka vidare till länkade ord.
+- Träna med fem övningstyper: artiklar, prepositioner, saknade ord, styckeordning och ordföljd i meningar, med flerval, ordbank, fritextsvar och ledtrådar.
+- Anpassa läsningen med ljust, sepia och mörkt tema, justerbar textstorlek och automatisk uppdelning av långa texter i delar.
+- Följ din träffsäkerhet och svit i Framsteg och säkerhetskopiera eller återställ bibliotek och framsteg med en lokal JSON-fil.
+- Dela övningar och samlingar via länk.
+
+Integritet:
+GapLingo kräver inget konto, innehåller inga annonser och använder inga analys- eller spårnings-SDK:er. Ditt bibliotek, dina framsteg och dina inställningar stannar på enheten. Nätverksanrop körs bara när du väljer att hämta artiklar, orddefinitioner, uttalsljud eller delat innehåll.
+
+Öppen källkod:
+GapLingo släpps under MIT-licensen. Inkluderade och hämtade texter omfattas av sina respektive öppna licenser."
+Danish (Denmark),da-DK,GapLingo,"Lær engelsk, tysk og tjekkisk offline med interaktive øvelser.","GapLingo er en offline-first-app til sproglæring, der omdanner tekster med åben licens til interaktive læse- og grammatikøvelser.
+
+Øv engelsk, tysk og tjekkisk (med engelsk, tysk eller tjekkisk brugerflade) med indbyggede tekster fra A1 til C2, eller tilføj dit eget læsestof.
+
+Det kan du gøre:
+- Læs og øv offline med starttekster sorteret efter CEFR-niveau (A1 til C2).
+- Find gratis artikler og bøger med flere kapitler fra Wikipedia, Simple English Wikipedia, Klexikon, Wikisource og Global Voices.
+- Indsæt din egen tekst, importér fra en URL, eller redigér gemte tekster når som helst.
+- Organisér bøger og artikler i samlinger, download kapitler enkeltvist eller samlet, og vælg standardindstillinger for øvelser pr. samling eller kapitel.
+- Tryk på et hvilket som helst ord, mens du læser eller øver, for at se definitionen på Wiktionary og følge linkede ord.
+- Træn med fem øvelsestyper: kendeord, præpositioner, manglende ord, afsnitsrækkefølge og ordstilling i sætninger med multiple choice, ordbank, indtastning og hints.
+- Tilpas læseoplevelsen med lyst, sepia og mørkt tema, justerbar skriftstørrelse og automatisk opdeling af lange tekster i dele.
+- Følg din nøjagtighed og serie i Fremskridt, og tag backup eller gendan bibliotek og fremskridt med en lokal JSON-fil.
+- Del øvelser og samlinger via link.
+
+Privatliv:
+GapLingo kræver ingen konto, indeholder ingen reklamer og bruger ingen analyse- eller sporings-SDK'er. Dit bibliotek, dine fremskridt og indstillinger bliver på din enhed. Netværksanmodninger sker kun, når du vælger at hente artikler, ordbogsdefinitioner, udtalelyd eller delte elementer.
+
+Open source:
+GapLingo udgives under MIT-licensen. Medfølgende og hentede tekster forbliver under deres respektive åbne licenser."
+Norwegian (Norway),no-NO,GapLingo,"Lær engelsk, tysk og tsjekkisk offline med interaktive øvelser.","GapLingo er en offline-first-app for språklæring som gjør tekster med åpen lisens om til interaktive lese- og grammatikkøvelser.
+
+Øv på engelsk, tysk og tsjekkisk (med engelsk, tysk eller tsjekkisk grensesnitt) med innebygde tekster fra A1 til C2, eller legg til ditt eget lesestoff.
+
+Hva du kan gjøre:
+- Lese og øve offline med starttekster organisert etter CEFR-nivå (A1 til C2).
+- Oppdage gratis artikler og bøker med flere kapitler fra Wikipedia, Simple English Wikipedia, Klexikon, Wikisource og Global Voices.
+- Lime inn egen tekst, importere fra en URL eller redigere lagrede tekster når som helst.
+- Organisere bøker og artikler i samlinger, laste ned kapitler enkeltvis eller alle på en gang, og angi standard øvelsesinnstillinger per samling eller kapittel.
+- Trykke på ethvert ord mens du leser eller øver for å se definisjonen i Wiktionary og følge lenkede ord videre.
+- Trene med fem øvelsestyper: artikler, preposisjoner, manglende ord, avsnittsrekkefølge og ordstilling i setninger, med flervalg, ordbank, skriving og hint.
+- Tilpasse leseopplevelsen med lyst, sepia og mørkt tema, justerbar skriftstørrelse og automatisk deling av lange tekster i bolker.
+- Følge nøyaktighet og rekke i Fremgang, og sikkerhetskopiere eller gjenopprette bibliotek og fremgang med en lokal JSON-fil.
+- Dele øvelser og samlinger via lenke.
+
+Personvern:
+GapLingo krever ingen konto, inneholder ingen annonser og bruker ingen analyse- eller sporings-SDK-er. Biblioteket, fremgangen og innstillingene dine blir lagret på enheten din. Nettverksforespørsler skjer bare når du velger å hente artikler, ordbokdefinisjoner, uttalelyd eller delte elementer.
+
+Åpen kildekode:
+GapLingo er utgitt under MIT-lisensen. Inkluderte og hentede tekster forblir under sine respektive åpne lisenser."
+Finnish (Finland),fi-FI,GapLingo,"Opi englantia, saksaa ja tšekkiä offline interaktiivisilla tehtävillä.","GapLingo on offline-first-kielisovellus, joka muuntaa avoimen lisenssin tekstit vuorovaikutteisiksi luku- ja kielioppiharjoituksiksi.
+
+Harjoittele englantia, saksaa ja tšekkiä (englannin-, saksan- tai tšekinkielisellä käyttöliittymällä) valmiiden A1-C2-tasoisten tekstien avulla tai tuo omia tekstejä.
+
+Mitä voit tehdä:
+- Lue ja harjoittele offline-tilassa CEFR-tasojen (A1-C2) mukaan järjestettyjen aloitustekstien parissa.
+- Löydä ilmaisia artikkeleita ja monilukuisia kirjoja Wikipedia-, Simple English Wikipedia-, Klexikon-, Wikisource- ja Global Voices -lähteistä.
+- Liitä oma tekstisi, tuo sisältöä URL-osoitteesta tai muokkaa tallennettuja tekstejä milloin tahansa.
+- Järjestä kirjat ja artikkelit kokoelmiin, lataa luvut yksitellen tai kerralla ja määritä oletusharjoitusasetukset kokoelma- tai lukukohtaisesti.
+- Napauta mitä tahansa sanaa lukiessasi tai harjoitellessasi nähdäksesi Wiktionary-määritelmän ja siirtyäksesi linkitettyihin sanoihin.
+- Harjoittele viidellä tehtävätyypillä: artikkelit, prepositiot, puuttuvat sanat, kappaleiden järjestys ja lauseen sanajärjestys. Käytössä on monivalinta, sanapankki, kirjoitus ja vihjeet.
+- Mukauta lukukokemusta vaalealla, seepia- ja tummalla teemalla, säädettävällä fonttikoolla ja pitkien tekstien automaattisella jaolla osiin.
+- Seuraa tarkkuutta ja päiväputkea Edistyminen-näkymässä ja varmuuskopioi tai palauta kirjasto ja edistyminen paikallisella JSON-tiedostolla.
+- Jaa harjoituksia ja kokoelmia linkin kautta.
+
+Tietosuoja:
+GapLingo ei vaadi tiliä, ei sisällä mainoksia eikä käytä analytiikka- tai seuranta-SDK:ita. Kirjastosi, edistymisesi ja asetuksesi pysyvät laitteellasi. Verkkopyyntöjä tehdään vain, kun valitset hakea artikkeleita, sanakirjamääritelmiä, ääntämisääniä tai jaettuja kohteita.
+
+Avoin lähdekoodi:
+GapLingo julkaistaan MIT-lisenssillä. Mukana tulevat ja haetut tekstit säilyvät omien avoimien lisenssiensä alaisina."
+Greek (Greece),el-GR,GapLingo,"Μάθετε αγγλικά, γερμανικά και τσεχικά εκτός σύνδεσης με ασκήσεις.","Το GapLingo είναι μια εφαρμογή εκμάθησης γλωσσών που λειτουργεί κυρίως εκτός σύνδεσης και μετατρέπει κείμενα ανοιχτής άδειας σε διαδραστικές ασκήσεις ανάγνωσης και γραμματικής.
+
+Εξασκηθείτε στα αγγλικά, γερμανικά και τσεχικά (με αγγλικό, γερμανικό ή τσεχικό περιβάλλον) χρησιμοποιώντας ενσωματωμένα κείμενα από A1 έως C2 ή προσθέστε το δικό σας υλικό.
+
+Τι μπορείτε να κάνετε:
+- Διαβάστε και εξασκηθείτε εκτός σύνδεσης με αρχικά κείμενα οργανωμένα ανά επίπεδο CEFR (A1 έως C2).
+- Ανακαλύψτε δωρεάν άρθρα και βιβλία με πολλά κεφάλαια από Wikipedia, Simple English Wikipedia, Klexikon, Wikisource και Global Voices.
+- Επικολλήστε δικό σας κείμενο, εισαγάγετε από URL ή επεξεργαστείτε αποθηκευμένα κείμενα οποιαδήποτε στιγμή.
+- Οργανώστε βιβλία και άρθρα σε συλλογές, κατεβάστε κεφάλαια ένα προς ένα ή όλα μαζί και ορίστε προεπιλεγμένες ρυθμίσεις ασκήσεων ανά συλλογή ή κεφάλαιο.
+- Πατήστε οποιαδήποτε λέξη ενώ διαβάζετε ή εξασκείστε για να δείτε τον ορισμό στο Wiktionary και να ακολουθήσετε συνδεδεμένες λέξεις.
+- Εξασκηθείτε με πέντε τύπους ασκήσεων: άρθρα, προθέσεις, λέξεις που λείπουν, σειρά παραγράφων και σειρά λέξεων στην πρόταση, με πολλαπλή επιλογή, τράπεζα λέξεων, πληκτρολόγηση και υποδείξεις.
+- Προσαρμόστε την ανάγνωση με φωτεινό, σέπια και σκούρο θέμα, ρυθμιζόμενο μέγεθος γραμματοσειράς και αυτόματη διαίρεση μεγάλων κειμένων σε μέρη.
+- Παρακολουθήστε την ακρίβεια και το σερί σας στην Πρόοδο και δημιουργήστε αντίγραφα ασφαλείας ή επαναφέρετε τη βιβλιοθήκη σας με τοπικό αρχείο JSON.
+- Μοιραστείτε ασκήσεις και συλλογές μέσω συνδέσμου.
+
+Απόρρητο:
+Το GapLingo δεν απαιτεί λογαριασμό, δεν περιέχει διαφημίσεις και δεν χρησιμοποιεί SDK ανάλυσης ή παρακολούθησης. Η βιβλιοθήκη, η πρόοδος και οι ρυθμίσεις σας παραμένουν στη συσκευή σας. Αιτήματα δικτύου γίνονται μόνο όταν επιλέγετε να κατεβάσετε άρθρα, ορισμούς λεξικού, ηχητική προφορά ή κοινόχρηστα στοιχεία.
+
+Ανοιχτός κώδικας:
+Το GapLingo διατίθεται με άδεια MIT. Τα ενσωματωμένα και ανακτημένα κείμενα παραμένουν υπό τις αντίστοιχες ανοιχτές άδειές τους."
+Turkish (Turkey),tr-TR,GapLingo,"İngilizce, Almanca ve Çekçeyi çevrimdışı boşluk doldurarak öğrenin.","GapLingo, açık lisanslı metinleri etkileşimli okuma ve dil bilgisi alıştırmalarına dönüştüren çevrimdışı öncelikli bir dil öğrenme uygulamasıdır.
+
+A1'den C2'ye kadar yerleşik metinlerle veya kendi okuma materyallerinizle İngilizce, Almanca ve Çekçe çalışın (arayüz İngilizce, Almanca veya Çekçe olarak kullanılabilir).
+
+Yapabilecekleriniz:
+- CEFR düzeylerine (A1'den C2'ye) göre düzenlenmiş başlangıç metinleriyle çevrimdışı okuyun ve çalışın.
+- Wikipedia, Simple English Wikipedia, Klexikon, Wikisource ve Global Voices üzerinden ücretsiz makaleler ve çok bölümlü kitaplar keşfedin.
+- Kendi metninizi yapıştırın, bir URL'den içe aktarın veya kayıtlı metinleri istediğiniz zaman düzenleyin.
+- Kitapları ve makaleleri koleksiyonlarda düzenleyin, bölümleri tek tek veya topluca indirin ve her koleksiyon ya da bölüm için varsayılan alıştırma tercihlerini ayarlayın.
+- Okurken veya çalışırken herhangi bir kelimeye dokunarak Wiktionary tanımını görün ve bağlantılı kelimeleri incelemeye devam edin.
+- Beş alıştırma türüyle çalışın: artikeller, edatlar, eksik kelimeler, paragraf sırası ve cümle dizilimi. Çoktan seçmeli, kelime bankası, yazma ve ipuçları desteklenir.
+- Açık, sepya ve koyu temalar, ayarlanabilir yazı tipi boyutu ve uzun metinlerin otomatik bölümlere ayrılmasıyla rahatça okuyun.
+- İlerleme bölümünde doğruluğunuzu ve serinizi takip edin, kitaplığınızı ve ilerlemenizi yerel bir JSON dosyasıyla yedekleyin veya geri yükleyin.
+- Alıştırmaları ve koleksiyonları bağlantıyla paylaşın.
+
+Gizlilik:
+GapLingo hesap gerektirmez, reklam içermez ve analiz ya da izleme SDK'ları kullanmaz. Kitaplığınız, ilerlemeniz ve ayarlarınız cihazınızda kalır. Ağ istekleri yalnızca makale, sözlük tanımı, telaffuz sesi veya paylaşılan öğeleri getirmeyi seçtiğinizde çalışır.
+
+Açık kaynak:
+GapLingo MIT Lisansı ile yayınlanmıştır. Yerleşik ve indirilen metinler kendi açık lisanslarına tabidir."
+Arabic,ar,GapLingo,تعلم الإنجليزية والألمانية والتشيكية دون إنترنت بتمارين تفاعلية.,"GapLingo تطبيق لتعلم اللغات يعمل دون اتصال بالإنترنت، ويحول النصوص ذات التراخيص المفتوحة إلى تمارين تفاعلية للقراءة والقواعد.
+
+تدرب على الإنجليزية والألمانية والتشيكية (مع واجهة باللغة الإنجليزية أو الألمانية أو التشيكية) باستخدام نصوص مدمجة من المستوى A1 إلى C2، أو أضف نصوصك الخاصة.
+
+ما يمكنك فعله:
+- القراءة والتدريب دون إنترنت باستخدام نصوص تمهيدية منظمة حسب مستويات CEFR (من A1 إلى C2).
+- استكشاف مقالات مجانية وكتب متعددة الفصول من Wikipedia وSimple English Wikipedia وKlexikon وWikisource وGlobal Voices.
+- لصق نصك الخاص أو الاستيراد من رابط URL أو تعديل النصوص المحفوظة في أي وقت.
+- تنظيم الكتب والمقالات في مجموعات، وتنزيل الفصول واحدا تلو الآخر أو جميعها معا، وتعيين إعدادات افتراضية للتمارين لكل مجموعة أو فصل.
+- النقر على أي كلمة أثناء القراءة أو التدريب لعرض تعريفها في Wiktionary ومتابعة الكلمات المرتبطة.
+- التدرب على خمسة أنواع من التمارين: أدوات التعريف، حروف الجر، الكلمات الناقصة، ترتيب الفقرات، وترتيب الكلمات في الجملة، مع اختيار من متعدد وبنك كلمات وكتابة وتلميحات.
+- تخصيص تجربة القراءة بالسمات الفاتح والسيبيا والداكن، وتعديل حجم الخط، وتقسيم النصوص الطويلة تلقائيا إلى أجزاء.
+- متابعة دقتك وسلسلة أيامك في قسم التقدم، وإنشاء نسخة احتياطية أو استعادة مكتبتك وتقدمك عبر ملف JSON محلي.
+- مشاركة التمارين والمجموعات عبر رابط.
+
+الخصوصية:
+لا يتطلب GapLingo حسابا، ولا يحتوي على إعلانات، ولا يستخدم أدوات تحليل أو تتبع. تبقى مكتبتك وتقدمك وإعداداتك على جهازك. لا تجرى طلبات الشبكة إلا عندما تختار جلب مقالات أو تعريفات قاموس أو نطق صوتي أو عناصر مشتركة.
+
+مفتوح المصدر:
+يصدر GapLingo بموجب ترخيص MIT. وتبقى النصوص المدمجة والمجلوبة خاضعة لتراخيصها المفتوحة الخاصة."
+Hebrew (Israel),iw-IL,GapLingo,"למדו אנגלית, גרמנית וצ׳כית אופליין עם תרגילי השלמה.","GapLingo היא אפליקציית לימוד שפות שפועלת ללא חיבור לאינטרנט והופכת טקסטים ברישיון פתוח לתרגילי קריאה ודקדוק אינטראקטיביים.
+
+תרגלו אנגלית, גרמנית וצ׳כית (עם ממשק באנגלית, גרמנית או צ׳כית) בעזרת טקסטים מובנים מרמה A1 עד C2, או הוסיפו חומרי קריאה משלכם.
+
+מה אפשר לעשות:
+- לקרוא ולתרגל אופליין עם טקסטים למתחילים ולמתקדמים לפי רמות CEFR (מ-A1 עד C2).
+- לגלות מאמרים חופשיים וספרים מרובי פרקים מתוך Wikipedia, Simple English Wikipedia, Klexikon, Wikisource ו-Global Voices.
+- להדביק טקסט משלכם, לייבא מכתובת URL או לערוך טקסטים שמורים בכל עת.
+- לארגן ספרים ומאמרים באוספים, להוריד פרקים בנפרד או את כולם יחד, ולהגדיר ברירות מחדל לתרגילים לכל אוסף או פרק.
+- להקיש על כל מילה בזמן קריאה או תרגול כדי לצפות בהגדרה ב-Wiktionary ולעבור למילים מקושרות.
+- לתרגל חמישה סוגי תרגילים: תוויות יידוע, מילות יחס, מילים חסרות, סדר פסקאות וסדר מילים במשפט, עם רב-ברירה, בנק מילים, הקלדה ורמזים.
+- להתאים את נוחות הקריאה עם ערכות נושא בהירה, ספיה וכהה, גודל גופן מתכוונן וחלוקה אוטומטית של טקסטים ארוכים לחלקים.
+- לעקוב אחר הדיוק ורצף הימים במסך ההתקדמות, ולגבות או לשחזר את הספרייה וההתקדמות בקובץ JSON מקומי.
+- לשתף תרגילים ואוספים באמצעות קישור.
+
+פרטיות:
+GapLingo אינה דורשת חשבון, אינה כוללת פרסומות ואינה משתמשת בכלי אנליטיקה או מעקב. הספרייה, ההתקדמות וההגדרות שלכם נשארות במכשיר. בקשות רשת מתבצעות רק כשאתם בוחרים להוריד מאמרים, הגדרות מילון, קובצי שמע להגייה או פריטים משותפים.
+
+קוד פתוח:
+GapLingo מופצת תחת רישיון MIT. הטקסטים המובנים והמיובאים נשארים כפופים לרישיונות הפתוחים שלהם."
+Japanese (Japan),ja-JP,GapLingo,英語・ドイツ語・チェコ語をオフラインの穴埋め問題で学習。,"GapLingo は、オープンライセンスのテキストをインタラクティブな読解・文法演習に変換するオフライン対応の語学学習アプリです。
+
+A1 から C2 までの内蔵テキスト、またはご自身の読み物を使って、英語・ドイツ語・チェコ語を練習できます（アプリの表示言語は英語・ドイツ語・チェコ語に対応）。
+
+主な機能:
+- CEFR レベル（A1〜C2）別に整理されたスターターテキストで、オフラインのまま読んで練習できます。
+- Wikipedia、Simple English Wikipedia、Klexikon、Wikisource、Global Voices から無料の記事や複数章の書籍を見つけて保存できます。
+- 自分のテキストを貼り付けたり、URL から読み込んだり、保存したテキストをいつでも編集したりできます。
+- 書籍や記事をコレクションで整理し、章を個別または一括でダウンロードして、コレクションや章ごとの既定の演習設定を行えます。
+- 読書中や演習中に単語をタップすると Wiktionary の定義を確認でき、リンクされた語をたどって調べられます。
+- 冠詞、前置詞、穴埋め、段落の並べ替え、語順の並べ替えの 5 種類の演習に対応。選択式、ワードバンク、入力式、ヒント機能を利用できます。
+- ライト、セピア、ダークのテーマ、文字サイズの調整、長文の自動分割で快適に読書できます。
+- 進捗画面で正答率と連続学習記録を確認し、ローカルの JSON ファイルでライブラリや進捗をバックアップ・復元できます。
+- リンクで演習やコレクションを共有できます。
+
+プライバシー:
+GapLingo はアカウント登録不要で、広告や解析・トラッキング用 SDK を含みません。ライブラリ、進捗、設定はお使いの端末内に保存されます。記事、辞書定義、発音音声、共有データの取得を選んだときのみ通信を行います。
+
+オープンソース:
+GapLingo は MIT ライセンスで公開されています。同梱および取得したテキストは、それぞれのオープンライセンスに従います。"
+Korean (South Korea),ko-KR,GapLingo,"영어, 독일어, 체코어를 오프라인 빈칸 채우기 연습으로 학습.","GapLingo는 오픈 라이선스 텍스트를 대화형 읽기 및 문법 연습 문제로 바꿔 주는 오프라인 중심 언어 학습 앱입니다.
+
+A1부터 C2까지의 기본 제공 텍스트 또는 직접 추가한 읽기 자료로 영어, 독일어, 체코어를 연습할 수 있으며, 앱 인터페이스는 영어, 독일어, 체코어를 지원합니다.
+
+주요 기능:
+- CEFR 수준(A1~C2)별로 정리된 기본 텍스트로 오프라인에서 읽고 연습하세요.
+- Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, Global Voices에서 무료 글과 여러 장으로 된 책을 찾아 저장할 수 있습니다.
+- 직접 텍스트를 붙여 넣거나 URL에서 가져오고, 저장한 텍스트를 언제든 편집하세요.
+- 책과 글을 컬렉션으로 정리하고, 장을 개별 또는 한꺼번에 내려받으며, 컬렉션이나 장별 기본 연습 설정을 지정할 수 있습니다.
+- 읽기 또는 연습 중 아무 단어나 탭해 Wiktionary 정의를 보고, 연결된 단어를 따라 탐색하세요.
+- 관사, 전치사, 빈칸 채우기, 문단 순서, 문장 어순의 5가지 유형을 객관식, 단어 모음, 직접 입력, 힌트와 함께 훈련합니다.
+- 라이트, 세피아, 다크 테마, 글꼴 크기 조절, 긴 텍스트 자동 분할로 편하게 읽을 수 있습니다.
+- 진행 화면에서 정확도와 연속 학습 기록을 확인하고, 로컬 JSON 파일로 라이브러리와 진행 상황을 백업하거나 복원하세요.
+- 링크로 연습 문제와 컬렉션을 공유할 수 있습니다.
+
+개인정보 보호:
+GapLingo는 계정이 필요 없고 광고가 없으며 분석 또는 추적 SDK를 사용하지 않습니다. 라이브러리, 진행 상황, 설정은 기기에만 저장됩니다. 글, 사전 정의, 발음 오디오 또는 공유 항목을 가져올 때만 네트워크 요청이 실행됩니다.
+
+오픈 소스:
+GapLingo는 MIT 라이선스로 배포됩니다. 포함된 텍스트와 가져온 텍스트는 각자의 오픈 라이선스를 따릅니다."
+Chinese (Simplified),zh-CN,GapLingo,离线通过互动填空练习学习英语、德语和捷克语。,"GapLingo 是一款离线优先的语言学习应用，可将开放许可文本转化为互动阅读与语法练习。
+
+你可以使用内置的 A1 至 C2 级别文本，或导入自己的阅读材料来练习英语、德语和捷克语（应用界面支持英语、德语和捷克语）。
+
+主要功能：
+- 使用按 CEFR 等级（A1 至 C2）整理的入门文本进行离线阅读和练习。
+- 从 Wikipedia、Simple English Wikipedia、Klexikon、Wikisource 和 Global Voices 发现免费文章及多章节书籍。
+- 粘贴自有文本、通过 URL 导入，或随时编辑已保存的文本。
+- 将书籍和文章整理到合集中，单独或批量下载章节，并为每个合集或章节设置默认练习偏好。
+- 阅读或练习时点击任意单词，即可查看 Wiktionary 释义，并继续浏览相关链接词汇。
+- 支持五种练习类型：冠词、介词、缺词填空、段落排序和句内词序，提供选择题、词库、输入和提示功能。
+- 支持浅色、护眼棕褐色和深色主题、可调字号以及长文本自动分段，阅读更舒适。
+- 在进度页面查看正确率和连续学习记录，并使用本地 JSON 文件备份或恢复书库与进度。
+- 通过链接分享练习和合集。
+
+隐私说明：
+GapLingo 无需注册账号，不含广告，也不使用任何分析或追踪 SDK。你的书库、进度和设置都保存在本地设备上。仅在你主动获取文章、词典释义、发音音频或分享内容时才会发起网络请求。
+
+开源许可：
+GapLingo 基于 MIT 许可证发布。内置和获取的文本继续遵循各自原有的开放许可证。"
+Chinese (Traditional),zh-TW,GapLingo,離線透過互動填空練習學習英語、德語與捷克語。,"GapLingo 是一款離線優先的語言學習應用程式，能將開放授權文本轉換為互動閱讀與文法練習。
+
+你可以使用內建的 A1 至 C2 級別文本，或匯入自己的閱讀材料來練習英語、德語和捷克語（介面支援英語、德語和捷克語）。
+
+主要功能：
+- 使用依 CEFR 等級（A1 至 C2）分類的入門文本離線閱讀與練習。
+- 從 Wikipedia、Simple English Wikipedia、Klexikon、Wikisource 和 Global Voices 探索免費文章與多章節書籍。
+- 貼上自有文本、透過 URL 匯入，或隨時編輯已儲存的內容。
+- 將書籍與文章整理至收藏中，單獨或一次下載所有章節，並為每個收藏或章節設定預設練習選項。
+- 閱讀或練習時點按任意單字即可查詢 Wiktionary 釋義，並沿著連結字詞繼續探索。
+- 支援五種練習類型：冠詞、介係詞、缺字填空、段落排序與句內詞序，提供選擇題、字詞庫、輸入與提示模式。
+- 提供淺色、復古棕與深色佈景主題、可調整字體大小及長文自動分段功能，提升閱讀舒適度。
+- 在進度頁面追蹤正確率與連續學習紀錄，並以本機 JSON 檔案備份或還原書庫與進度。
+- 透過連結分享練習與收藏。
+
+隱私權：
+GapLingo 無需帳號、不含廣告，也不使用任何分析或追蹤 SDK。你的書庫、進度與設定皆儲存在裝置上。只有在你主動下載文章、辭典釋義、發音音訊或分享內容時，才會發出網路請求。
+
+開放原始碼：
+GapLingo 採用 MIT 授權條款釋出。內建與擷取的文本均維持其原有的開放授權。"
+Hindi (India),hi-IN,GapLingo,"ऑफ़लाइन इंटरैक्टिव अभ्यास से अंग्रेज़ी, जर्मन और चेक सीखें।","GapLingo एक ऑफ़लाइन-फ़र्स्ट भाषा सीखने वाला ऐप है जो खुले लाइसेंस वाले पाठों को इंटरैक्टिव पठन और व्याकरण अभ्यासों में बदलता है।
+
+A1 से C2 स्तर के अंतर्निर्मित पाठों या अपनी खुद की पठन सामग्री के साथ अंग्रेज़ी, जर्मन और चेक का अभ्यास करें (ऐप इंटरफ़ेस अंग्रेज़ी, जर्मन या चेक में उपलब्ध है)।
+
+आप क्या कर सकते हैं:
+- CEFR स्तर (A1 से C2) के अनुसार व्यवस्थित प्रारंभिक पाठों के साथ ऑफ़लाइन पढ़ें और अभ्यास करें।
+- Wikipedia, Simple English Wikipedia, Klexikon, Wikisource और Global Voices से मुफ़्त लेख और कई अध्यायों वाली किताबें खोजें।
+- अपना पाठ पेस्ट करें, URL से आयात करें या सहेजे गए पाठों को कभी भी संपादित करें।
+- किताबों और लेखों को संग्रह (Collections) में व्यवस्थित करें, अध्यायों को अलग-अलग या एक साथ डाउनलोड करें और प्रत्येक संग्रह या अध्याय के लिए डिफ़ॉल्ट अभ्यास सेटिंग चुनें।
+- पढ़ते या अभ्यास करते समय किसी भी शब्द पर टैप करके Wiktionary अर्थ देखें और जुड़े हुए शब्दों को आगे देखें।
+- पाँच अभ्यास प्रकारों से अभ्यास करें: आर्टिकल, पूर्वसर्ग, छूटे हुए शब्द, अनुच्छेद क्रम और वाक्य शब्द क्रम। इसमें बहुविकल्पीय, शब्द बैंक, टाइप-इन और संकेत शामिल हैं।
+- लाइट, सेपिया और डार्क थीम, समायोज्य फ़ॉन्ट आकार और लंबे पाठों को स्वचालित रूप से भागों में बाँटने की सुविधा के साथ आराम से पढ़ें।
+- प्रगति (Progress) में अपनी सटीकता और स्ट्रीक देखें तथा स्थानीय JSON फ़ाइल से अपनी लाइब्रेरी और प्रगति का बैकअप लें या पुनर्स्थापित करें।
+- लिंक के ज़रिए अभ्यास और संग्रह साझा करें।
+
+गोपनीयता:
+GapLingo में खाते की ज़रूरत नहीं है, कोई विज्ञापन नहीं है और कोई एनालिटिक्स या ट्रैकिंग SDK नहीं है। आपकी लाइब्रेरी, प्रगति और सेटिंग्स आपके डिवाइस पर रहती हैं। नेटवर्क अनुरोध केवल तभी चलते हैं जब आप लेख, शब्दकोश अर्थ, उच्चारण ऑडियो या साझा आइटम डाउनलोड करना चुनते हैं।
+
+ओपन सोर्स:
+GapLingo MIT लाइसेंस के तहत जारी किया गया है। शामिल और प्राप्त किए गए पाठ अपने संबंधित खुले लाइसेंस के अंतर्गत रहते हैं।"
+Bangla (Bangladesh),bn-BD,GapLingo,"অফলাইনে ইন্টারঅ্যাকটিভ অনুশীলনে ইংরেজি, জার্মান ও চেক শিখুন।","GapLingo একটি অফলাইন-ফার্স্ট ভাষা শেখার অ্যাপ, যা মুক্ত লাইসেন্সপ্রাপ্ত পাঠ্যকে ইন্টারঅ্যাকটিভ পড়া ও ব্যাকরণ অনুশীলনে রূপান্তর করে।
+
+A1 থেকে C2 স্তরের বিল্ট-ইন পাঠ্য অথবা আপনার নিজের পাঠ্যসামগ্রী দিয়ে ইংরেজি, জার্মান ও চেক অনুশীলন করুন (অ্যাপ ইন্টারফেস ইংরেজি, জার্মান বা চেক ভাষায় উপলব্ধ)।
+
+আপনি যা করতে পারবেন:
+- CEFR স্তর (A1 থেকে C2) অনুযায়ী সাজানো প্রারম্ভিক পাঠ্য দিয়ে অফলাইনে পড়ুন ও অনুশীলন করুন।
+- Wikipedia, Simple English Wikipedia, Klexikon, Wikisource এবং Global Voices থেকে বিনামূল্যে নিবন্ধ ও একাধিক অধ্যায়ের বই খুঁজুন।
+- নিজের পাঠ্য পেস্ট করুন, URL থেকে আমদানি করুন অথবা সংরক্ষিত পাঠ্য যেকোনো সময় সম্পাদনা করুন।
+- বই ও নিবন্ধগুলো সংগ্রহ (Collections)-এ সাজান, অধ্যায়গুলো আলাদাভাবে বা একসঙ্গে ডাউনলোড করুন এবং প্রতিটি সংগ্রহ বা অধ্যায়ের জন্য ডিফল্ট অনুশীলন পছন্দ সেট করুন।
+- পড়ার বা অনুশীলনের সময় যেকোনো শব্দে ট্যাপ করে Wiktionary সংজ্ঞা দেখুন এবং সংযুক্ত শব্দগুলো ঘুরে দেখুন।
+- পাঁচ ধরনের অনুশীলন করুন: আর্টিকেল, প্রিপজিশন, হারানো শব্দ, অনুচ্ছেদের ক্রম এবং বাক্যে শব্দের ক্রম। এতে মাল্টিপল চয়েস, ওয়ার্ড ব্যাংক, টাইপ-ইন এবং ইঙ্গিত রয়েছে।
+- লাইট, সেপিয়া ও ডার্ক থিম, পরিবর্তনযোগ্য ফন্টের আকার এবং দীর্ঘ পাঠ্যকে স্বয়ংক্রিয়ভাবে অংশে ভাগ করার সুবিধা নিয়ে আরামে পড়ুন।
+- প্রগ্রেস অংশে আপনার নির্ভুলতা ও স্ট্রিক দেখুন এবং স্থানীয় JSON ফাইলের মাধ্যমে লাইব্রেরি ও অগ্রগতির ব্যাকআপ বা পুনরুদ্ধার করুন।
+- লিংকের মাধ্যমে অনুশীলন ও সংগ্রহ শেয়ার করুন।
+
+গোপনীয়তা:
+GapLingo-তে কোনো অ্যাকাউন্ট লাগে না, কোনো বিজ্ঞাপন নেই এবং কোনো অ্যানালিটিক্স বা ট্র্যাকিং SDK নেই। আপনার লাইব্রেরি, অগ্রগতি ও সেটিংস আপনার ডিভাইসেই থাকে। কেবল আপনি নিজে নিবন্ধ, অভিধানের অর্থ, উচ্চারণ অডিও বা শেয়ার করা আইটেম আনতে চাইলে নেটওয়ার্ক অনুরোধ চলে।
+
+ওপেন সোর্স:
+GapLingo MIT লাইসেন্সের অধীনে প্রকাশিত। অন্তর্ভুক্ত ও ডাউনলোড করা পাঠ্যগুলো তাদের নিজ নিজ মুক্ত লাইসেন্সের আওতায় থাকে।"
+Indonesian,id,GapLingo,"Belajar bahasa Inggris, Jerman, dan Ceko offline lewat latihan.","GapLingo adalah aplikasi belajar bahasa offline-first yang mengubah teks berlisensi terbuka menjadi latihan membaca dan tata bahasa interaktif.
+
+Latih bahasa Inggris, Jerman, dan Ceko (dengan antarmuka Inggris, Jerman, atau Ceko) menggunakan teks bawaan dari level A1 hingga C2, atau tambahkan bahan bacaan sendiri.
+
+Yang bisa Anda lakukan:
+- Baca dan berlatih offline dengan teks awal yang disusun berdasarkan level CEFR (A1 hingga C2).
+- Temukan artikel gratis dan buku multi-bab dari Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, dan Global Voices.
+- Tempel teks sendiri, impor dari URL, atau edit teks tersimpan kapan saja.
+- Atur buku dan artikel dalam Koleksi, unduh bab satu per satu atau sekaligus, dan atur preferensi latihan default per koleksi atau bab.
+- Ketuk kata apa saja saat membaca atau berlatih untuk melihat definisi Wiktionary dan menelusuri kata terkait.
+- Berlatih dengan lima jenis soal: artikel, preposisi, kata hilang, urutan paragraf, dan urutan kata dalam kalimat, lengkap dengan pilihan ganda, bank kata, ketik manual, dan petunjuk.
+- Sesuaikan kenyamanan membaca dengan tema terang, sepia, dan gelap, ukuran huruf yang dapat diatur, serta pemisahan otomatis teks panjang menjadi beberapa bagian.
+- Pantau akurasi dan rentetan belajar di Progres, lalu cadangkan atau pulihkan pustaka dan progres dengan file JSON lokal.
+- Bagikan latihan dan koleksi lewat tautan.
+
+Privasi:
+GapLingo tidak memerlukan akun, bebas iklan, dan tidak menggunakan SDK analitik atau pelacakan. Pustaka, progres, dan pengaturan Anda tetap berada di perangkat. Permintaan jaringan hanya berjalan saat Anda memilih mengunduh artikel, definisi kamus, audio pelafalan, atau item bersama.
+
+Sumber terbuka:
+GapLingo dirilis di bawah Lisensi MIT. Teks bawaan dan yang diunduh tetap mengikuti lisensi terbuka masing-masing."
+Vietnamese,vi,GapLingo,"Học tiếng Anh, Đức và Séc ngoại tuyến qua bài tập điền từ.","GapLingo là ứng dụng học ngoại ngữ ưu tiên ngoại tuyến, biến các văn bản có giấy phép mở thành bài tập đọc hiểu và ngữ pháp tương tác.
+
+Luyện tập tiếng Anh, Đức và Séc (với giao diện tiếng Anh, Đức hoặc Séc) bằng các văn bản tích hợp từ trình độ A1 đến C2, hoặc tự thêm tài liệu đọc của bạn.
+
+Những gì bạn có thể làm:
+- Đọc và luyện tập ngoại tuyến với văn bản khởi đầu sắp xếp theo trình độ CEFR (A1 đến C2).
+- Khám phá bài viết miễn phí và sách nhiều chương từ Wikipedia, Simple English Wikipedia, Klexikon, Wikisource và Global Voices.
+- Dán văn bản của riêng bạn, nhập từ URL hoặc chỉnh sửa văn bản đã lưu bất cứ lúc nào.
+- Sắp xếp sách và bài viết thành bộ sưu tập, tải từng chương hoặc tải toàn bộ cùng lúc, và đặt tùy chọn bài tập mặc định cho từng bộ sưu tập hoặc chương.
+- Chạm vào bất kỳ từ nào khi đọc hoặc làm bài để xem định nghĩa Wiktionary và theo dõi các từ liên kết.
+- Luyện với năm dạng bài tập: mạo từ, giới từ, từ còn thiếu, sắp xếp đoạn văn và sắp xếp từ trong câu, kèm trắc nghiệm, ngân hàng từ, tự nhập và gợi ý.
+- Tùy chỉnh trải nghiệm đọc với giao diện sáng, sepia và tối, cỡ chữ linh hoạt và tự động chia văn bản dài thành nhiều phần.
+- Theo dõi độ chính xác và chuỗi ngày học trong mục Tiến độ, đồng thời sao lưu hoặc khôi phục thư viện và tiến độ bằng tệp JSON cục bộ.
+- Chia sẻ bài tập và bộ sưu tập qua liên kết.
+
+Quyền riêng tư:
+GapLingo không yêu cầu tài khoản, không có quảng cáo và không sử dụng SDK phân tích hay theo dõi. Thư viện, tiến độ và cài đặt của bạn luôn nằm trên thiết bị. Yêu cầu mạng chỉ chạy khi bạn chủ động tải bài viết, định nghĩa từ điển, âm thanh phát âm hoặc nội dung được chia sẻ.
+
+Mã nguồn mở:
+GapLingo được phát hành theo Giấy phép MIT. Các văn bản tích hợp và tải về tuân theo giấy phép mở tương ứng của chúng."
+Thai,th,GapLingo,เรียนอังกฤษ เยอรมัน และเช็กแบบออฟไลน์ด้วยแบบฝึกหัดเติมคำ,"GapLingo เป็นแอปเรียนภาษาที่ใช้งานแบบออฟไลน์เป็นหลัก ซึ่งเปลี่ยนข้อความลิขสิทธิ์แบบเปิดให้เป็นแบบฝึกหัดการอ่านและไวยากรณ์แบบโต้ตอบ
+
+ฝึกภาษาอังกฤษ เยอรมัน และเช็ก (พร้อมอินเทอร์เฟซภาษาอังกฤษ เยอรมัน หรือเช็ก) ด้วยข้อความในตัวตั้งแต่ระดับ A1 ถึง C2 หรือเพิ่มสื่อการอ่านของคุณเอง
+
+สิ่งที่คุณทำได้:
+- อ่านและฝึกแบบออฟไลน์ด้วยข้อความเริ่มต้นที่จัดตามระดับ CEFR (A1 ถึง C2)
+- ค้นหาบทความฟรีและหนังสือหลายบทจาก Wikipedia, Simple English Wikipedia, Klexikon, Wikisource และ Global Voices
+- วางข้อความของคุณเอง นำเข้าจาก URL หรือแก้ไขข้อความที่บันทึกไว้ได้ตลอดเวลา
+- จัดระเบียบหนังสือและบทความไว้ในคอลเลกชัน ดาวน์โหลดทีละบทหรือทั้งหมดพร้อมกัน และตั้งค่าแบบฝึกหัดเริ่มต้นต่อคอลเลกชันหรือบทได้
+- แตะคำใดก็ได้ขณะอ่านหรือทำแบบฝึกหัดเพื่อดูคำนิยามจาก Wiktionary และกดดูคำที่เชื่อมโยงต่อได้
+- ฝึกด้วยแบบฝึกหัด 5 ประเภท ได้แก่ คำนำหน้านาม บุพบท คำที่หายไป การเรียงย่อหน้า และการเรียงคำในประโยค พร้อมตัวเลือกปรนัย คลังคำ พิมพ์คำตอบ และคำใบ้
+- ปรับความสบายตาในการอ่านด้วยธีมสว่าง ซีเปีย และมืด ปรับขนาดตัวอักษรได้ และแบ่งข้อความยาวเป็นส่วนๆ โดยอัตโนมัติ
+- ติดตามความแม่นยำและสถิติต่อเนื่องในหน้าความคืบหน้า และสำรองหรือกู้คืนคลังข้อความและความคืบหน้าด้วยไฟล์ JSON บนเครื่อง
+- แชร์แบบฝึกหัดและคอลเลกชันผ่านลิงก์
+
+ความเป็นส่วนตัว:
+GapLingo ไม่ต้องสร้างบัญชี ไม่มีโฆษณา และไม่ใช้ SDK วิเคราะห์หรือติดตามใดๆ คลังข้อความ ความคืบหน้า และการตั้งค่าของคุณจะอยู่บนอุปกรณ์เท่านั้น แอปจะเชื่อมต่อเครือข่ายเฉพาะเมื่อคุณเลือกดึงบทความ คำนิยามพจนานุกรม เสียงอ่าน หรือรายการที่แชร์
+
+โอเพนซอร์ส:
+GapLingo เผยแพร่ภายใต้สัญญาอนุญาต MIT ข้อความในตัวและที่ดึงมายังคงอยู่ภายใต้สัญญาอนุญาตแบบเปิดของแต่ละแหล่ง"
+Filipino,fil,GapLingo,"Matuto ng English, German, at Czech offline gamit ang exercises.","Ang GapLingo ay isang offline-first na language-learning app na ginagawang interactive na ehersisyo sa pagbasa at gramatika ang mga tekstong may bukas na lisensya.
+
+Magpraktis ng English, German, at Czech (may interface na English, German, o Czech) gamit ang built-in na mga teksto mula A1 hanggang C2, o maglagay ng sarili mong babasahin.
+
+Ano ang magagawa mo:
+- Magbasa at magpraktis offline gamit ang mga panimulang teksto na nakaayos ayon sa antas ng CEFR (A1 hanggang C2).
+- Tumuklas ng mga libreng artikulo at librong may maraming kabanata mula sa Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, at Global Voices.
+- Mag-paste ng sariling teksto, mag-import mula sa URL, o mag-edit ng mga naka-save na teksto anumang oras.
+- Ayusin ang mga libro at artikulo sa Collections, mag-download ng mga kabanata nang isa-isa o sabay-sabay, at magtakda ng default na setting ng ehersisyo kada koleksyon o kabanata.
+- I-tap ang anumang salita habang nagbabasa o nagpapraktis upang makita ang kahulugan sa Wiktionary at sundan ang mga kaugnay na salita.
+- Mag-ensayo gamit ang limang uri ng ehersisyo: mga artikulo, pang-ukol, nawawalang salita, pagkakasunod-sunod ng talata, at ayos ng salita sa pangungusap, na may multiple choice, word bank, type-in, at hints.
+- I-customize ang pagbasa gamit ang Light, Sepia, at Dark themes, nababagong laki ng font, at awtomatikong paghati ng mahahabang teksto.
+- Subaybayan ang iyong katumpakan at streak sa Progress, at i-back up o i-restore ang library at progreso gamit ang lokal na JSON file.
+- Magbahagi ng mga ehersisyo at koleksyon sa pamamagitan ng link.
+
+Privacy:
+Hindi kailangan ng account sa GapLingo, walang ads, at walang analytics o tracking SDKs. Nananatili sa device mo ang iyong library, progreso, at settings. Tumatakbo lang ang network requests kapag pinili mong kumuha ng artikulo, depinisyon sa diksyunaryo, audio pronunciation, o shared items.
+
+Open source:
+Inilalabas ang GapLingo sa ilalim ng MIT License. Ang mga kasamang at kinuha mong teksto ay nananatili sa kani-kanilang bukas na lisensya."
+Malay,ms,GapLingo,"Belajar Inggeris, Jerman dan Czech luar talian dengan latihan.","GapLingo ialah aplikasi pembelajaran bahasa luar talian yang menukar teks berlesen terbuka kepada latihan membaca dan tatabahasa interaktif.
+
+Latih bahasa Inggeris, Jerman dan Czech (dengan antara muka Inggeris, Jerman atau Czech) menggunakan teks terbina dari tahap A1 hingga C2, atau tambah bahan bacaan anda sendiri.
+
+Perkara yang boleh anda lakukan:
+- Baca dan berlatih luar talian dengan teks permulaan yang disusun mengikut tahap CEFR (A1 hingga C2).
+- Teroka artikel percuma dan buku pelbagai bab daripada Wikipedia, Simple English Wikipedia, Klexikon, Wikisource dan Global Voices.
+- Tampal teks anda sendiri, import daripada URL atau sunting teks yang disimpan pada bila-bila masa.
+- Susun buku dan artikel dalam Koleksi, muat turun bab satu demi satu atau sekali gus, dan tetapkan pilihan latihan lalai bagi setiap koleksi atau bab.
+- Ketik mana-mana perkataan semasa membaca atau berlatih untuk melihat takrif Wiktionary dan meneroka perkataan berkaitan.
+- Berlatih dengan lima jenis latihan: kata sandang, kata sendi nama, perkataan hilang, susunan perenggan dan susunan perkataan dalam ayat, dengan aneka pilihan, bank kata, taip sendiri dan petunjuk.
+- Laraskan keselesaan membaca dengan tema terang, sepia dan gelap, saiz fon boleh laras serta pembahagian automatik teks panjang kepada bahagian.
+- Jejak ketepatan dan rentetan anda dalam Kemajuan, serta sandarkan atau pulihkan pustaka dan kemajuan melalui fail JSON tempatan.
+- Kongsi latihan dan koleksi melalui pautan.
+
+Privasi:
+GapLingo tidak memerlukan akaun, tidak mengandungi iklan dan tidak menggunakan SDK analitik atau penjejakan. Pustaka, kemajuan dan tetapan anda kekal pada peranti anda. Permintaan rangkaian hanya dijalankan apabila anda memilih untuk memuat turun artikel, takrif kamus, audio sebutan atau item dikongsi.
+
+Sumber terbuka:
+GapLingo dikeluarkan di bawah Lesen MIT. Teks terbina dan dimuat turun kekal di bawah lesen terbuka masing-masing."
