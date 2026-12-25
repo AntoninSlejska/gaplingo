@@ -102,15 +102,24 @@ void main() {
       await tester.tap(find.text('Start Exercise'));
       await tester.pumpAndSettle();
 
-      // Use Hint once to advance progress to 1 / total
+      // First tap on Hint shows a non-solving clue and switches button to Reveal
       await tester.tap(find.text('Hint'));
       await tester.pumpAndSettle();
+      expect(find.text('Reveal'), findsOneWidget);
 
-      final sessionsMid = await db.getAllSessions();
-      expect(sessionsMid.length, 1);
-      final savedId = sessionsMid.single.id;
-      expect(sessionsMid.single.status, AppDatabase.sessionStatusInProgress);
-      final totalItems = sessionsMid.single.totalItems;
+      final sessionsAfterClue = await db.getAllSessions();
+      expect(sessionsAfterClue.length, 1);
+      final savedId = sessionsAfterClue.single.id;
+      expect(
+        sessionsAfterClue.single.status,
+        AppDatabase.sessionStatusInProgress,
+      );
+      final totalItems = sessionsAfterClue.single.totalItems;
+      expect(find.textContaining('0 / $totalItems'), findsOneWidget);
+
+      // Second tap (Reveal) solves the blank and advances progress to 1 / total
+      await tester.tap(find.text('Reveal'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('1 / $totalItems'), findsOneWidget);
 
       // Leave the exercise
@@ -128,15 +137,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('1 / $totalItems'), findsOneWidget);
 
-      // Finish remaining blanks with Hint
-      for (var i = 0; i < totalItems + 2; i++) {
+      // Finish remaining blanks with Hint -> Reveal
+      for (var i = 0; i < totalItems * 2 + 4; i++) {
         final finishFinder = find.text('Finish');
         if (finishFinder.evaluate().isNotEmpty) {
           await tester.tap(finishFinder);
           await tester.pumpAndSettle();
           break;
         }
-        await tester.tap(find.text('Hint'));
+        final revealFinder = find.text('Reveal');
+        if (revealFinder.evaluate().isNotEmpty) {
+          await tester.tap(revealFinder);
+        } else {
+          await tester.tap(find.text('Hint'));
+        }
         await tester.pumpAndSettle();
       }
 

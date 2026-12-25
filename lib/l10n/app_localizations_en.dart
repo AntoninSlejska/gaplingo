@@ -328,6 +328,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseHint => 'Hint';
 
   @override
+  String get exerciseReveal => 'Reveal';
+
+  @override
   String get exerciseCheck => 'Check';
 
   @override

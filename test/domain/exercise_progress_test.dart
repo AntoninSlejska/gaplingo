@@ -38,6 +38,7 @@ void main() {
       activeBlankIndex: 0,
       checkedAll: true,
       doneCount: 1,
+      hintLevels: [1],
     );
     const config = ExerciseConfig(
       type: ExerciseType.articles,
@@ -98,6 +99,26 @@ void main() {
     expect(restored.activeBlankIndex, 0);
     expect(restored.checkedAll, isTrue);
     expect(restored.doneCount, 1);
+    expect(restored.hintLevels, [1]);
+  });
+
+  test('ClozeProgressSnapshot parses legacy JSON without hintLevels', () {
+    final legacy = ClozeProgressSnapshot.fromJson({
+      'kind': 'cloze',
+      'answers': [''],
+      'states': ['empty'],
+      'attempts': [0],
+      'usedHints': [false],
+      'firstTryCorrect': [null],
+      'firstWrongAnswers': [null],
+      'placedBankIndex': [null],
+      'activeBlankIndex': 0,
+      'checkedAll': false,
+      'doneCount': 0,
+    });
+    expect(legacy.hintLevels, isNull);
+    expect(legacy.matchesLength(1), isTrue);
+    expect(legacy.toJson().containsKey('hintLevels'), isFalse);
   });
 
   test('SequenceOrderProgressSnapshot round-trips and validates permutations', () {

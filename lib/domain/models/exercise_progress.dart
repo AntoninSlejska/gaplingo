@@ -38,6 +38,7 @@ class ClozeProgressSnapshot extends ExerciseProgressSnapshot {
     required this.activeBlankIndex,
     required this.checkedAll,
     required this.doneCount,
+    this.hintLevels,
   });
 
   factory ClozeProgressSnapshot.fromJson(Map<String, dynamic> json) {
@@ -66,6 +67,9 @@ class ClozeProgressSnapshot extends ExerciseProgressSnapshot {
       activeBlankIndex: (json['activeBlankIndex'] as num?)?.toInt() ?? 0,
       checkedAll: json['checkedAll'] as bool? ?? false,
       doneCount: (json['doneCount'] as num?)?.toInt() ?? 0,
+      hintLevels: (json['hintLevels'] as List<dynamic>?)
+          ?.map((e) => (e as num).toInt())
+          .toList(),
     );
   }
 
@@ -80,6 +84,7 @@ class ClozeProgressSnapshot extends ExerciseProgressSnapshot {
   final bool checkedAll;
   @override
   final int doneCount;
+  final List<int>? hintLevels;
 
   bool matchesLength(int count) {
     return answers.length == count &&
@@ -88,7 +93,8 @@ class ClozeProgressSnapshot extends ExerciseProgressSnapshot {
         usedHints.length == count &&
         firstTryCorrect.length == count &&
         firstWrongAnswers.length == count &&
-        placedBankIndex.length == count;
+        placedBankIndex.length == count &&
+        (hintLevels == null || hintLevels!.length == count);
   }
 
   @override
@@ -104,6 +110,7 @@ class ClozeProgressSnapshot extends ExerciseProgressSnapshot {
         'activeBlankIndex': activeBlankIndex,
         'checkedAll': checkedAll,
         'doneCount': doneCount,
+        if (hintLevels != null) 'hintLevels': hintLevels,
       };
 }
 

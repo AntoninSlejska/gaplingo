@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../domain/engines/cloze_hint_helper.dart';
 import '../../../domain/engines/exercise_generator.dart';
 import '../../../domain/models/exercise_config.dart';
 import '../../../domain/models/exercise_model.dart';
@@ -49,6 +50,7 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
   late final List<_BlankState> _states;
   late final List<int> _attempts;
   late final List<bool> _usedHints;
+  late final List<int> _hintLevels;
   late final List<bool?> _firstTryCorrect;
   late final List<String?> _firstWrongAnswers;
 
@@ -60,7 +62,12 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
 
   final _textController = TextEditingController();
   final _focusNode = FocusNode();
+  final _wordBankScrollController = ScrollController();
+  final Map<int, GlobalKey> _wordBankChipKeys = {};
   final Map<int, TapGestureRecognizer> _wordRecognizers = {};
+  bool _canScrollWordBankUp = false;
+  bool _canScrollWordBankDown = false;
+  bool _scrollIndicatorUpdateScheduled = false;
 
   @override
   void initState() {
@@ -83,6 +90,14 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
           .toList();
       _attempts = List<int>.from(initial.attempts);
       _usedHints = List<bool>.from(initial.usedHints);
+      _hintLevels = initial.hintLevels != null
+          ? List<int>.from(initial.hintLevels!)
+          : [
+              for (var i = 0; i < count; i++)
+                _usedHints[i]
+                    ? (_states[i] == _BlankState.correct ? 2 : 1)
+                    : 0,
+            ];
       _firstTryCorrect = List<bool?>.from(initial.firstTryCorrect);
       _firstWrongAnswers = List<String?>.from(initial.firstWrongAnswers);
       _placedBankIndex = initial.placedBankIndex
@@ -95,10 +110,15 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       _states = List<_BlankState>.filled(count, _BlankState.empty);
       _attempts = List<int>.filled(count, 0);
       _usedHints = List<bool>.filled(count, false);
+      _hintLevels = List<int>.filled(count, 0);
       _firstTryCorrect = List<bool?>.filled(count, null);
       _firstWrongAnswers = List<String?>.filled(count, null);
       _placedBankIndex = List<int?>.filled(count, null);
     }
+    _wordBankScrollController.addListener(_updateWordBankScrollIndicators);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _updateWordBankScrollIndicators(),
+    );
     _rebuildWordRecognizers();
     _syncControllerToActiveBlank();
   }
@@ -115,9 +135,42 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
   @override
   void dispose() {
     _disposeWordRecognizers();
+    _wordBankScrollController.removeListener(_updateWordBankScrollIndicators);
+    _wordBankScrollController.dispose();
     _textController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _scheduleWordBankScrollIndicatorUpdate() {
+    if (_scrollIndicatorUpdateScheduled) return;
+    _scrollIndicatorUpdateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollIndicatorUpdateScheduled = false;
+      _updateWordBankScrollIndicators();
+    });
+  }
+
+  void _updateWordBankScrollIndicators() {
+    if (!mounted) return;
+    if (!_wordBankScrollController.hasClients) {
+      if (_canScrollWordBankUp || _canScrollWordBankDown) {
+        setState(() {
+          _canScrollWordBankUp = false;
+          _canScrollWordBankDown = false;
+        });
+      }
+      return;
+    }
+    final position = _wordBankScrollController.position;
+    final canUp = position.pixels > 1.0;
+    final canDown = position.maxScrollExtent - position.pixels > 1.0;
+    if (canUp != _canScrollWordBankUp || canDown != _canScrollWordBankDown) {
+      setState(() {
+        _canScrollWordBankUp = canUp;
+        _canScrollWordBankDown = canDown;
+      });
+    }
   }
 
   void _disposeWordRecognizers() {
@@ -198,8 +251,11 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
         : trimmed;
 
     setState(() {
-      // If replacing a previously placed word-bank chip, release it first.
-      if (bankChipIndex != null) {
+      // Keep wrong chips available in the word bank during instant feedback so
+      // they cannot block other blanks; otherwise bind and release prior slot.
+      final bindBankChip = bankChipIndex != null &&
+          (!widget.config.instantFeedback || isMatch);
+      if (bindBankChip) {
         for (var i = 0; i < _placedBankIndex.length; i++) {
           if (_placedBankIndex[i] == bankChipIndex) {
             _placedBankIndex[i] = null;
@@ -210,7 +266,7 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       }
 
       _answers[blankIndex] = normalizedAnswer;
-      _placedBankIndex[blankIndex] = bankChipIndex;
+      _placedBankIndex[blankIndex] = bindBankChip ? bankChipIndex : null;
       _attempts[blankIndex]++;
 
       if (widget.config.instantFeedback) {
@@ -282,35 +338,117 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
         activeBlankIndex: _activeBlankIndex,
         checkedAll: _checkedAll,
         doneCount: resolvedDone,
+        hintLevels: List<int>.from(_hintLevels),
       ),
     );
   }
 
-  void _useHint() {
-    final blank = widget.exercise.blanks[_activeBlankIndex];
+  void _onHintOrRevealPressed() {
+    if (_states[_activeBlankIndex] == _BlankState.correct) return;
+    if (_hintLevels[_activeBlankIndex] == 0) {
+      _showProgressiveHint();
+    } else {
+      _revealActiveBlank();
+    }
+  }
+
+  void _showProgressiveHint() {
+    final blankIndex = _activeBlankIndex;
+    final blank = widget.exercise.blanks[blankIndex];
     setState(() {
-      _usedHints[_activeBlankIndex] = true;
-      _firstTryCorrect[_activeBlankIndex] ??= false;
-      if (_attempts[_activeBlankIndex] > 0) {
-        _attempts[_activeBlankIndex]++;
+      _hintLevels[blankIndex] = 1;
+      _usedHints[blankIndex] = true;
+      _firstTryCorrect[blankIndex] ??= false;
+      if (_states[blankIndex] == _BlankState.wrong) {
+        _answers[blankIndex] = '';
+        _placedBankIndex[blankIndex] = null;
+        _states[blankIndex] = _BlankState.empty;
       }
-      _answers[_activeBlankIndex] = blank.expected;
-      _states[_activeBlankIndex] = _BlankState.correct;
+      _syncControllerToActiveBlank();
+    });
+    _emitSnapshot();
+    if (widget.exercise.inputMode == ClozeInputMode.wordBank) {
+      _scrollHintChipIntoView(blank.expected);
+    }
+  }
+
+  void _scrollHintChipIntoView(String expected) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final bank = widget.exercise.wordBank;
+      int? targetIdx;
+      for (var i = 0; i < bank.length; i++) {
+        if (!_placedBankIndex.contains(i) && bank[i] == expected) {
+          targetIdx = i;
+          break;
+        }
+      }
+      if (targetIdx == null) {
+        for (var i = 0; i < bank.length; i++) {
+          if (!_placedBankIndex.contains(i) &&
+              ClozeHintHelper.matchesWordBankHint(
+                candidate: bank[i],
+                expected: expected,
+              )) {
+            targetIdx = i;
+            break;
+          }
+        }
+      }
+      if (targetIdx == null) return;
+      final ctx = _wordBankChipKeys[targetIdx]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 220),
+          alignment: 0.5,
+        );
+      }
+    });
+  }
+
+  void _revealActiveBlank() {
+    final blankIndex = _activeBlankIndex;
+    final blank = widget.exercise.blanks[blankIndex];
+    setState(() {
+      _hintLevels[blankIndex] = 2;
+      _usedHints[blankIndex] = true;
+      _firstTryCorrect[blankIndex] ??= false;
+      if (_attempts[blankIndex] > 0) {
+        _attempts[blankIndex]++;
+      }
+      _answers[blankIndex] = blank.expected;
+      _states[blankIndex] = _BlankState.correct;
       if (widget.exercise.inputMode == ClozeInputMode.wordBank) {
-        final chipIdx = _findAvailableBankIndex(blank.expected);
-        _placedBankIndex[_activeBlankIndex] = chipIdx;
+        _placedBankIndex[blankIndex] = _claimBankIndex(
+          blank.expected,
+          forBlankIndex: blankIndex,
+        );
       }
-      _advanceToNextUnsolved(_activeBlankIndex);
+      _advanceToNextUnsolved(blankIndex);
       _syncControllerToActiveBlank();
     });
     _notifyProgress();
   }
 
-  int? _findAvailableBankIndex(String word) {
-    for (var i = 0; i < widget.exercise.wordBank.length; i++) {
-      if (widget.exercise.wordBank[i] == word &&
-          !_placedBankIndex.contains(i)) {
+  int? _claimBankIndex(String word, {required int forBlankIndex}) {
+    final bank = widget.exercise.wordBank;
+    for (var i = 0; i < bank.length; i++) {
+      if (bank[i] == word && !_placedBankIndex.contains(i)) {
         return i;
+      }
+    }
+    for (var j = 0; j < _placedBankIndex.length; j++) {
+      if (j == forBlankIndex || _states[j] == _BlankState.correct) continue;
+      final placedIdx = _placedBankIndex[j];
+      if (placedIdx != null &&
+          placedIdx >= 0 &&
+          placedIdx < bank.length &&
+          bank[placedIdx] == word) {
+        _placedBankIndex[j] = null;
+        _answers[j] = '';
+        _states[j] = _BlankState.empty;
+        return placedIdx;
       }
     }
     return null;
@@ -445,12 +583,28 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
         }
       } else {
         final blank = widget.exercise.blanks[blankIndex];
+        String? hintClue;
+        if (_hintLevels[blankIndex] >= 1 &&
+            _states[blankIndex] != _BlankState.correct) {
+          if (widget.exercise.inputMode == ClozeInputMode.multipleChoice) {
+            final eliminated = ClozeHintHelper.eliminatedChoiceIndices(
+              blank: blank,
+              caseSensitive: widget.config.caseSensitive,
+            );
+            if (eliminated.isEmpty) {
+              hintClue = ClozeHintHelper.buildMaskedClue(blank.expected);
+            }
+          } else {
+            hintClue = ClozeHintHelper.buildMaskedClue(blank.expected);
+          }
+        }
         final pill = _BlankPillWidget(
           index: blankIndex,
           answer: _answers[blankIndex],
           state: _states[blankIndex],
           isActive: blankIndex == _activeBlankIndex,
           acceptDrop: widget.exercise.inputMode == ClozeInputMode.wordBank,
+          hintClue: hintClue,
           minWidth: blank.visiblePrefix.isEmpty ? 54 : 38,
           fontScale: widget.fontScale,
           onTap: () => _selectBlank(blankIndex),
@@ -529,13 +683,25 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: _states[_activeBlankIndex] == _BlankState.correct
-                        ? null
-                        : _useHint,
-                    icon: const Icon(Icons.lightbulb_outline, size: 18),
-                    label: Text(l10n.exerciseHint),
-                  ),
+                  () {
+                    final isActiveCorrect =
+                        _states[_activeBlankIndex] == _BlankState.correct;
+                    final showReveal = !isActiveCorrect &&
+                        _hintLevels[_activeBlankIndex] >= 1;
+                    return OutlinedButton.icon(
+                      onPressed:
+                          isActiveCorrect ? null : _onHintOrRevealPressed,
+                      icon: Icon(
+                        showReveal
+                            ? Icons.visibility_outlined
+                            : Icons.lightbulb_outline,
+                        size: 18,
+                      ),
+                      label: Text(
+                        showReveal ? l10n.exerciseReveal : l10n.exerciseHint,
+                      ),
+                    );
+                  }(),
                   const SizedBox(width: 8),
                   IconButton(
                     tooltip: l10n.exercisePrev,
@@ -575,28 +741,46 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
   }
 
   Widget _buildMultipleChoiceTray(BuildContext context, ClozeBlank activeBlank) {
+    final isActiveCorrect = _states[_activeBlankIndex] == _BlankState.correct;
+    final eliminated = !isActiveCorrect && _hintLevels[_activeBlankIndex] >= 1
+        ? ClozeHintHelper.eliminatedChoiceIndices(
+            blank: activeBlank,
+            caseSensitive: widget.config.caseSensitive,
+          )
+        : const <int>{};
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       alignment: WrapAlignment.center,
-      children: activeBlank.choices.map((choice) {
-        final isSelected = _answers[_activeBlankIndex] == choice;
-        return ActionChip(
-          label: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: Text(
-              choice,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-          ),
-          backgroundColor: isSelected
-              ? Theme.of(context).colorScheme.primaryContainer
-              : null,
-          onPressed: _states[_activeBlankIndex] == _BlankState.correct
-              ? null
-              : () => _submitAnswerForBlank(_activeBlankIndex, choice),
-        );
-      }).toList(),
+      children: [
+        for (var i = 0; i < activeBlank.choices.length; i++)
+          () {
+            final choice = activeBlank.choices[i];
+            final isSelected = _answers[_activeBlankIndex] == choice;
+            final isEliminated = eliminated.contains(i);
+            final chip = ActionChip(
+              label: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  choice,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    decoration:
+                        isEliminated ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+              ),
+              backgroundColor: isSelected
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : null,
+              onPressed: isActiveCorrect || isEliminated
+                  ? null
+                  : () => _submitAnswerForBlank(_activeBlankIndex, choice),
+            );
+            return isEliminated ? Opacity(opacity: 0.4, child: chip) : chip;
+          }(),
+      ],
     );
   }
 
@@ -623,38 +807,147 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
       );
     }
 
+    final theme = Theme.of(context);
+    final readingTheme = context.readingTheme;
+    final activeBlank = widget.exercise.blanks[_activeBlankIndex];
+    final isHintActive = _hintLevels[_activeBlankIndex] >= 1 &&
+        _states[_activeBlankIndex] != _BlankState.correct;
+    final platform = theme.platform;
+    final isTouchPlatform =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.android;
+    final surfaceColor = theme.colorScheme.surface;
+
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 112),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            alignment: WrapAlignment.center,
-            children: availableIndices.map((chipIdx) {
-              final word = bank[chipIdx];
-              final chip = ActionChip(
-                label: Text(word),
-                onPressed: () => _submitAnswerForBlank(
-                  _activeBlankIndex,
-                  word,
-                  bankChipIndex: chipIdx,
+      constraints: const BoxConstraints(maxHeight: 136),
+      child: Stack(
+        children: [
+          NotificationListener<ScrollMetricsNotification>(
+            onNotification: (_) {
+              _scheduleWordBankScrollIndicatorUpdate();
+              return false;
+            },
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (_) {
+                _scheduleWordBankScrollIndicatorUpdate();
+                return false;
+              },
+              child: Scrollbar(
+                controller: _wordBankScrollController,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: _wordBankScrollController,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.center,
+                      children: availableIndices.map((chipIdx) {
+                        final word = bank[chipIdx];
+                        final matchesHint = isHintActive &&
+                            ClozeHintHelper.matchesWordBankHint(
+                              candidate: word,
+                              expected: activeBlank.expected,
+                            );
+                        final chip = ActionChip(
+                          backgroundColor:
+                              matchesHint ? readingTheme.hintBg : null,
+                          side: matchesHint
+                              ? BorderSide(color: readingTheme.hintFg)
+                              : null,
+                          label: Text(
+                            word,
+                            style: matchesHint
+                                ? TextStyle(
+                                    color: readingTheme.hintFg,
+                                    fontWeight: FontWeight.w600,
+                                  )
+                                : null,
+                          ),
+                          onPressed: () => _submitAnswerForBlank(
+                            _activeBlankIndex,
+                            word,
+                            bankChipIndex: chipIdx,
+                          ),
+                        );
+                        final feedback = Material(
+                          elevation: 4,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Chip(label: Text(word)),
+                        );
+                        final childWhenDragging =
+                            Opacity(opacity: 0.35, child: chip);
+                        final key = _wordBankChipKeys.putIfAbsent(
+                          chipIdx,
+                          GlobalKey.new,
+                        );
+                        if (isTouchPlatform) {
+                          return LongPressDraggable<int>(
+                            key: key,
+                            delay: const Duration(milliseconds: 220),
+                            data: chipIdx,
+                            feedback: feedback,
+                            childWhenDragging: childWhenDragging,
+                            child: chip,
+                          );
+                        }
+                        return Draggable<int>(
+                          key: key,
+                          data: chipIdx,
+                          feedback: feedback,
+                          childWhenDragging: childWhenDragging,
+                          child: chip,
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
-              );
-              return Draggable<int>(
-                data: chipIdx,
-                feedback: Material(
-                  elevation: 4,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Chip(label: Text(word)),
-                ),
-                childWhenDragging: Opacity(opacity: 0.35, child: chip),
-                child: chip,
-              );
-            }).toList(),
+              ),
+            ),
           ),
-        ),
+          if (_canScrollWordBankUp)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 18,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        surfaceColor,
+                        surfaceColor.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (_canScrollWordBankDown)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 18,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        surfaceColor,
+                        surfaceColor.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -663,9 +956,34 @@ class _ClozeExerciseViewState extends State<ClozeExerciseView> {
     final quickChars = widget.pack.quickChars;
     final activeBlank = widget.exercise.blanks[_activeBlankIndex];
     final hasPrefix = activeBlank.visiblePrefix.isNotEmpty;
+    final readingTheme = context.readingTheme;
+    final showHintClue = _hintLevels[_activeBlankIndex] >= 1 &&
+        _states[_activeBlankIndex] != _BlankState.correct;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (showHintClue) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: readingTheme.hintBg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: readingTheme.hintFg.withValues(alpha: 0.5),
+              ),
+            ),
+            child: Text(
+              '${l10n.exerciseHint}: ${activeBlank.visiblePrefix}${ClozeHintHelper.buildMaskedClue(activeBlank.expected)}',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: readingTheme.hintFg,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.0,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (quickChars.isNotEmpty)
           SizedBox(
             height: 36,
@@ -770,6 +1088,7 @@ class _BlankPillWidget extends StatelessWidget {
     required this.state,
     required this.isActive,
     required this.acceptDrop,
+    this.hintClue,
     this.minWidth = 54,
     required this.fontScale,
     required this.onTap,
@@ -781,6 +1100,7 @@ class _BlankPillWidget extends StatelessWidget {
   final _BlankState state;
   final bool isActive;
   final bool acceptDrop;
+  final String? hintClue;
   final double minWidth;
   final double fontScale;
   final VoidCallback onTap;
@@ -794,6 +1114,7 @@ class _BlankPillWidget extends StatelessWidget {
     Color bg;
     Color fg;
     Color borderColor;
+    final showHintClue = state == _BlankState.empty && hintClue != null;
 
     switch (state) {
       case _BlankState.correct:
@@ -809,13 +1130,25 @@ class _BlankPillWidget extends StatelessWidget {
         fg = scheme.onSecondaryContainer;
         borderColor = isActive ? readingTheme.activeBlankBorder : scheme.outline;
       case _BlankState.empty:
-        bg = isActive
-            ? readingTheme.activeBlankBg
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.7);
-        fg = isActive ? readingTheme.activeBlankBorder : readingTheme.paperMuted;
-        borderColor =
-            isActive ? readingTheme.activeBlankBorder : scheme.outlineVariant;
+        if (showHintClue) {
+          bg = readingTheme.hintBg;
+          fg = readingTheme.hintFg;
+          borderColor =
+              isActive ? readingTheme.activeBlankBorder : readingTheme.hintFg;
+        } else {
+          bg = isActive
+              ? readingTheme.activeBlankBg
+              : scheme.surfaceContainerHighest.withValues(alpha: 0.7);
+          fg =
+              isActive ? readingTheme.activeBlankBorder : readingTheme.paperMuted;
+          borderColor =
+              isActive ? readingTheme.activeBlankBorder : scheme.outlineVariant;
+        }
     }
+
+    final displayText = answer.isEmpty
+        ? (showHintClue ? hintClue! : '${index + 1}')
+        : answer;
 
     final pill = InkWell(
       borderRadius: BorderRadius.circular(8),
@@ -833,12 +1166,13 @@ class _BlankPillWidget extends StatelessWidget {
           ),
         ),
         child: Text(
-          answer.isEmpty ? '${index + 1}' : answer,
+          displayText,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 15 * fontScale,
             fontWeight: FontWeight.w600,
             color: fg,
+            letterSpacing: showHintClue ? 0.6 : null,
           ),
         ),
       ),
