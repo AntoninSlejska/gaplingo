@@ -1114,6 +1114,24 @@ abstract class AppLocalizations {
   /// **'Default Font Size'**
   String get settingsFontSize;
 
+  /// No description provided for @settingsFontSizeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to reading texts and exercises.'**
+  String get settingsFontSizeDescription;
+
+  /// No description provided for @settingsFontSizePreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get settingsFontSizePreviewLabel;
+
+  /// No description provided for @settingsFontSizePreviewText.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading short texts every day helps new vocabulary feel natural in context.'**
+  String get settingsFontSizePreviewText;
+
   /// No description provided for @settingsLanguagePacks.
   ///
   /// In en, this message translates to:

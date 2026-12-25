@@ -581,6 +581,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsFontSize => 'Standard-Schriftgröße';
 
   @override
+  String get settingsFontSizeDescription => 'Gilt für Lesetexte und Übungen.';
+
+  @override
+  String get settingsFontSizePreviewLabel => 'Vorschau';
+
+  @override
+  String get settingsFontSizePreviewText =>
+      'Kurze Texte täglich zu lesen hilft, neue Wörter natürlich im Kontext zu lernen.';
+
+  @override
   String get settingsLanguagePacks => 'Installierte Sprachpakete';
 
   @override

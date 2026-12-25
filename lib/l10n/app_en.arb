@@ -293,6 +293,9 @@
   "settingsParagraphsAll": "All (no split)",
   "settingsReadingTheme": "Reading Theme",
   "settingsFontSize": "Default Font Size",
+  "settingsFontSizeDescription": "Applies to reading texts and exercises.",
+  "settingsFontSizePreviewLabel": "Preview",
+  "settingsFontSizePreviewText": "Reading short texts every day helps new vocabulary feel natural in context.",
   "settingsLanguagePacks": "Installed Language Packs",
   "settingsLanguagePacksSubtitle": "{count} packs loaded ({codes})",
   "@settingsLanguagePacksSubtitle": {

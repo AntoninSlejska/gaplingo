@@ -356,29 +356,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(l10n.settingsFontSize),
-                      const Spacer(),
-                      Text('${(prefs.fontScale * 100).round()}%'),
-                    ],
-                  ),
-                  Slider(
-                    value: prefs.fontScale,
-                    min: 0.85,
-                    max: 1.4,
-                    divisions: 11,
-                    onChanged: notifier.setFontScale,
-                  ),
-                ],
-              ),
-            ),
+          _FontSizeCard(
+            fontScale: prefs.fontScale,
+            onChanged: notifier.setFontScale,
           ),
           const SizedBox(height: 12),
           Card(
@@ -676,6 +656,94 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FontSizeCard extends StatelessWidget {
+  const _FontSizeCard({
+    required this.fontScale,
+    required this.onChanged,
+  });
+
+  final double fontScale;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final readingTheme = context.readingTheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  l10n.settingsFontSize,
+                  style: theme.textTheme.titleSmall,
+                ),
+                const Spacer(),
+                Text('${(fontScale * 100).round()}%'),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.settingsFontSizeDescription,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            Slider(
+              key: const Key('settings_font_size_slider'),
+              value: fontScale,
+              min: 0.85,
+              max: 1.4,
+              divisions: 11,
+              onChanged: onChanged,
+            ),
+            const SizedBox(height: 4),
+            Container(
+              key: const Key('settings_font_size_preview_box'),
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: readingTheme.paperBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color:
+                      theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.settingsFontSizePreviewLabel,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: readingTheme.paperMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.settingsFontSizePreviewText,
+                    key: const Key('settings_font_size_preview_text'),
+                    style: TextStyle(
+                      fontSize: 17 * fontScale,
+                      height: 1.65,
+                      color: readingTheme.paperText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

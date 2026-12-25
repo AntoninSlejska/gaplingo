@@ -274,6 +274,7 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         await tester.ensureVisible(find.text('Interactive Tutorial'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Interactive Tutorial'));
         await tester.pumpAndSettle();
 
