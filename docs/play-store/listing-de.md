@@ -1,15 +1,17 @@
 # Google Play Listing Copy (Deutsch)
 
+Synchronisiert mit dem Eintrag `de-DE` in [store-listing-translations.csv](store-listing-translations.csv), die alle 39 lokalisierten Play-Store-Einträge enthält.
+
 ## App-Titel (max. 30 Zeichen)
 GapLingo
 
 ## Kurzbeschreibung (max. 80 Zeichen)
-Deutsch und Englisch offline mit interaktiven Lückentext-Übungen lernen.
+Englisch, Deutsch und Tschechisch offline mit Lückentext-Übungen lernen.
 
 ## Vollständige Beschreibung (max. 4000 Zeichen)
 GapLingo ist eine Offline-first-App zum Sprachenlernen, die frei lizenzierte Texte in interaktive Lese- und Grammatikübungen verwandelt.
 
-Übe Deutsch und Englisch (mit deutscher oder englischer App-Oberfläche) mit integrierten Texten von A1 bis C2 oder nutze deine eigenen Lesetexte.
+Übe Englisch, Deutsch und Tschechisch (mit englischer, deutscher oder tschechischer App-Oberfläche) mit integrierten Texten von A1 bis C2 oder nutze deine eigenen Lesetexte.
 
 Funktionen:
 - Offline lesen und üben mit Startertexten nach GER-Niveau (A1 bis C2).

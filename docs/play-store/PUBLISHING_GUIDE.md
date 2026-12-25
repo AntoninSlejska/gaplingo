@@ -102,7 +102,7 @@ Still needed before submitting the store listing:
 
 1. **Create app**:
    - App name: `GapLingo`
-   - Default language: English (United States) or German (Germany)
+   - Default language: **English (United States)** (`en-US`), which acts as the fallback for any Play Store locale without an explicit translation
    - App or game: **App**
    - Free or paid: **Free**
 2. **Play App Signing**: Accept Google-managed App Signing when uploading the first `.aab`.
@@ -117,8 +117,10 @@ Still needed before submitting the store listing:
 4. **Store listing**:
    - Category: **Education**
    - Upload `icon-512.png`, the 1024x500 feature graphic, and phone screenshots.
-   - Paste English copy from `docs/play-store/listing-en.md` and German copy from `docs/play-store/listing-de.md`.
-5. **Release rollout**:
+   - Add translations from `docs/play-store/store-listing-translations.csv` (39 major Google Play Store languages across Europe, the Americas, Asia-Pacific, and MENA; `en-US` and `de-DE` are also mirrored in `docs/play-store/listing-en.md` and `docs/play-store/listing-de.md`).
+   - In Play Console, open **Grow** -> **Store presence** -> **Main store listing** -> **Manage translations** -> **Add your own translation text** and paste each locale's `App name` (max 30 chars), `Short description` (max 80 chars), and `Full description` (max 4000 chars). Google Play Console does not support bulk CSV import for main store listings directly; add them manually or sync them with Fastlane `supply` or the Google Play Developer API (`edits.listings`).
+5. **Global availability and release rollout**:
+   - In Play Console, open **Countries/regions** for Production and your testing tracks and select **All countries/regions** so GapLingo is available worldwide rather than limited to a few selected countries.
    - Make sure `pubspec.yaml` version build number (`+N`) is strictly greater than any previously uploaded `.aab`.
    - Upload `gaplingo-<tag>-android.aab` to **Internal testing** first.
    - Install from the Play Store internal testing link on a real Android device and verify onboarding, offline texts, Discover, Wiktionary lookup, audio playback, backup export/import, and Settings -> Privacy Policy. Confirm the GitHub Releases "Latest Release" tile is hidden.
