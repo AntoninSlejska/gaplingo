@@ -35,6 +35,9 @@ void main() {
       'en': LanguagePack.fromJsonString(
         File('assets/language_packs/en.json').readAsStringSync(),
       ),
+      'fr': LanguagePack.fromJsonString(
+        File('assets/language_packs/fr.json').readAsStringSync(),
+      ),
       'de': LanguagePack.fromJsonString(
         File('assets/language_packs/de.json').readAsStringSync(),
       ),
@@ -44,7 +47,7 @@ void main() {
     };
   });
 
-  testWidgets('Onboarding displays Czech UI and orders languages EN -> DE -> CS',
+  testWidgets('Onboarding displays Czech UI and orders languages EN -> FR -> DE -> CS',
       (tester) async {
     SharedPreferences.setMockInitialValues({
       'has_completed_onboarding': false,
@@ -79,24 +82,39 @@ void main() {
     await tester.scrollUntilVisible(find.text('Začít se učit'), 200);
     expect(find.text('Začít se učit'), findsOneWidget);
 
-    final buttons = tester
-        .widgetList<SegmentedButton<String>>(find.byType(SegmentedButton<String>))
-        .toList();
-    expect(buttons.length, 2);
-
-    expect(buttons[0].segments.map((s) => s.value).toList(), ['en', 'de', 'cs']);
-    expect(
-      buttons[0].segments.map((s) => (s.label as Text).data).toList(),
-      ['English', 'Deutsch', 'Čeština'],
+    final uiDropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byKey(const Key('onboarding_ui_language_dropdown')),
     );
-    expect(buttons[1].segments.map((s) => s.value).toList(), ['en', 'de', 'cs']);
+    final targetDropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byKey(const Key('onboarding_target_language_dropdown')),
+    );
+    expect(uiDropdown, isNotNull);
+    expect(targetDropdown, isNotNull);
+
+    final dropdowns = tester
+        .widgetList<DropdownButton<String>>(find.byType(DropdownButton<String>))
+        .toList();
+    expect(dropdowns.length, 2);
+
     expect(
-      buttons[1].segments.map((s) => (s.label as Text).data).toList(),
-      ['English (EN)', 'Deutsch (DE)', 'Čeština (CS)'],
+      dropdowns[0].items!.map((i) => i.value).toList(),
+      ['en', 'fr', 'de', 'cs'],
+    );
+    expect(
+      dropdowns[0].items!.map((i) => (i.child as Text).data).toList(),
+      ['English', 'Français', 'Deutsch', 'Čeština'],
+    );
+    expect(
+      dropdowns[1].items!.map((i) => i.value).toList(),
+      ['en', 'fr', 'de', 'cs'],
+    );
+    expect(
+      dropdowns[1].items!.map((i) => (i.child as Text).data).toList(),
+      ['English (EN)', 'Français (FR)', 'Deutsch (DE)', 'Čeština (CS)'],
     );
   });
 
-  testWidgets('Settings displays Czech UI and orders language dropdowns EN -> DE -> CS',
+  testWidgets('Settings displays Czech UI and orders language dropdowns EN -> FR -> DE -> CS',
       (tester) async {
     SharedPreferences.setMockInitialValues({
       'has_completed_onboarding': true,
@@ -142,8 +160,8 @@ void main() {
     final dropdowns = tester
         .widgetList<DropdownButton<String>>(find.byType(DropdownButton<String>))
         .toList();
-    expect(dropdowns[0].items!.map((i) => i.value).toList(), ['en', 'de', 'cs']);
-    expect(dropdowns[1].items!.map((i) => i.value).toList(), ['en', 'de', 'cs']);
+    expect(dropdowns[0].items!.map((i) => i.value).toList(), ['en', 'fr', 'de', 'cs']);
+    expect(dropdowns[1].items!.map((i) => i.value).toList(), ['en', 'fr', 'de', 'cs']);
   });
 
   testWidgets(

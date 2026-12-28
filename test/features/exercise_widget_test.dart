@@ -57,7 +57,9 @@ void main() {
     expect(find.text('Learn from real texts'), findsOneWidget);
 
     // Select English target language so we practice an A1 English story
-    await tester.tap(find.text('English (EN)'));
+    await tester.tap(find.byKey(const Key('onboarding_target_language_dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English (EN)').last);
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Start Learning'), 150);
@@ -222,9 +224,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Select Deutsch UI, English target language, and B2 CEFR level
-    await tester.tap(find.text('Deutsch'));
+    await tester.tap(find.byKey(const Key('onboarding_ui_language_dropdown')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('English (EN)'));
+    await tester.tap(find.text('Deutsch').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding_target_language_dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English (EN)').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('B2'));
     await tester.pumpAndSettle();

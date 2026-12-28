@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' as intl;
 import 'app_localizations_cs.dart';
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
 
 // ignore_for_file: type=lint
 
@@ -98,6 +99,7 @@ abstract class AppLocalizations {
     Locale('cs'),
     Locale('de'),
     Locale('en'),
+    Locale('fr'),
   ];
 
   /// No description provided for @appTitle.
@@ -2976,7 +2978,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialIntroBody.
   ///
   /// In en, this message translates to:
-  /// **'GapLingo helps you learn English, German, and Czech from real texts using interactive exercises and spaced-repetition vocabulary review.'**
+  /// **'GapLingo helps you learn English, French, German, and Czech from real texts using interactive exercises and spaced-repetition vocabulary review.'**
   String get tutorialIntroBody;
 
   /// No description provided for @tutorialIntroPointRealTexts.
@@ -3024,7 +3026,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialWorkflowDiscoverDesc.
   ///
   /// In en, this message translates to:
-  /// **'Find and download new articles and multi-chapter books from Wikipedia, Wikisource, Klexikon, and Global Voices, or import from a URL.'**
+  /// **'Find and download new articles and multi-chapter books from Wikipedia, Wikisource, Klexikon, Vikidia, and Global Voices, or import from a URL.'**
   String get tutorialWorkflowDiscoverDesc;
 
   /// No description provided for @tutorialWorkflowDictionaryDesc.
@@ -3297,7 +3299,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['cs', 'de', 'en'].contains(locale.languageCode);
+      <String>['cs', 'de', 'en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3312,6 +3314,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
   }
 
   throw FlutterError(

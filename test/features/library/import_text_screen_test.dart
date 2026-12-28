@@ -330,6 +330,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('Save to Library'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save to Library'));
     await tester.pumpAndSettle();
@@ -459,6 +460,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('Save to Library'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save to Library'));
     await tester.pumpAndSettle();
@@ -489,20 +491,29 @@ void main() {
     await tester.tap(find.text('English (EN)'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Title'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Title'),
       'Manual English Article',
+    );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'Text content'),
+      150,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Text content'),
       'This English text is pasted manually while German remains the default learning language.',
     );
+    await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Save to Library'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save to Library'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save to Library'));
     await tester.pumpAndSettle();
@@ -546,6 +557,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('Save to Library'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save to Library'));
     await tester.pumpAndSettle();
@@ -792,6 +804,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Selected Heading'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining(
+        'This highlighted paragraph arrived from Android text selection without a separate title.\n\nParagraph breaks remain intact.',
+      ),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.textContaining(
         'This highlighted paragraph arrived from Android text selection without a separate title.\n\nParagraph breaks remain intact.',

@@ -128,5 +128,32 @@ Druhý odstavec o Praze[editovat zdroj].
       expect(cleaned, contains('První odstavec s poznámkou a textem či .'));
       expect(cleaned, contains('Druhý odstavec o Praze.'));
     });
+
+    test('strips French Wikipedia trailing sections, markers, and sister project nav lines', () {
+      const raw = '''
+Projets frères : Commons, Wikidata
+
+Premier paragraphe avec une note[1] et [modifier] ou [réf. nécessaire].
+
+== Histoire ==
+Deuxième paragraphe sur Paris[modifier le wikicode].
+
+== Notes et références ==
+1. Première source
+
+== Voir aussi ==
+Lien externe
+''';
+      final cleaned = TextCleaner.cleanMediaWikiPlainText(raw);
+      expect(cleaned, isNot(contains('Projets frères')));
+      expect(cleaned, isNot(contains('[modifier]')));
+      expect(cleaned, isNot(contains('[réf. nécessaire]')));
+      expect(cleaned, isNot(contains('[modifier le wikicode]')));
+      expect(cleaned, isNot(contains('Notes et références')));
+      expect(cleaned, isNot(contains('Première source')));
+      expect(cleaned, isNot(contains('Voir aussi')));
+      expect(cleaned, contains('Premier paragraphe'));
+      expect(cleaned, contains('Deuxième paragraphe sur Paris.'));
+    });
   });
 }

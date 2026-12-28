@@ -6,16 +6,16 @@ Synced with the `en-US` entry in [store-listing-translations.csv](store-listing-
 GapLingo
 
 ## Short Description (max 80 chars)
-Learn English, German, and Czech offline with interactive gap-fill exercises.
+Learn English, French, German, and Czech offline with gap-fill exercises.
 
 ## Full Description (max 4000 chars)
 GapLingo is an offline-first language-learning app that turns open-licensed texts into interactive reading and grammar exercises.
 
-Practice English, German, and Czech (with an English, German, or Czech app interface) using built-in texts from A1 to C2, or bring your own reading material.
+Practice English, French, German, and Czech (with an English, French, German, or Czech app interface) using built-in texts from A1 to C2, or bring your own reading material.
 
 What you can do:
 - Read and practice offline with starter texts organized by CEFR level (A1 to C2).
-- Discover free articles and multi-chapter books from Wikipedia, Simple English Wikipedia, Klexikon, Wikisource, and Global Voices.
+- Discover free articles and multi-chapter books from Wikipedia, Simple English Wikipedia, Klexikon, Vikidia, Wikisource, and Global Voices.
 - Paste your own text, import from a URL, or edit saved texts anytime.
 - Organize books and articles in Collections, download chapters individually or all at once, and set default exercise preferences per collection or chapter.
 - Tap any word while reading or practicing to look up its Wiktionary definition and follow linked words to keep exploring.

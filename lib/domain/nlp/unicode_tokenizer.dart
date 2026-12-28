@@ -118,7 +118,9 @@ class UnicodeTokenizer {
 
     final abbrSet = abbreviations.map((a) => a.toLowerCase()).toSet();
     final sentences = <String>[];
-    final boundaryRegex = RegExp(r'([.!?]+)(["“”»\)\]]*)(\s+|$)');
+    final boundaryRegex = RegExp(
+      r'''([.!?]+)((?:[ \u00A0\u202F]*»|["“”’'\)\]])*)(\s+|$)''',
+    );
 
     var sentenceStart = 0;
     for (final match in boundaryRegex.allMatches(normalized)) {
@@ -159,7 +161,9 @@ class UnicodeTokenizer {
     if (text.isEmpty) return const [];
 
     final abbrSet = abbreviations.map((a) => a.toLowerCase()).toSet();
-    final boundaryRegex = RegExp(r'''([.!?]+)(["“”’'»\)\]]*)(\s+|$)''');
+    final boundaryRegex = RegExp(
+      r'''([.!?]+)((?:[ \u00A0\u202F]*»|["“”’'\)\]])*)(\s+|$)''',
+    );
     final leadingWrapper = RegExp(r'''^["“„«'\(\[]+''');
     final ranges = <({int start, int end})>[];
 

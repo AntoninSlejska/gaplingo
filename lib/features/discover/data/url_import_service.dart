@@ -622,16 +622,19 @@ class UrlImportService {
     final isKnownMediaWikiHost = host.endsWith('.wikipedia.org') ||
         host.endsWith('.wikisource.org') ||
         host.endsWith('.wikinews.org') ||
-        host == 'klexikon.zum.de';
+        host == 'klexikon.zum.de' ||
+        host == 'fr.vikidia.org';
     return isKnownMediaWikiHost && uri.pathSegments.contains('wiki');
   }
 
   static String _inferLanguageFromHost(String host, String fallback) {
     if (host == 'klexikon.zum.de') return 'de';
+    if (host == 'fr.vikidia.org') return 'fr';
     final parts = host.split('.');
     if (parts.isNotEmpty) {
       final sub = parts.first;
       if (sub == 'simple' || sub == 'en') return 'en';
+      if (sub == 'fr') return 'fr';
       if (sub == 'de') return 'de';
       if (sub == 'cs') return 'cs';
     }

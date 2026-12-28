@@ -1726,7 +1726,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get tutorialIntroBody =>
-      'GapLingo vám pomáhá učit se angličtinu, němčinu a češtinu ze skutečných textů pomocí interaktivních cvičení a opakování slovní zásoby.';
+      'GapLingo vám pomáhá učit se angličtinu, francouzštinu, němčinu a češtinu ze skutečných textů pomocí interaktivních cvičení a opakování slovní zásoby.';
 
   @override
   String get tutorialIntroPointRealTexts =>
@@ -1757,7 +1757,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get tutorialWorkflowDiscoverDesc =>
-      'Vyhledávejte a stahujte nové články a knihy z Wikipedie, Wikizdrojů, Klexikonu a Global Voices nebo importujte z URL.';
+      'Vyhledávejte a stahujte nové články a knihy z Wikipedie, Wikizdrojů, Klexikonu, Vikidie a Global Voices nebo importujte z URL.';
 
   @override
   String get tutorialWorkflowDictionaryDesc =>

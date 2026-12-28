@@ -73,22 +73,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
+                DropdownButtonFormField<String>(
+                  key: const Key('onboarding_ui_language_dropdown'),
+                  initialValue:
+                      SupportedLanguages.uiLocaleCodes.contains(_uiLocale)
+                          ? _uiLocale
+                          : SupportedLanguages.uiLocales.first.code,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                    prefixIcon: Icon(Icons.language_rounded),
+                  ),
+                  items: [
                     for (final lang in SupportedLanguages.uiLocales)
-                      ButtonSegment(
+                      DropdownMenuItem(
                         value: lang.code,
-                        label: Text(
-                          lang.nativeName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(lang.nativeName),
                       ),
                   ],
-                  selected: {_uiLocale},
-                  onSelectionChanged: (values) {
-                    final next = values.first;
+                  onChanged: (next) {
+                    if (next == null) return;
                     setState(() => _uiLocale = next);
                     ref.read(appPreferencesProvider.notifier).setUiLocale(next);
                   },
@@ -99,22 +103,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
+                DropdownButtonFormField<String>(
+                  key: const Key('onboarding_target_language_dropdown'),
+                  initialValue: SupportedLanguages.targetLanguages
+                          .any((l) => l.code == _targetLang)
+                      ? _targetLang
+                      : SupportedLanguages.targetLanguages.first.code,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                    prefixIcon: Icon(Icons.translate_rounded),
+                  ),
+                  items: [
                     for (final lang in SupportedLanguages.targetLanguages)
-                      ButtonSegment(
+                      DropdownMenuItem(
                         value: lang.code,
-                        label: Text(
-                          lang.labelWithCode,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(lang.labelWithCode),
                       ),
                   ],
-                  selected: {_targetLang},
-                  onSelectionChanged: (values) {
-                    setState(() => _targetLang = values.first);
+                  onChanged: (next) {
+                    if (next == null) return;
+                    setState(() => _targetLang = next);
                   },
                 ),
                 const SizedBox(height: 24),

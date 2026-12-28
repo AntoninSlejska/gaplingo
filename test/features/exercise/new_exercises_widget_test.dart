@@ -329,7 +329,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('English (EN)'));
+      await tester.tap(find.byKey(const Key('onboarding_target_language_dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English (EN)').last);
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(

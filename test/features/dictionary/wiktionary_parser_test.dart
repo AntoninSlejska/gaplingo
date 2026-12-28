@@ -757,4 +757,199 @@ Genitiv Plural des Substantivs Haus
       ]);
     });
   });
+
+  group('WiktionaryParser (fr.wiktionary.org)', () {
+    test('parses French entry with IPA, audio, links, and examples', () {
+      final data = {
+        'parse': {
+          'title': 'renard',
+          'text': '''
+<h2 id="Français"><span class="wikt-icon sectionlangue" id="fr"><a href="/wiki/Portail:Fran%C3%A7ais">Français</a></span></h2>
+<h3 id="Étymologie"><span class="wikt-icon titreetym">Étymologie</span></h3>
+<p>Du nom propre Renart.</p>
+<h3 id="Nom_commun"><span class="wikt-icon titredef" id="fr-nom-1">Nom commun</span></h3>
+<span class="mw-editsection">[modifier | modifier le wikicode]</span>
+<p><b>renard</b> <span class="API">\\ʁə.naʁ\\</span></p>
+<ol>
+  <li><a href="/wiki/mammif%C3%A8re">Mammifère</a> carnivore.
+    <ul>
+      <li>Un renard court dans la neige.<sup>[1]</sup></li>
+    </ul>
+  </li>
+  <li>Personne rusée.</li>
+</ol>
+<h3 id="Prononciation"><span class="wikt-icon titrepron">Prononciation</span></h3>
+<ul>
+  <li><span class="API">\\ʁə.naʁ\\</span> <audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/Fr-renard.ogg/Fr-renard.ogg.mp3" type="audio/mpeg" /></audio></li>
+</ul>
+''',
+        },
+      };
+
+      final entry = WiktionaryParser.parseFrParseResponse(
+        data: data,
+        headword: 'renard',
+        textLanguageCode: 'fr',
+      );
+      expect(entry, isNotNull);
+      expect(entry!.wiktionaryEdition, 'fr');
+      expect(entry.languageCode, 'fr');
+      expect(entry.sourceUrl, 'https://fr.wiktionary.org/wiki/renard');
+      expect(entry.sections.length, 1);
+      expect(entry.sections.first.partOfSpeech, 'Nom commun');
+      expect(entry.sections.first.ipa, r'\ʁə.naʁ\');
+      expect(entry.sections.first.definitions.length, 2);
+      expect(
+        entry.sections.first.definitions.first.examples,
+        ['Un renard court dans la neige.'],
+      );
+      expect(
+        entry.sections.first.definitions.first.segments
+            .where((s) => s.isLink)
+            .first
+            .linkLanguageCode,
+        'fr',
+      );
+      expect(
+        entry.audioUrls,
+        [
+          'https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/Fr-renard.ogg/Fr-renard.ogg.mp3',
+        ],
+      );
+    });
+
+    test('parses English, German, and Czech entries on fr.wiktionary.org', () {
+      final enEntry = WiktionaryParser.parseFrParseResponse(
+        data: {
+          'parse': {
+            'title': 'house',
+            'text': '''
+<h2><span class="wikt-icon sectionlangue" id="en">Anglais</span></h2>
+<h3><span class="wikt-icon titredef">Nom commun</span></h3>
+<ol><li>Maison.</li></ol>
+''',
+          },
+        },
+        headword: 'house',
+        textLanguageCode: 'en',
+      );
+      expect(enEntry?.languageCode, 'en');
+      expect(enEntry?.sections.first.definitions.first.text, 'Maison.');
+
+      final deEntry = WiktionaryParser.parseFrParseResponse(
+        data: {
+          'parse': {
+            'title': 'Hund',
+            'text': '''
+<h2><span class="wikt-icon sectionlangue" id="de">Allemand</span></h2>
+<h3><span class="wikt-icon titredef">Nom commun</span></h3>
+<ol><li>Chien.</li></ol>
+''',
+          },
+        },
+        headword: 'Hund',
+        textLanguageCode: 'de',
+      );
+      expect(deEntry?.languageCode, 'de');
+      expect(deEntry?.sections.first.definitions.first.text, 'Chien.');
+
+      final csEntry = WiktionaryParser.parseFrParseResponse(
+        data: {
+          'parse': {
+            'title': 'pes',
+            'text': '''
+<h2><span class="wikt-icon sectionlangue" id="cs">Tchèque</span></h2>
+<h3><span class="wikt-icon titredef">Nom commun</span></h3>
+<ol><li>Chien.</li></ol>
+''',
+          },
+        },
+        headword: 'pes',
+        textLanguageCode: 'cs',
+      );
+      expect(csEntry?.languageCode, 'cs');
+      expect(csEntry?.sections.first.definitions.first.text, 'Chien.');
+    });
+
+    test('supports French across EN, DE, and CS Wiktionary parsers and link fragments', () {
+      final enParsed = WiktionaryParser.parseEnRestResponse(
+        data: {
+          'fr': [
+            {
+              'partOfSpeech': 'Noun',
+              'definitions': [
+                {'definition': 'fox'},
+              ],
+            },
+          ],
+        },
+        headword: 'renard',
+        textLanguageCode: 'fr',
+      );
+      expect(enParsed?.languageCode, 'fr');
+
+      final deParsed = WiktionaryParser.parseDeParseResponse(
+        data: {
+          'parse': {
+            'title': 'renard',
+            'text': '''
+<h2>renard (Französisch)</h2>
+<h3>Substantiv, m</h3>
+<p>Bedeutungen:</p>
+<dl><dd>[1] Fuchs</dd></dl>
+''',
+          },
+        },
+        headword: 'renard',
+        textLanguageCode: 'fr',
+      );
+      expect(deParsed?.languageCode, 'fr');
+
+      final csParsed = WiktionaryParser.parseCsParseResponse(
+        data: {
+          'parse': {
+            'title': 'bonjour',
+            'text': '''
+<h2>francouzština</h2>
+<h3>citoslovce</h3>
+<h4>význam</h4>
+<ol><li>dobrý den</li></ol>
+''',
+          },
+        },
+        headword: 'bonjour',
+        textLanguageCode: 'fr',
+      );
+      expect(csParsed?.languageCode, 'fr');
+
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/renard#fr">renard</a>',
+          defaultLinkLanguageCode: 'en',
+        ).first.linkLanguageCode,
+        'fr',
+      );
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/renard#Franz%C3%B6sisch">renard</a>',
+          defaultLinkLanguageCode: 'de',
+        ).first.linkLanguageCode,
+        'fr',
+      );
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/renard#francouz%C5%A1tina">renard</a>',
+          defaultLinkLanguageCode: 'cs',
+        ).first.linkLanguageCode,
+        'fr',
+      );
+      expect(
+        WiktionaryParser.parseHtmlSegments(
+          '<a href="/wiki/pes#tch%C3%A8que">pes</a>',
+          defaultLinkLanguageCode: 'fr',
+        ).first.linkLanguageCode,
+        'cs',
+      );
+    });
+  });
 }

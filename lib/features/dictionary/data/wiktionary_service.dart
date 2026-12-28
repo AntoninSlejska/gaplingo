@@ -17,6 +17,10 @@ class WiktionaryService {
     r"^[^\p{L}\p{M}]+|[^\p{L}\p{M}]+$",
     unicode: true,
   );
+  static final RegExp _frElisionPrefixRegex = RegExp(
+    r"^(?:jusqu|lorsqu|puisqu|quoiqu|qu|[cdjlmnst])['’](.+)$",
+    caseSensitive: false,
+  );
 
   static String normalizeWord(String raw) {
     return raw.trim().replaceAll(_trimEdgePunctRegex, '').trim();
@@ -32,7 +36,17 @@ class WiktionaryService {
     if (textLanguageCode.toLowerCase() == 'de') {
       return [clean, if (lower != clean) lower];
     }
-    return [lower, if (lower != clean) clean];
+    final candidates = [lower, if (lower != clean) clean];
+    if (textLanguageCode.toLowerCase() == 'fr') {
+      for (final source in [lower, if (lower != clean) clean]) {
+        final match = _frElisionPrefixRegex.firstMatch(source);
+        final stem = match?.group(1)?.trim();
+        if (stem != null && stem.length >= 2 && !candidates.contains(stem)) {
+          candidates.add(stem);
+        }
+      }
+    }
+    return candidates;
   }
 
   static Uri fallbackWebUrl({
@@ -41,6 +55,7 @@ class WiktionaryService {
   }) {
     final clean = normalizeWord(word);
     final host = switch (uiLocaleCode.toLowerCase()) {
+      'fr' => 'fr.wiktionary.org',
       'de' => 'de.wiktionary.org',
       'cs' => 'cs.wiktionary.org',
       _ => 'en.wiktionary.org',
@@ -70,6 +85,15 @@ class WiktionaryService {
 
     if (uiCode == 'de') {
       entry = await _lookupDeWiktionary(
+        candidates: candidates,
+        textLanguageCode: langCode,
+      );
+      entry ??= await _lookupEnWiktionary(
+        candidates: candidates,
+        textLanguageCode: langCode,
+      );
+    } else if (uiCode == 'fr') {
+      entry = await _lookupFrWiktionary(
         candidates: candidates,
         textLanguageCode: langCode,
       );
@@ -218,6 +242,42 @@ class WiktionaryService {
     }
     return null;
   }
+  Future<WiktionaryEntry?> _lookupFrWiktionary({
+    required List<String> candidates,
+    required String textLanguageCode,
+  }) async {
+    for (final candidate in candidates) {
+      try {
+        final response = await dio.get<Map<String, dynamic>>(
+          'https://fr.wiktionary.org/w/api.php',
+          queryParameters: {
+            'action': 'parse',
+            'page': candidate,
+            'prop': 'text',
+            'redirects': '1',
+            'format': 'json',
+            'formatversion': '2',
+            'origin': '*',
+          },
+        );
+        final data = response.data;
+        if (data == null) continue;
+        final parsed = WiktionaryParser.parseFrParseResponse(
+          data: data,
+          headword: candidate,
+          textLanguageCode: textLanguageCode,
+        );
+        if (parsed != null) return parsed;
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 404) {
+          continue;
+        }
+        rethrow;
+      }
+    }
+    return null;
+  }
+
   Future<WiktionaryEntry?> _lookupCsWiktionary({
     required List<String> candidates,
     required String textLanguageCode,

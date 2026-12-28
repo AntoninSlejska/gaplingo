@@ -18,10 +18,12 @@ class TutorialWordEntry {
   const TutorialWordEntry({
     required this.word,
     required this.partOfSpeechEn,
+    required this.partOfSpeechFr,
     required this.partOfSpeechDe,
     required this.partOfSpeechCs,
     required this.ipa,
     required this.definitionEn,
+    required this.definitionFr,
     required this.definitionDe,
     required this.definitionCs,
     required this.example,
@@ -29,21 +31,25 @@ class TutorialWordEntry {
 
   final String word;
   final String partOfSpeechEn;
+  final String partOfSpeechFr;
   final String partOfSpeechDe;
   final String partOfSpeechCs;
   final String ipa;
   final String definitionEn;
+  final String definitionFr;
   final String definitionDe;
   final String definitionCs;
   final String example;
 
   String partOfSpeechForLocale(String localeCode) => switch (localeCode) {
+        'fr' => partOfSpeechFr,
         'de' => partOfSpeechDe,
         'cs' => partOfSpeechCs,
         _ => partOfSpeechEn,
       };
 
   String definitionForLocale(String localeCode) => switch (localeCode) {
+        'fr' => definitionFr,
         'de' => definitionDe,
         'cs' => definitionCs,
         _ => definitionEn,
@@ -94,11 +100,50 @@ class TutorialContent {
   static TutorialDemoPack forTargetLanguage(String code) {
     final normalized = code.trim().toLowerCase();
     return switch (normalized) {
+      'fr' => _frenchPack,
       'de' => _germanPack,
       'cs' => _czechPack,
       _ => _englishPack,
     };
   }
+
+  static const TutorialDemoPack _frenchPack = TutorialDemoPack(
+    languageCode: 'fr',
+    clozeSegments: [
+      TutorialClozeSegment.blank(0),
+      TutorialClozeSegment.text('petit chat dort'),
+      TutorialClozeSegment.blank(1),
+      TutorialClozeSegment.text('le canapé chaud.'),
+    ],
+    clozeBlanks: [
+      TutorialClozeBlank(
+        index: 0,
+        expected: 'Le',
+        options: ['Le', 'La', 'Les'],
+        hint: 'L...',
+      ),
+      TutorialClozeBlank(
+        index: 1,
+        expected: 'sur',
+        options: ['sur', 'sans', 'chez'],
+        hint: 's...',
+      ),
+    ],
+    clozeOriginalSentence: 'Le petit chat dort sur le canapé chaud.',
+    flashcardEntry: TutorialWordEntry(
+      word: 'renard',
+      partOfSpeechEn: 'Noun',
+      partOfSpeechFr: 'Nom',
+      partOfSpeechDe: 'Substantiv',
+      partOfSpeechCs: 'Podstatné jméno',
+      ipa: '/ʁə.naʁ/',
+      definitionEn: 'Small wild mammal with a bushy tail, often a red fox.',
+      definitionFr: 'Petit mammifère sauvage à la queue touffue, souvent un renard roux.',
+      definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
+      definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
+      example: 'Le renard court vite dans la forêt.',
+    ),
+  );
 
   static const TutorialDemoPack _germanPack = TutorialDemoPack(
     languageCode: 'de',
@@ -126,10 +171,12 @@ class TutorialContent {
     flashcardEntry: TutorialWordEntry(
       word: 'Fuchs',
       partOfSpeechEn: 'Noun',
+      partOfSpeechFr: 'Nom',
       partOfSpeechDe: 'Substantiv',
       partOfSpeechCs: 'Podstatné jméno',
       ipa: '/fʊks/',
       definitionEn: 'Small wild mammal with a bushy tail, often a red fox.',
+      definitionFr: 'Petit mammifère sauvage à la queue touffue, souvent un renard roux.',
       definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
       definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
       example: 'Der Fuchs läuft schnell durch den Wald.',
@@ -163,10 +210,12 @@ class TutorialContent {
     flashcardEntry: TutorialWordEntry(
       word: 'liška',
       partOfSpeechEn: 'Noun',
+      partOfSpeechFr: 'Nom',
       partOfSpeechDe: 'Substantiv',
       partOfSpeechCs: 'Podstatné jméno',
       ipa: '/ˈlɪʃka/',
       definitionEn: 'A small wild mammal with a bushy tail, often a red fox.',
+      definitionFr: 'Petit mammifère sauvage à la queue touffue, souvent un renard roux.',
       definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
       definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
       example: 'Liška tiše běží lesem.',
@@ -200,10 +249,12 @@ class TutorialContent {
     flashcardEntry: TutorialWordEntry(
       word: 'fox',
       partOfSpeechEn: 'Noun',
+      partOfSpeechFr: 'Nom',
       partOfSpeechDe: 'Substantiv',
       partOfSpeechCs: 'Podstatné jméno',
       ipa: '/fɒks/',
       definitionEn: 'A small wild mammal with a bushy tail, often a red fox.',
+      definitionFr: 'Petit mammifère sauvage à la queue touffue, souvent un renard roux.',
       definitionDe: 'Kleines Raubtier mit buschigem Schwanz, oft ein Rotfuchs.',
       definitionCs: 'Malá divoká šelma s huňatým ocasem, často liška obecná.',
       example: 'The fox runs quietly through the forest.',
