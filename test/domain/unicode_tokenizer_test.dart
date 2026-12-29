@@ -100,5 +100,37 @@ void main() {
         'Poté tj. za hodinu odešel.',
       ]);
     });
+
+    test('splits French sentences with spaced guillemets and abbreviations', () {
+      const text = '« Bonjour ! » M. Dupont et Mme. Martin sourient etc. Ils partent.';
+      expect(
+        UnicodeTokenizer.splitSentences(
+          text,
+          abbreviations: const ['M.', 'Mme.', 'etc.'],
+        ),
+        [
+          '« Bonjour ! »',
+          'M. Dupont et Mme. Martin sourient etc. Ils partent.',
+        ],
+      );
+
+      final ranges = UnicodeTokenizer.splitSentencesWithOffsets(
+        text,
+        abbreviations: const ['M.', 'Mme.', 'etc.'],
+      );
+      expect(
+        ranges.map((r) => text.substring(r.start, r.end)).toList(),
+        [
+          '« Bonjour ! »',
+          'M. Dupont et Mme. Martin sourient etc. Ils partent.',
+        ],
+      );
+
+      const narrowNbsp = '« Salut\u202F! » Suite.';
+      expect(
+        UnicodeTokenizer.splitSentences(narrowNbsp),
+        ['« Salut\u202F! »', 'Suite.'],
+      );
+    });
   });
 }

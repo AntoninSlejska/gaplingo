@@ -1,0 +1,140 @@
+{
+  "code": "fr",
+  "nativeName": "Français",
+  "englishName": "French",
+  "textDirection": "ltr",
+  "quickChars": [
+    "é", "è", "ê", "ë", "à", "â", "ç", "ù", "û", "ü", "î", "ï", "ô", "œ", "æ",
+    "É", "È", "Ê", "À", "Ç", "Ô", "Œ"
+  ],
+  "readabilityMetric": "lix",
+  "abbreviations": [
+    "M.", "Mme.", "Mlle.", "Dr.", "Prof.", "St.", "Ste.", "etc.", "cf.", "ex.",
+    "p.", "pp.", "vol.", "ch.", "chap.", "art.", "env.", "av.", "apr.", "J.-C.",
+    "tél."
+  ],
+  "wordlists": {
+    "articles": [
+      "le", "la", "les", "un", "une", "des", "du", "au", "aux"
+    ],
+    "prepositions": [
+      "à", "après", "avant", "avec", "chez", "concernant", "contre", "dans",
+      "de", "depuis", "derrière", "dès", "devant", "durant", "en", "entre",
+      "envers", "hormis", "hors", "jusque", "malgré", "moyennant", "outre",
+      "par", "parmi", "pendant", "pour", "près", "sans", "sauf", "selon",
+      "sous", "suivant", "sur", "vers", "via", "voici", "voilà"
+    ],
+    "conjunctions": [
+      "alors", "aussi", "car", "cependant", "comme", "donc", "encore", "enfin",
+      "ensuite", "et", "lorsque", "mais", "néanmoins", "ni", "or", "ou",
+      "pourtant", "puis", "puisque", "quand", "que", "quoique", "si", "sinon",
+      "toutefois"
+    ],
+    "auxiliaries": [
+      "suis", "es", "est", "sommes", "êtes", "sont", "étais", "était", "étions",
+      "étiez", "étaient", "fus", "fut", "fûmes", "fûtes", "furent", "serai",
+      "seras", "sera", "serons", "serez", "seront", "serais", "serait",
+      "serions", "seriez", "seraient", "sois", "soit", "soyons", "soyez",
+      "soient", "été", "être",
+      "ai", "as", "a", "avons", "avez", "ont", "avais", "avait", "avions",
+      "aviez", "avaient", "eus", "eut", "eûmes", "eûtes", "eurent", "aurai",
+      "auras", "aura", "aurons", "aurez", "auront", "aurais", "aurait",
+      "aurions", "auriez", "auraient", "aie", "aies", "ait", "ayons", "ayez",
+      "aient", "eu", "avoir",
+      "peux", "peut", "pouvons", "pouvez", "peuvent", "pouvais", "pouvait",
+      "pouvions", "pouviez", "pouvaient", "pourrai", "pourras", "pourra",
+      "pourrons", "pourrez", "pourront", "pourrais", "pourrait", "pourrions",
+      "pourriez", "pourraient", "pu",
+      "dois", "doit", "devons", "devez", "doivent", "devais", "devait",
+      "devions", "deviez", "devaient", "devrai", "devras", "devra", "devrons",
+      "devrez", "devront", "devrais", "devrait", "devrions", "devriez",
+      "devraient", "dû",
+      "veux", "veut", "voulons", "voulez", "veulent", "voulais", "voulait",
+      "voulions", "vouliez", "voulaient", "voudrais", "voudrait", "voudrions",
+      "voudriez", "voudraient", "voulu",
+      "faut", "fallait", "faudra", "faudrait", "fallu"
+    ]
+  },
+  "confusionGroups": {
+    "articles": [
+      ["le", "la", "les"],
+      ["un", "une", "des"],
+      ["du", "au", "aux", "des"]
+    ],
+    "prepositions": [
+      ["à", "de", "en", "dans", "sur", "sous"],
+      ["pour", "par", "avec", "sans", "chez", "vers"],
+      ["avant", "après", "depuis", "pendant", "durant", "dès"],
+      ["devant", "derrière", "entre", "parmi", "contre", "près"],
+      ["selon", "malgré", "envers", "hors", "sauf", "hormis"]
+    ],
+    "conjunctions": [
+      ["et", "ou", "mais", "car", "donc", "ni", "or"],
+      ["cependant", "pourtant", "néanmoins", "toutefois", "alors", "donc"],
+      ["quand", "lorsque", "comme", "puisque", "que", "si", "quoique"],
+      ["alors", "ensuite", "puis", "enfin", "aussi", "encore", "sinon"]
+    ],
+    "auxiliaries": [
+      ["suis", "es", "est", "sommes", "êtes", "sont"],
+      ["étais", "était", "étions", "étiez", "étaient"],
+      ["serai", "seras", "sera", "serons", "serez", "seront"],
+      ["serais", "serait", "serions", "seriez", "seraient"],
+      ["sois", "soit", "soyons", "soyez", "soient"],
+      ["ai", "as", "a", "avons", "avez", "ont"],
+      ["avais", "avait", "avions", "aviez", "avaient"],
+      ["aurai", "auras", "aura", "aurons", "aurez", "auront"],
+      ["aurais", "aurait", "aurions", "auriez", "auraient"],
+      ["aie", "aies", "ait", "ayons", "ayez", "aient"],
+      ["peux", "peut", "pouvons", "pouvez", "peuvent"],
+      ["dois", "doit", "devons", "devez", "doivent"],
+      ["veux", "veut", "voulons", "voulez", "veulent"],
+      ["est", "a", "peut", "doit", "veut", "faut"],
+      ["était", "avait", "pouvait", "devait", "voulait", "fallait"],
+      ["serait", "aurait", "pourrait", "devrait", "voudrait", "faudrait"],
+      ["été", "eu", "pu", "dû", "voulu", "fallu"]
+    ]
+  },
+  "sources": [
+    {
+      "id": "vikidia",
+      "name": "Vikidia (FR)",
+      "description": "Encyclopédie claire pour les jeunes lecteurs (niveau A2–B1).",
+      "license": "CC BY-SA 3.0",
+      "baseUrl": "https://fr.vikidia.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Catégorie:Super_article"
+    },
+    {
+      "id": "wikipedia",
+      "name": "Wikipedia (FR)",
+      "description": "Encyclopédie libre en français pour le niveau B2–C1.",
+      "license": "CC BY-SA 4.0",
+      "baseUrl": "https://fr.wikipedia.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Catégorie:Article_de_qualité"
+    },
+    {
+      "id": "global_voices",
+      "name": "Global Voices (FR)",
+      "description": "Reportages et actualités internationales pour le niveau B1–B2.",
+      "license": "CC BY 3.0",
+      "baseUrl": "https://fr.globalvoices.org",
+      "adapterType": "wordpress",
+      "apiPath": "/wp-json/wp/v2/posts"
+    },
+    {
+      "id": "wikisource",
+      "name": "Wikisource (FR)",
+      "description": "Contes, fables et classiques de la littérature française.",
+      "license": "Public Domain / CC BY-SA",
+      "baseUrl": "https://fr.wikisource.org",
+      "adapterType": "mediawiki",
+      "apiPath": "/w/api.php",
+      "featuredCategory": "Catégorie:Contes",
+      "allowEmptyPreviewExtract": true,
+      "preferHtmlParse": true
+    }
+  ]
+}

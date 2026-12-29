@@ -134,10 +134,19 @@ void main() {
 
     final frWiki = await service.fetchArticleFromUrl(
       rawUrl: 'https://fr.wikipedia.org/wiki/Soleil',
-      fallbackLanguageCode: 'fr',
+      fallbackLanguageCode: 'en',
     );
+    expect(frWiki.languageCode, 'fr');
     expect(frWiki.title, 'Soleil');
     expect(frWiki.body, contains('fr.wikipedia.org'));
+
+    final frVikidia = await service.fetchArticleFromUrl(
+      rawUrl: 'https://fr.vikidia.org/wiki/Soleil',
+      fallbackLanguageCode: 'en',
+    );
+    expect(frVikidia.languageCode, 'fr');
+    expect(frVikidia.title, 'Soleil');
+    expect(frVikidia.body, contains('fr.vikidia.org'));
 
     final csWiki = await service.fetchArticleFromUrl(
       rawUrl: 'https://cs.wikipedia.org/wiki/Praha',

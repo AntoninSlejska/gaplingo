@@ -12,7 +12,11 @@ The open-licensed texts bundled in the starter corpus or fetched through externa
   - License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
   - Attribution: Klexikon / ZUM e.V. contributors (specific article URL credited per text)
 
-- **Global Voices** (`https://globalvoices.org`, `https://de.globalvoices.org`, `https://cs.globalvoices.org`)
+- **Vikidia** (`https://fr.vikidia.org`)
+  - License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+  - Attribution: Vikidia contributors (specific article URL credited per text)
+
+- **Global Voices** (`https://globalvoices.org`, `https://fr.globalvoices.org`, `https://de.globalvoices.org`, `https://cs.globalvoices.org`)
   - License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
   - Attribution: Global Voices and original authors (specific article URL credited per text)
 

@@ -173,6 +173,7 @@ class _WiktionaryDefinitionSheetState
       if (entry != null &&
           entry.audioUrls.isEmpty &&
           (entry.wiktionaryEdition == 'en' ||
+              entry.wiktionaryEdition == 'fr' ||
               entry.wiktionaryEdition == 'cs')) {
         unawaited(_loadEnAudio(entry, requestId));
       }

@@ -97,7 +97,7 @@ class WiktionaryParser {
     caseSensitive: false,
   );
   static final RegExp _editBracketRegex = RegExp(
-    r'\s*\[(?:Bearbeiten|edit|editovat)\]\s*$',
+    r'\s*\[(?:Bearbeiten|edit|editovat|modifier(?:\s*\|\s*modifier le (?:wikicode|code))?|modifier le (?:wikicode|code))\]\s*$',
     caseSensitive: false,
   );
   static final RegExp _senseMarkerRegex = RegExp(r'^\[[0-9a-zA-Z.,\s-]+\]\s*');
@@ -265,17 +265,29 @@ class WiktionaryParser {
             ? Uri.decodeComponent(rawFragment)
             : rawFragment;
         final frag = decodedFrag.toLowerCase();
-        if (frag.startsWith('english') ||
+        if (frag == 'en' ||
+            frag.startsWith('english') ||
             frag.startsWith('englisch') ||
-            frag.startsWith('angličtina')) {
+            frag.startsWith('angličtina') ||
+            frag.startsWith('anglais')) {
           languageCode = 'en';
-        } else if (frag.startsWith('german') ||
+        } else if (frag == 'fr' ||
+            frag.startsWith('french') ||
+            frag.startsWith('französisch') ||
+            frag.startsWith('francouzština') ||
+            frag.startsWith('français')) {
+          languageCode = 'fr';
+        } else if (frag == 'de' ||
+            frag.startsWith('german') ||
             frag.startsWith('deutsch') ||
-            frag.startsWith('němčina')) {
+            frag.startsWith('němčina') ||
+            frag.startsWith('allemand')) {
           languageCode = 'de';
-        } else if (frag.startsWith('czech') ||
+        } else if (frag == 'cs' ||
+            frag.startsWith('czech') ||
             frag.startsWith('tschechisch') ||
-            frag.startsWith('čeština')) {
+            frag.startsWith('čeština') ||
+            frag.startsWith('tchèque')) {
           languageCode = 'cs';
         }
       } on ArgumentError {
@@ -442,6 +454,7 @@ class WiktionaryParser {
   static String? _enLanguageName(String code) {
     return switch (code) {
       'en' => 'English',
+      'fr' => 'French',
       'de' => 'German',
       'cs' => 'Czech',
       _ => null,
@@ -816,6 +829,7 @@ class WiktionaryParser {
     return switch (code) {
       'de' => 'Deutsch',
       'en' => 'Englisch',
+      'fr' => 'Französisch',
       'cs' => 'Tschechisch',
       _ => null,
     };
@@ -1040,6 +1054,7 @@ class WiktionaryParser {
   static String? _csLanguageLabel(String code) {
     return switch (code) {
       'cs' => 'čeština',
+      'fr' => 'francouzština',
       'de' => 'němčina',
       'en' => 'angličtina',
       _ => null,
@@ -1124,6 +1139,292 @@ class WiktionaryParser {
 
         final segments = _stripSensePrefix(
           parseHtmlSegments(li.innerHtml, defaultLinkLanguageCode: 'cs'),
+        );
+        final text = segments.map((s) => s.text).join().trim();
+        if (text.isEmpty) continue;
+
+        definitions.add(
+          WiktionaryDefinition(
+            text: text,
+            segments: segments,
+            examples: examples,
+          ),
+        );
+      }
+      if (definitions.length >= 6) break;
+    }
+
+    return definitions;
+  }
+
+  static final RegExp _frApiSpanHtmlRegex = RegExp(
+    r'<span\b[^>]*class\s*=\s*["\x27][^"\x27]*\bAPI\b[^"\x27]*["\x27][^>]*>([\s\S]*?)</span>',
+    caseSensitive: false,
+  );
+  static final RegExp _frTitreDefRegex = RegExp(
+    r'\btitredef\b',
+    caseSensitive: false,
+  );
+  static const List<String> _frSkippedHeadings = [
+    'étymologie',
+    'prononciation',
+    'anagrammes',
+    'voir aussi',
+    'références',
+    'notes',
+    'sources',
+    'bibliographie',
+    'paronymes',
+    'homophones',
+    'synonymes',
+    'antonymes',
+    'dérivés',
+    'traductions',
+  ];
+
+  /// Parses `https://fr.wiktionary.org/w/api.php?action=parse&prop=text...` JSON
+  /// including clickable internal word links, IPA, usage examples, and audio.
+  static WiktionaryEntry? parseFrParseResponse({
+    required Map<String, dynamic> data,
+    required String headword,
+    required String textLanguageCode,
+  }) {
+    if (data['error'] != null) return null;
+    final parse = data['parse'];
+    if (parse is! Map) return null;
+    final html = parse['text'];
+    if (html is! String || html.trim().isEmpty) return null;
+
+    final pageTitle = (parse['title'] ?? headword).toString().trim();
+    final targetLang = textLanguageCode.toLowerCase();
+    final langLabel = _frLanguageLabel(targetLang);
+    if (langLabel == null) return null;
+
+    final languageHtml = _findFrLanguageBlockHtml(html, targetLang, langLabel);
+    if (languageHtml == null) return null;
+
+    final h3Blocks = _splitHeadings(languageHtml, _h3HtmlRegex);
+    String? languageLevelIpa;
+    final combinedAudio = <String>[];
+    final seenAudio = <String>{};
+    void addAudioUrls(List<String> urls) {
+      for (final url in urls) {
+        if (seenAudio.add(url)) {
+          combinedAudio.add(url);
+        }
+      }
+    }
+
+    for (final block in h3Blocks) {
+      final lowerHeading = _cleanFrHeading(block.heading).toLowerCase();
+      if (lowerHeading.startsWith('prononciation')) {
+        languageLevelIpa ??= _extractFrHtmlIpa(block.body);
+        addAudioUrls(extractFrAudioUrls(block.body));
+      }
+    }
+    if (combinedAudio.isEmpty) {
+      addAudioUrls(extractFrAudioUrls(languageHtml));
+    }
+
+    final sections = <WiktionarySection>[];
+    for (final block in h3Blocks) {
+      final headingText = _cleanFrHeading(block.heading);
+      final lowerHeading = headingText.toLowerCase();
+      if (_frSkippedHeadings.any(lowerHeading.startsWith)) {
+        continue;
+      }
+      final isTitreDef = _frTitreDefRegex.hasMatch(block.heading);
+      final definitions = _parseFrDefinitions(block.body);
+      if (definitions.isEmpty) continue;
+      if (!isTitreDef && headingText.isEmpty) continue;
+
+      final posIpa = _extractFrHtmlIpa(block.body);
+      sections.add(
+        WiktionarySection(
+          partOfSpeech: headingText.isEmpty ? 'Définition' : headingText,
+          ipa: posIpa ?? languageLevelIpa,
+          definitions: definitions.take(6).toList(),
+        ),
+      );
+    }
+
+    if (sections.isEmpty) return null;
+
+    return WiktionaryEntry(
+      headword: pageTitle,
+      languageCode: targetLang,
+      wiktionaryEdition: 'fr',
+      sourceUrl:
+          'https://fr.wiktionary.org/wiki/${Uri.encodeComponent(pageTitle)}',
+      sections: sections,
+      audioUrls: combinedAudio,
+    );
+  }
+
+  /// Extracts pronunciation audio URLs from a French Wiktionary HTML slice.
+  static List<String> extractFrAudioUrls(String html) {
+    if (html.isEmpty) return const [];
+    final results = <String>[];
+    final seen = <String>{};
+    var recordingCount = 0;
+
+    for (final audioMatch in _audioTagRegex.allMatches(html)) {
+      if (recordingCount >= 2) break;
+      final tagHtml = audioMatch.group(0)!;
+      final rawSources = <String>[];
+      for (final srcMatch in _sourceSrcAttrRegex.allMatches(tagHtml)) {
+        final raw = (srcMatch.group(1) ?? srcMatch.group(2) ?? '').trim();
+        if (raw.isNotEmpty) rawSources.add(raw);
+      }
+      if (rawSources.isEmpty) {
+        for (final urlMatch in _wikimediaAudioUrlRegex.allMatches(tagHtml)) {
+          rawSources.add(urlMatch.group(0)!);
+        }
+      }
+      if (rawSources.isEmpty) continue;
+
+      rawSources.sort((a, b) {
+        final aMp3 = a.toLowerCase().contains('.mp3') ? 0 : 1;
+        final bMp3 = b.toLowerCase().contains('.mp3') ? 0 : 1;
+        return aMp3.compareTo(bMp3);
+      });
+
+      var addedForTag = false;
+      for (final src in rawSources) {
+        for (final candidate in buildAudioCandidates(src)) {
+          if (seen.add(candidate)) {
+            results.add(candidate);
+            addedForTag = true;
+          }
+        }
+      }
+      if (addedForTag) {
+        recordingCount++;
+      }
+    }
+
+    if (results.isEmpty) {
+      for (final match in _wikimediaAudioUrlRegex.allMatches(html)) {
+        if (recordingCount >= 2) break;
+        final candidates = buildAudioCandidates(match.group(0)!);
+        if (candidates.isEmpty) continue;
+        recordingCount++;
+        for (final candidate in candidates) {
+          if (seen.add(candidate)) {
+            results.add(candidate);
+          }
+        }
+      }
+    }
+
+    return results;
+  }
+
+  static String? _frLanguageLabel(String code) {
+    return switch (code) {
+      'fr' => 'français',
+      'en' => 'anglais',
+      'de' => 'allemand',
+      'cs' => 'tchèque',
+      _ => null,
+    };
+  }
+
+  static String _cleanFrHeading(String rawHeadingHtml) {
+    return cleanDefinitionHtml(rawHeadingHtml)
+        .replaceFirst(_editBracketRegex, '')
+        .trim();
+  }
+
+  static String? _findFrLanguageBlockHtml(
+    String html,
+    String targetLang,
+    String langLabel,
+  ) {
+    final l2Blocks = _splitHeadings(html, _h2HtmlRegex);
+    final escapedLang = RegExp.escape(targetLang);
+    final sectionLangIdRegex = RegExp(
+      '<span\\b[^>]*(?:class\\s*=\\s*["\x27][^"\x27]*\\bsectionlangue\\b[^"\x27]*["\x27][^>]*\\bid\\s*=\\s*["\x27]$escapedLang["\x27]|\\bid\\s*=\\s*["\x27]$escapedLang["\x27][^>]*class\\s*=\\s*["\x27][^"\x27]*\\bsectionlangue\\b[^"\x27]*["\x27])',
+      caseSensitive: false,
+    );
+
+    for (final block in l2Blocks) {
+      if (sectionLangIdRegex.hasMatch(block.heading)) {
+        return block.body;
+      }
+    }
+    for (final block in l2Blocks) {
+      final headingText = _cleanFrHeading(block.heading).toLowerCase();
+      if (headingText == langLabel) {
+        return block.body;
+      }
+    }
+    return null;
+  }
+
+  static String? _extractFrHtmlIpa(String contentHtml) {
+    final apiMatch = _frApiSpanHtmlRegex.firstMatch(contentHtml);
+    if (apiMatch != null) {
+      final value = cleanDefinitionHtml(apiMatch.group(1)!);
+      if (value.isNotEmpty) return value;
+    }
+    return _extractDeHtmlIpa(contentHtml);
+  }
+
+  static List<WiktionaryDefinition> _parseFrDefinitions(String blockHtml) {
+    if (blockHtml.trim().isEmpty) return const [];
+    final fragment = html_parser.parseFragment(blockHtml);
+    final definitions = <WiktionaryDefinition>[];
+
+    final topLevelOls = fragment.querySelectorAll('ol').where((ol) {
+      var parent = ol.parent;
+      while (parent != null) {
+        final name = parent.localName;
+        if (name == 'li' || name == 'ul' || name == 'ol' || name == 'dl') {
+          return false;
+        }
+        parent = parent.parent;
+      }
+      return true;
+    }).toList();
+
+    for (final ol in topLevelOls) {
+      for (final li in ol.children.where((e) => e.localName == 'li')) {
+        if (definitions.length >= 6) break;
+
+        final examples = <String>[];
+        final nestedLists = li.children
+            .where(
+              (e) =>
+                  e.localName == 'ul' ||
+                  e.localName == 'ol' ||
+                  e.localName == 'dl',
+            )
+            .toList();
+        for (final listEl in nestedLists) {
+          if (listEl.localName == 'ul' || listEl.localName == 'dl') {
+            for (final exEl in listEl.children.where(
+              (e) => e.localName == 'li' || e.localName == 'dd',
+            )) {
+              if (examples.length >= 2) break;
+              for (final sup in exEl.querySelectorAll('sup')) {
+                sup.remove();
+              }
+              final cleaned = cleanDefinitionHtml(exEl.innerHtml);
+              if (cleaned.isNotEmpty) {
+                examples.add(cleaned);
+              }
+            }
+          }
+          listEl.remove();
+        }
+
+        for (final sup in li.querySelectorAll('sup')) {
+          sup.remove();
+        }
+
+        final segments = _stripSensePrefix(
+          parseHtmlSegments(li.innerHtml, defaultLinkLanguageCode: 'fr'),
         );
         final text = segments.map((s) => s.text).join().trim();
         if (text.isEmpty) continue;

@@ -3,7 +3,7 @@ import '../domain/text_source_adapter.dart';
 
 class TextCleaner {
   static final RegExp _trailingSectionRegex = RegExp(
-    r'^={2,}\s*(?:references|see also|external links|notes|further reading|bibliography|einzelnachweise|weblinks|literatur|siehe auch|quellen|anmerkungen|odkazy|reference|poznámky|literatura|externí odkazy|související články|další informace)\s*={2,}\s*$',
+    r'^={2,}\s*(?:references|see also|external links|notes|further reading|bibliography|einzelnachweise|weblinks|literatur|siehe auch|quellen|anmerkungen|odkazy|reference|poznámky|literatura|externí odkazy|související články|další informace|notes et références|références|voir aussi|liens externes|bibliographie|articles connexes|annexes|sources)\s*={2,}\s*$',
     caseSensitive: false,
     multiLine: true,
   );
@@ -14,7 +14,7 @@ class TextCleaner {
   );
 
   static final RegExp _footnoteBracketRegex = RegExp(
-    r'\[(?:\d+|bearbeiten|edit|editovat|editovat zdroj|zdroj\?|chybí zdroj|citation needed|note \d+)\]',
+    r'\[(?:\d+|bearbeiten|edit|editovat|editovat zdroj|zdroj\?|chybí zdroj|citation needed|note \d+|modifier|modifier le code|modifier le wikicode|réf\.\s*nécessaire|réf\.\s*souhaitée)\]',
     caseSensitive: false,
   );
 
@@ -397,7 +397,9 @@ class TextCleaner {
         p.startsWith('←') ||
         lower.startsWith('sister projects:') ||
         lower.startsWith('schwesterprojekte:') ||
-        lower.startsWith('sesterské projekty:');
+        lower.startsWith('sesterské projekty:') ||
+        lower.startsWith('projets frères:') ||
+        lower.startsWith('projets frères :');
   }
 
   static bool _isFrontMatterParagraph(String p) {

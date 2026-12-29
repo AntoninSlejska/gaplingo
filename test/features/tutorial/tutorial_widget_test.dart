@@ -160,7 +160,9 @@ void main() {
           },
         );
 
-        await tester.tap(find.text('English (EN)'));
+        await tester.tap(find.byKey(const Key('onboarding_target_language_dropdown')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('English (EN)').last);
         await tester.pumpAndSettle();
 
         final tutorialBtn = find.text('Interactive Tutorial');
@@ -188,20 +190,13 @@ void main() {
           ctx.container.read(appPreferencesProvider).hasCompletedOnboarding,
           isFalse,
         );
-        final enSegment = tester.widget<SegmentedButton<String>>(
-          find.byWidgetPredicate(
-            (w) =>
-                w is SegmentedButton<String> &&
-                w.segments.any((s) => s.value == 'de') &&
-                w.segments.any((s) => s.value == 'en') &&
-                w.segments.any(
-                  (s) =>
-                      s.label is Text &&
-                      (s.label as Text).data == 'English (EN)',
-                ),
+        final targetDropdown = tester.widget<DropdownButton<String>>(
+          find.descendant(
+            of: find.byKey(const Key('onboarding_target_language_dropdown')),
+            matching: find.byType(DropdownButton<String>),
           ),
         );
-        expect(enSegment.selected, {'en'});
+        expect(targetDropdown.value, 'en');
       },
     );
 

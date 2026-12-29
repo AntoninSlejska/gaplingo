@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -610,6 +611,57 @@ void main() {
         random: Random(6),
       ) as WordOrderExercise;
       expect(wordOrder.sentences, isNotEmpty);
+    });
+
+    test('supports French language pack and generates all 9 exercises for starter corpus', () {
+      final frPack = LanguagePack.fromJsonString(
+        File('assets/language_packs/fr.json').readAsStringSync(),
+      );
+      expect(frPack.code, 'fr');
+      for (final type in ExerciseType.values) {
+        expect(
+          frPack.supportsExercise(type),
+          isTrue,
+          reason: 'Expected French pack to support $type',
+        );
+      }
+
+      final starters = jsonDecode(
+        File('assets/starter_corpus/fr_starter.json').readAsStringSync(),
+      ) as List<dynamic>;
+      expect(starters.length, 12);
+
+      for (final item in starters) {
+        final map = item as Map<String, dynamic>;
+        final body = map['body'] as String;
+        final title = map['title'] as String;
+        for (final type in ExerciseType.values) {
+          final count = ExerciseGenerator.previewItemCount(
+            text: body,
+            pack: frPack,
+            type: type,
+            density: GapDensity.full,
+          );
+          expect(
+            count,
+            greaterThan(0),
+            reason: 'Expected $title to support $type',
+          );
+        }
+      }
+
+      final firstBody = (starters.first as Map<String, dynamic>)['body'] as String;
+      final articles = ExerciseGenerator.generate(
+        text: firstBody,
+        pack: frPack,
+        config: const ExerciseConfig(
+          type: ExerciseType.articles,
+          inputMode: ClozeInputMode.multipleChoice,
+          density: GapDensity.full,
+        ),
+        random: Random(7),
+      ) as ClozeExercise;
+      expect(articles.blanks, isNotEmpty);
     });
   });
 }

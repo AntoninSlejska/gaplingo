@@ -13,7 +13,7 @@ class SupportedLanguageOption {
 }
 
 /// Canonical language ordering sorted by global foreign-learner count:
-/// English -> German -> Czech.
+/// English -> French -> German -> Czech.
 class SupportedLanguages {
   const SupportedLanguages._();
 
@@ -22,6 +22,11 @@ class SupportedLanguages {
       code: 'en',
       nativeName: 'English',
       englishName: 'English',
+    ),
+    SupportedLanguageOption(
+      code: 'fr',
+      nativeName: 'Français',
+      englishName: 'French',
     ),
     SupportedLanguageOption(
       code: 'de',
@@ -37,6 +42,11 @@ class SupportedLanguages {
 
   static const List<SupportedLanguageOption> targetLanguages = uiLocales;
 
-  static const Set<String> uiLocaleCodes = {'en', 'de', 'cs'};
-  static const Set<String> fallbackTargetLanguageCodes = {'en', 'de', 'cs'};
+  static const Set<String> uiLocaleCodes = {'en', 'fr', 'de', 'cs'};
+  static const Set<String> fallbackTargetLanguageCodes = {
+    'en',
+    'fr',
+    'de',
+    'cs',
+  };
 }

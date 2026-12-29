@@ -975,4 +975,79 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+      'French UI renders fr.wiktionary.org definitions and falls back to EN audio lookup',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'fr'});
+    final prefs = await SharedPreferences.getInstance();
+    final requestedHosts = <String>[];
+    final dio = Dio()
+      ..httpClientAdapter = _TestHttpAdapter((options) async {
+        requestedHosts.add(options.uri.host);
+        if (options.uri.host == 'fr.wiktionary.org') {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': 'renard',
+                'text': '''
+<h2><span class="wikt-icon sectionlangue" id="fr">Français</span></h2>
+<h3><span class="wikt-icon titredef">Nom commun</span></h3>
+<ol><li><a href="/wiki/mammif%C3%A8re">Mammifère</a> carnivore.</li></ol>
+''',
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        if (options.uri.host == 'en.wiktionary.org' &&
+            options.uri.path.endsWith('/w/api.php')) {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'parse': {
+                'title': 'renard',
+                'text': '''
+<h2>French</h2>
+<audio controls=""><source src="//upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/Fr-renard.ogg/Fr-renard.ogg.mp3" type="audio/mpeg" /></audio>
+''',
+              },
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }
+        return ResponseBody.fromString(
+          '{}',
+          404,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+    await tester.pumpWidget(
+      _wrap(
+        prefs: prefs,
+        service: WiktionaryService(dio: dio),
+        locale: const Locale('fr'),
+        child: const WiktionaryDefinitionSheet(
+          word: 'renard',
+          textLanguageCode: 'fr',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Mammifère carnivore.'), findsOneWidget);
+    expect(requestedHosts.first, 'fr.wiktionary.org');
+    expect(requestedHosts, contains('en.wiktionary.org'));
+    expect(find.byTooltip('Écouter la prononciation'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
 }

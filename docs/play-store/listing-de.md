@@ -6,16 +6,16 @@ Synchronisiert mit dem Eintrag `de-DE` in [store-listing-translations.csv](store
 GapLingo
 
 ## Kurzbeschreibung (max. 80 Zeichen)
-Englisch, Deutsch und Tschechisch offline mit Lückentext-Übungen lernen.
+Englisch, Französisch, Deutsch & Tschechisch offline mit Übungen lernen.
 
 ## Vollständige Beschreibung (max. 4000 Zeichen)
 GapLingo ist eine Offline-first-App zum Sprachenlernen, die frei lizenzierte Texte in interaktive Lese- und Grammatikübungen verwandelt.
 
-Übe Englisch, Deutsch und Tschechisch (mit englischer, deutscher oder tschechischer App-Oberfläche) mit integrierten Texten von A1 bis C2 oder nutze deine eigenen Lesetexte.
+Übe Englisch, Französisch, Deutsch und Tschechisch (mit englischer, französischer, deutscher oder tschechischer App-Oberfläche) mit integrierten Texten von A1 bis C2 oder nutze deine eigenen Lesetexte.
 
 Funktionen:
 - Offline lesen und üben mit Startertexten nach GER-Niveau (A1 bis C2).
-- Kostenlose Artikel und mehrteilige Bücher aus Wikipedia, Simple English Wikipedia, Klexikon, Wikisource und Global Voices entdecken und speichern.
+- Kostenlose Artikel und mehrteilige Bücher aus Wikipedia, Simple English Wikipedia, Klexikon, Vikidia, Wikisource und Global Voices entdecken und speichern.
 - Eigene Texte einfügen, per URL abrufen und gespeicherte Texte jederzeit bearbeiten.
 - Bücher und Artikel in Sammlungen organisieren, Kapitel einzeln oder komplett herunterladen und Standard-Übungseinstellungen pro Sammlung oder Kapitel festlegen.
 - Beim Lesen oder Üben auf jedes Wort tippen, um die Wiktionary-Definition anzuzeigen und verlinkte Begriffe weiterzuverfolgen.

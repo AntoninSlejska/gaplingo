@@ -336,5 +336,98 @@ void main() {
         'https://cs.wiktionary.org/wiki/li%C5%A1ka',
       );
     });
+
+    test('French elision candidates keep lexicalized forms first and append stems', () {
+      expect(
+        WiktionaryService.lookupCandidates("l'école", 'fr'),
+        ["l'école", 'école'],
+      );
+      expect(
+        WiktionaryService.lookupCandidates("d'eau", 'fr'),
+        ["d'eau", 'eau'],
+      );
+      expect(
+        WiktionaryService.lookupCandidates("c'est", 'fr'),
+        ["c'est", 'est'],
+      );
+      expect(
+        WiktionaryService.lookupCandidates("L’école", 'fr'),
+        ['l’école', 'L’école', 'école'],
+      );
+      expect(
+        WiktionaryService.lookupCandidates("aujourd'hui", 'fr'),
+        ["aujourd'hui"],
+      );
+    });
+
+    test('French UI queries fr.wiktionary first and falls back to en.wiktionary',
+        () async {
+      final adapter = _FakeHttpClientAdapter((options) async {
+        final host = options.uri.host;
+        final page = options.uri.queryParameters['page'];
+        if (host == 'fr.wiktionary.org' && page == 'école') {
+          return _jsonBody({
+            'parse': {
+              'title': 'école',
+              'text': '''
+<h2><span class="wikt-icon sectionlangue" id="fr">Français</span></h2>
+<h3><span class="wikt-icon titredef">Nom commun</span></h3>
+<ol><li>Établissement d'enseignement.</li></ol>
+''',
+            },
+          }, 200);
+        }
+        if (host == 'fr.wiktionary.org') {
+          return _jsonBody({
+            'error': {'code': 'missingtitle'},
+          }, 200);
+        }
+        if (host == 'en.wiktionary.org' &&
+            options.uri.path.endsWith('/serendipity')) {
+          return _jsonBody({
+            'en': [
+              {
+                'partOfSpeech': 'Noun',
+                'definitions': [
+                  {'definition': 'Fortunate discovery.'},
+                ],
+              },
+            ],
+          }, 200);
+        }
+        return _jsonBody({}, 404);
+      });
+
+      final dio = Dio()..httpClientAdapter = adapter;
+      final service = WiktionaryService(dio: dio);
+
+      final ecole = await service.lookup(
+        word: "l'école",
+        textLanguageCode: 'fr',
+        uiLocaleCode: 'fr',
+      );
+      expect(ecole?.wiktionaryEdition, 'fr');
+      expect(ecole?.headword, 'école');
+      expect(adapter.requestedUris.first.host, 'fr.wiktionary.org');
+
+      final fallback = await service.lookup(
+        word: 'serendipity',
+        textLanguageCode: 'en',
+        uiLocaleCode: 'fr',
+      );
+      expect(fallback?.wiktionaryEdition, 'en');
+      expect(
+        adapter.requestedUris.any((u) => u.host == 'en.wiktionary.org'),
+        isTrue,
+      );
+
+      expect(
+        WiktionaryService.fallbackWebUrl(
+          word: 'école',
+          uiLocaleCode: 'fr',
+        ).toString(),
+        'https://fr.wiktionary.org/wiki/%C3%A9cole',
+      );
+    });
   });
 }

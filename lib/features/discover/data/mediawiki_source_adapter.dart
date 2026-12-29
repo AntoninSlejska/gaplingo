@@ -717,14 +717,21 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     return lower.contains('begriffsklärung') ||
         lower.contains('(disambiguation)') ||
         lower.contains('(rozcestník)') ||
+        lower.contains('(homonymie)') ||
         lower.startsWith('liste der ') ||
         lower.startsWith('list of ') ||
-        lower.startsWith('seznam ');
+        lower.startsWith('seznam ') ||
+        lower.startsWith('liste de ') ||
+        lower.startsWith('liste des ') ||
+        lower.startsWith("liste d'") ||
+        lower.startsWith('liste d’');
   }
 
   static bool _isUnwantedExtract(String cleaned) {
     final lower = cleaned.toLowerCase();
     return lower.startsWith('english-language translations of ') ||
-        lower.contains('may refer to:');
+        lower.contains('may refer to:') ||
+        lower.contains('peut faire référence à') ||
+        lower.contains('désigne notamment');
   }
 }
