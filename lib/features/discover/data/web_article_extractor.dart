@@ -66,13 +66,134 @@ class WebArticleExtractor {
     'comments-section',
     'share-buttons',
     'share-bar',
+    'share-links',
+    'share-list',
+    'share-menu',
+    'share-tools',
+    'share-box',
+    'share-widget',
+    'share-dropdown',
+    'share-panel',
+    'share-container',
+    'dropdown--share',
     'social-share',
+    'social-links',
+    'social-buttons',
+    'social-icons',
+    'social-bar',
+    'social-menu',
+    'social-dropdown',
+    'social-list',
+    'addtoany',
+    'a2a_kit',
+    'sharedaddy',
+    'sharethis',
+    'utility-bar',
+    'utilitybar',
+    'author-bio',
+    'authorbio',
+    'author__bio',
+    'popular-box',
+    'most-popular',
     'related-posts',
     'related-articles',
     'breadcrumb',
     'paywall-banner',
     'subscription-banner',
   ];
+
+  static const Set<String> _nonContentRoles = {
+    'navigation',
+    'banner',
+    'contentinfo',
+    'complementary',
+    'search',
+    'menu',
+    'menubar',
+    'menuitem',
+    'menuitemcheckbox',
+    'menuitemradio',
+    'toolbar',
+    'dialog',
+    'alertdialog',
+    'tooltip',
+    'tablist',
+    'tab',
+  };
+
+  static final RegExp _displayNoneStyleRegex = RegExp(
+    r'(?:^|;)\s*display\s*:\s*none\b',
+    caseSensitive: false,
+  );
+
+  static const Set<String> _socialShareLabels = {
+    'facebook',
+    'x',
+    'twitter',
+    'x (twitter)',
+    'whatsapp',
+    'reddit',
+    'pinterest',
+    'flipboard',
+    'threads',
+    'email',
+    'e-mail',
+    'mail',
+    'instagram',
+    'linkedin',
+    'bluesky',
+    'mastodon',
+    'telegram',
+    'pocket',
+    'tumblr',
+    'messenger',
+    'sms',
+    'copy link',
+    'copy url',
+    'share',
+    'print',
+  };
+
+  static const List<String> _shareHrefPatterns = [
+    'facebook.com/sharer',
+    'facebook.com/dialog/share',
+    'twitter.com/intent/',
+    'x.com/intent/',
+    'whatsapp://send',
+    'api.whatsapp.com/send',
+    'wa.me/',
+    'reddit.com/submit',
+    'pinterest.com/pin/create',
+    'linkedin.com/sharearticle',
+    'linkedin.com/sharing/share-offsite',
+    'share.flipboard.com',
+    'flipboard.com/bookmarklet',
+    'threads.net/intent/post',
+    'threads.com/intent/post',
+    'bsky.app/intent/compose',
+    't.me/share',
+    'telegram.me/share',
+    'mailto:?',
+  ];
+
+  static const Set<String> _socialPlatformHosts = {
+    'facebook.com',
+    'x.com',
+    'twitter.com',
+    'whatsapp.com',
+    'wa.me',
+    'reddit.com',
+    'pinterest.com',
+    'flipboard.com',
+    'threads.net',
+    'threads.com',
+    'instagram.com',
+    'linkedin.com',
+    'bsky.app',
+    't.me',
+    'telegram.me',
+    'tumblr.com',
+  };
 
   static const Set<String> _boilerplateExactTokens = {
     'comments',
@@ -451,8 +572,17 @@ class WebArticleExtractor {
 
     if (_protectedContainerTags.contains(tag)) return false;
 
+    final inlineStyle = el.attributes['style'] ?? '';
+    if (inlineStyle.isNotEmpty && _displayNoneStyleRegex.hasMatch(inlineStyle)) {
+      return true;
+    }
+
     final role = el.attributes['role']?.trim().toLowerCase() ?? '';
-    if (role == 'navigation' || role == 'banner' || role == 'contentinfo') {
+    if (_nonContentRoles.contains(role)) {
+      return true;
+    }
+
+    if ((tag == 'ul' || tag == 'ol') && _isSocialShareList(el)) {
       return true;
     }
 
@@ -480,6 +610,106 @@ class WebArticleExtractor {
       }
     }
 
+    return false;
+  }
+
+  static bool _isSocialShareList(dom.Element listEl) {
+    final items = listEl.children
+        .where((c) => c.localName?.toLowerCase() == 'li')
+        .toList();
+    if (items.length < 2) return false;
+
+    var nonEmptyItems = 0;
+    var linkOnlyItems = 0;
+    var shareSignalItems = 0;
+
+    for (final li in items) {
+      final rawText = li.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (rawText.isEmpty) continue;
+      nonEmptyItems++;
+
+      final anchors = li.querySelectorAll('a');
+      if (anchors.isNotEmpty) {
+        final anchorTextLen = anchors
+            .map((a) => a.text.replaceAll(RegExp(r'\s+'), ' ').trim().length)
+            .fold<int>(0, (sum, len) => sum + len);
+        if (anchorTextLen < rawText.length - 2) return false;
+        linkOnlyItems++;
+        if (anchors.any((a) => _isShareActionElement(a, rawText))) {
+          shareSignalItems++;
+        }
+        continue;
+      }
+
+      final buttons = li.querySelectorAll('button');
+      if (buttons.length == 1) {
+        final button = buttons.first;
+        final buttonText = button.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+        if (buttonText != rawText) return false;
+        linkOnlyItems++;
+        if (_isShareActionElement(button, rawText)) {
+          shareSignalItems++;
+        }
+        continue;
+      }
+
+      return false;
+    }
+
+    return nonEmptyItems >= 2 &&
+        linkOnlyItems == nonEmptyItems &&
+        shareSignalItems >= 2 &&
+        shareSignalItems * 2 >= nonEmptyItems;
+  }
+
+  static bool _isShareActionElement(dom.Element el, String itemText) {
+    final href = el.attributes['href']?.trim().toLowerCase() ?? '';
+    for (final pattern in _shareHrefPatterns) {
+      if (href.contains(pattern)) return true;
+    }
+
+    final ariaLabel = el.attributes['aria-label']?.trim().toLowerCase() ?? '';
+    final title = el.attributes['title']?.trim().toLowerCase() ?? '';
+    final metaLabel = '$ariaLabel $title';
+    if (metaLabel.contains('share this') ||
+        metaLabel.contains('share on ') ||
+        metaLabel.contains('share via ') ||
+        metaLabel.contains('share to ') ||
+        metaLabel.contains('copy link')) {
+      return true;
+    }
+
+    if (el.attributes.containsKey('data-platform') ||
+        el.attributes.containsKey('data-share')) {
+      return true;
+    }
+
+    if (_socialShareLabels.contains(itemText.trim().toLowerCase())) {
+      if (el.localName?.toLowerCase() == 'button') return true;
+      return _isSocialOrActionHref(href);
+    }
+
+    return false;
+  }
+
+  static bool _isSocialOrActionHref(String href) {
+    if (href.isEmpty ||
+        href.startsWith('#') ||
+        href.startsWith('javascript:') ||
+        href.startsWith('mailto:') ||
+        href.startsWith('whatsapp:') ||
+        href.startsWith('sms:')) {
+      return true;
+    }
+
+    final parsed = Uri.tryParse(href);
+    final host = parsed?.host.toLowerCase() ?? '';
+    if (host.isEmpty) return false;
+    for (final socialHost in _socialPlatformHosts) {
+      if (host == socialHost || host.endsWith('.$socialHost')) {
+        return true;
+      }
+    }
     return false;
   }
 

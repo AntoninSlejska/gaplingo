@@ -130,6 +130,8 @@ void main() {
       expect(script, contains('window.open'));
       expect(script, isNot(contains('location.href=')));
       expect(script, contains('document.documentElement.lang'));
+      expect(script, contains('[role=menu]'));
+      expect(script, contains('[role=toolbar]'));
     });
 
     test('extractUrlFromSharedInput parses Chrome-style text payloads', () {
