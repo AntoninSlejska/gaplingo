@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
+import '../../../core/widgets/overlay_toast.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Opens a modal bottom sheet for creating a manual word entry or editing an existing one.
@@ -12,6 +13,7 @@ Future<int?> showEditWordSheet(
   DictionaryWord? existingWord,
   String? initialHeadword,
   int? sourceTextId,
+  bool showOverlayFeedback = false,
 }) {
   return showModalBottomSheet<int>(
     context: context,
@@ -22,6 +24,7 @@ Future<int?> showEditWordSheet(
       existingWord: existingWord,
       initialHeadword: initialHeadword,
       sourceTextId: sourceTextId,
+      showOverlayFeedback: showOverlayFeedback,
     ),
   );
 }
@@ -33,12 +36,14 @@ class EditWordSheet extends ConsumerStatefulWidget {
     this.existingWord,
     this.initialHeadword,
     this.sourceTextId,
+    this.showOverlayFeedback = false,
   });
 
   final String languageCode;
   final DictionaryWord? existingWord;
   final String? initialHeadword;
   final int? sourceTextId;
+  final bool showOverlayFeedback;
 
   @override
   ConsumerState<EditWordSheet> createState() => _EditWordSheetState();
@@ -153,17 +158,16 @@ class _EditWordSheetState extends ConsumerState<EditWordSheet> {
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              _isEditing
-                  ? l10n.dictionaryWordUpdatedSnackbar
-                  : l10n.dictionaryWordAddedSnackbar,
-            ),
-          ),
-        );
+      final message = _isEditing
+          ? l10n.dictionaryWordUpdatedSnackbar
+          : l10n.dictionaryWordAddedSnackbar;
+      if (widget.showOverlayFeedback) {
+        showOverlayToast(context, message: message);
+      } else {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
       Navigator.of(context).pop(savedId);
     } finally {
       if (mounted) {

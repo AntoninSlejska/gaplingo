@@ -9,6 +9,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/overlay_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/pronunciation_player.dart';
 import '../data/wiktionary_service.dart';
@@ -221,27 +222,28 @@ class _WiktionaryDefinitionSheetState
       contextSentence: widget.contextSentence ?? entry.primaryExample,
     );
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.dictionaryWordSavedSnackbar(entry.headword)),
-          action: SnackBarAction(
-            label: l10n.dictionaryEditNote,
-            onPressed: () async {
-              final word = await db.getDictionaryWordById(savedId);
-              if (word != null && mounted) {
-                await showEditWordSheet(
-                  context,
-                  languageCode: word.languageCode,
-                  existingWord: word,
-                );
-              }
-            },
-          ),
-        ),
-      );
+    final hostContext =
+        (Overlay.maybeOf(context, rootOverlay: true) ?? Overlay.maybeOf(context))
+                ?.context ??
+            context;
+    showOverlayToast(
+      context,
+      message: l10n.dictionaryWordSavedSnackbar(entry.headword),
+      actionLabel: l10n.dictionaryEditNote,
+      onAction: () {
+        unawaited(() async {
+          final word = await db.getDictionaryWordById(savedId);
+          if (word != null && hostContext.mounted) {
+            await showEditWordSheet(
+              hostContext,
+              languageCode: word.languageCode,
+              existingWord: word,
+              showOverlayFeedback: mounted,
+            );
+          }
+        }());
+      },
+    );
   }
 
   Future<void> _removeSavedWord(DictionaryWord savedWord) async {
@@ -249,17 +251,12 @@ class _WiktionaryDefinitionSheetState
     final db = ref.read(appDatabaseProvider);
     await db.deleteDictionaryWord(savedWord.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.dictionaryWordRemovedSnackbar(savedWord.headword)),
-          action: SnackBarAction(
-            label: l10n.dictionaryUndo,
-            onPressed: () => db.restoreDeletedDictionaryWord(savedWord),
-          ),
-        ),
-      );
+    showOverlayToast(
+      context,
+      message: l10n.dictionaryWordRemovedSnackbar(savedWord.headword),
+      actionLabel: l10n.dictionaryUndo,
+      onAction: () => unawaited(db.restoreDeletedDictionaryWord(savedWord)),
+    );
   }
 
   Future<void> _toggleAudioPlayback() async {
@@ -275,9 +272,7 @@ class _WiktionaryDefinitionSheetState
     setState(() => _audioLoading = false);
     if (!ok) {
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.dictionaryAudioError)));
+      showOverlayToast(context, message: l10n.dictionaryAudioError);
     }
   }
 
@@ -494,6 +489,7 @@ class _WiktionaryDefinitionSheetState
                         initialHeadword:
                             WiktionaryService.normalizeWord(target.word),
                         sourceTextId: widget.sourceTextId,
+                        showOverlayFeedback: true,
                       ),
                       icon: const Icon(Icons.add, size: 18),
                       label: Text(l10n.dictionaryAddManual),
@@ -555,6 +551,7 @@ class _WiktionaryDefinitionSheetState
                             context,
                             languageCode: savedWord.languageCode,
                             existingWord: savedWord,
+                            showOverlayFeedback: true,
                           ),
                           icon: const Icon(Icons.edit_note_rounded, size: 18),
                         ),

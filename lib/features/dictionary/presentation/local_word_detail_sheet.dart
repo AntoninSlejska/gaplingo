@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/overlay_toast.dart';
 import '../../../core/widgets/source_attribution_footer.dart';
 import '../../../domain/engines/vocab_practice_engine.dart';
 import '../../../domain/engines/vocab_scheduler.dart';
@@ -147,9 +148,7 @@ class _LocalWordDetailSheetState extends ConsumerState<LocalWordDetailSheet> {
     setState(() => _audioLoading = false);
     if (!ok) {
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.dictionaryAudioError)));
+      showOverlayToast(context, message: l10n.dictionaryAudioError);
     }
   }
 
@@ -299,6 +298,7 @@ class _LocalWordDetailSheetState extends ConsumerState<LocalWordDetailSheet> {
                         context,
                         languageCode: word.languageCode,
                         existingWord: word,
+                        showOverlayFeedback: true,
                       ),
                     ),
                     IconButton(
