@@ -41,7 +41,6 @@ class WebArticleExtractor {
     'header',
     'footer',
     'aside',
-    'form',
     'button',
     'input',
     'select',
@@ -97,6 +96,14 @@ class WebArticleExtractor {
     'most-popular',
     'related-posts',
     'related-articles',
+    'related-stories',
+    'related-content',
+    'recommended-content',
+    'suggested-reading',
+    'suggested-content',
+    'content-citations',
+    'commentblock',
+    'comment-form',
     'breadcrumb',
     'paywall-banner',
     'subscription-banner',
@@ -582,6 +589,10 @@ class WebArticleExtractor {
       return true;
     }
 
+    if (tag == 'form' && !_isContentWrapperForm(el)) {
+      return true;
+    }
+
     if ((tag == 'ul' || tag == 'ol') && _isSocialShareList(el)) {
       return true;
     }
@@ -592,7 +603,9 @@ class WebArticleExtractor {
     if (combined.trim().isEmpty) return false;
 
     // Never drop elements explicitly marking the main article/content container.
-    if (combined.contains('article-body') ||
+    final itemprop = el.attributes['itemprop']?.trim().toLowerCase() ?? '';
+    if (itemprop == 'articlebody' ||
+        combined.contains('article-body') ||
         combined.contains('post-content') ||
         combined.contains('entry-content') ||
         combined.contains('main-content')) {
@@ -713,22 +726,83 @@ class WebArticleExtractor {
     return false;
   }
 
+  static bool _isContentWrapperForm(dom.Element formEl) {
+    if (formEl.querySelector(
+          'main, [role="main"], article, [itemprop="articleBody"], [itemprop="articlebody"]',
+        ) !=
+        null) {
+      return true;
+    }
+
+    if (formEl.querySelector('input[type="password"]') != null) {
+      return false;
+    }
+
+    var substantiveParagraphs = 0;
+    var totalWords = 0;
+    for (final block in formEl.querySelectorAll('p, blockquote')) {
+      final text = block.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (text.length < 40) continue;
+      substantiveParagraphs++;
+      totalWords += UnicodeTokenizer.countWords(text);
+      if (substantiveParagraphs >= 3 || totalWords >= 120) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   static dom.Element _selectMainContainer(dom.Element body) {
+    final articleBodies = body.querySelectorAll(
+      '[itemprop="articleBody"], [itemprop="articlebody"]',
+    );
+    if (articleBodies.isNotEmpty) {
+      final bestArticleBody = _pickHighestScored(articleBodies);
+      final words = UnicodeTokenizer.countWords(
+        _extractProseFromElement(bestArticleBody),
+      );
+      if (words >= 40) return bestArticleBody;
+    }
+
+    final mains = body.querySelectorAll('main, [role="main"]');
+    dom.Element? bestMain;
+    double bestMainScore = 0;
+    if (mains.isNotEmpty) {
+      final candidate = _pickHighestScored(mains);
+      final words =
+          UnicodeTokenizer.countWords(_extractProseFromElement(candidate));
+      if (words >= 40) {
+        bestMain = candidate;
+        bestMainScore = _scoreElement(candidate);
+      }
+    }
+
+    if (bestMain != null) {
+      final mainArticles = bestMain.querySelectorAll('article');
+      if (mainArticles.isNotEmpty) {
+        final bestMainArticle = _pickHighestScored(mainArticles);
+        final words = UnicodeTokenizer.countWords(
+          _extractProseFromElement(bestMainArticle),
+        );
+        if (words >= 40 &&
+            _scoreElement(bestMainArticle) >= bestMainScore * 0.5) {
+          return bestMainArticle;
+        }
+      }
+    }
+
     final articles = body.querySelectorAll('article');
     if (articles.isNotEmpty) {
       final bestArticle = _pickHighestScored(articles);
       final words =
           UnicodeTokenizer.countWords(_extractProseFromElement(bestArticle));
-      if (words >= 40) return bestArticle;
+      if (words >= 40 &&
+          (bestMain == null || _scoreElement(bestArticle) >= bestMainScore)) {
+        return bestArticle;
+      }
     }
 
-    final mains = body.querySelectorAll('main, [role="main"]');
-    if (mains.isNotEmpty) {
-      final bestMain = _pickHighestScored(mains);
-      final words =
-          UnicodeTokenizer.countWords(_extractProseFromElement(bestMain));
-      if (words >= 40) return bestMain;
-    }
+    if (bestMain != null) return bestMain;
 
     final candidates = body.querySelectorAll('section, div');
     if (candidates.isEmpty) return body;

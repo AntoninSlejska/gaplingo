@@ -350,6 +350,286 @@ void main() {
       expect(result.body, contains('Threads'));
     });
 
+    test('extracts article from ASP.NET WebForms form-wrapped layout with itemprop articleBody', () {
+      const html = '''
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <title>Daily Habits and Health Outcomes</title>
+        <meta property="og:title" content="Daily Habits and Health Outcomes">
+        <meta property="og:site_name" content="Example Science News">
+      </head>
+      <body>
+        <form id="aspnetForm" method="post" action="/news/sample.aspx">
+          <main id="main" class="main-container">
+            <div class="in-content-ctas-top"><a href="/download">Download PDF Copy</a></div>
+            <div class="content">
+              <div id="body-123" class="page-content" itemprop="articleBody">
+                <p>Researchers followed a large adult cohort over several years to examine whether routine beverage habits correlated with recorded clinical outcomes.</p>
+                <div class="content-sidebar-right"><p>Want to read later? Download your clean PDF copy by clicking here.</p></div>
+                <h2>Study design and cohort</h2>
+                <p>Participants completed repeated dietary recall questionnaires covering five everyday drinks and water intake across eligible reporting days.</p>
+                <div class="related-content-embed related-stories-embed">
+                  <h3>Related Stories</h3>
+                  <ul>
+                    <li><a href="/other-1">Unrelated sleep study headline from sidebar embed</a></li>
+                    <li><a href="/other-2">Second unrelated metabolism headline inside article body</a></li>
+                  </ul>
+                </div>
+                <p>Adjusted statistical models showed only modest differences between intake tiers, leaving insufficient evidence to recommend changing habits.</p>
+              </div>
+            </div>
+            <div class="content-citations-wrapper">
+              <h2>Citations</h2>
+              <p>Please use one of the following formats to cite this article.</p>
+            </div>
+            <div class="recommended-content">
+              <h2>Suggested Reading</h2>
+              <p>Recommended diet article headline that should be excluded.</p>
+            </div>
+            <div id="commentblock">
+              <h2>Comments</h2>
+              <p>Post a new comment below after signing in.</p>
+            </div>
+          </main>
+          <div class="sidebar-container">
+            <article class="article-size-3 interview">
+              <p>Sidebar interview teaser card about laboratory instruments and assays that must not replace the main article.</p>
+            </article>
+          </div>
+        </form>
+        <div id="suggested-content-slider">
+          <div class="sgcnt-content">
+            <a href="/suggested">Study highlights an unrelated condition in a floating slider</a>
+          </div>
+        </div>
+      </body>
+      </html>
+      ''';
+
+      final result = WebArticleExtractor.extractHtml(html, sourceUri: sourceUri);
+      expect(result.title, 'Daily Habits and Health Outcomes');
+      expect(result.sourceName, 'Example Science News');
+      expect(result.body, contains('Researchers followed a large adult cohort'));
+      expect(result.body, contains('Study design and cohort'));
+      expect(result.body, contains('Participants completed repeated dietary recall'));
+      expect(result.body, contains('Adjusted statistical models showed only modest differences'));
+      for (final unwanted in const [
+        'Study highlights an unrelated condition',
+        'Download PDF Copy',
+        'Want to read later?',
+        'Related Stories',
+        'Unrelated sleep study headline',
+        'Citations',
+        'Please use one of the following formats',
+        'Suggested Reading',
+        'Recommended diet article headline',
+        'Comments',
+        'Post a new comment',
+        'Sidebar interview teaser card',
+      ]) {
+        expect(result.body, isNot(contains(unwanted)));
+      }
+    });
+
+    test('preserves content-wrapping form without semantic landmarks while stripping standalone forms', () {
+      const html = '''
+      <html lang="en">
+      <body>
+        <form id="aspnetForm">
+          <input type="hidden" name="__VIEWSTATE" value="abc">
+          <button type="submit">Submit search</button>
+          <div class="content">
+            <p>First substantive paragraph inside a plain WebForms container explains how daily reading builds vocabulary depth over time.</p>
+            <p>Second substantive paragraph notes that learners retain unfamiliar phrases better when encountering them in coherent stories.</p>
+            <p>Third substantive paragraph describes how short practice sessions keep review manageable across busy weekdays.</p>
+          </div>
+        </form>
+      </body>
+      </html>
+      ''';
+
+      final result = WebArticleExtractor.extractHtml(html, sourceUri: sourceUri);
+      expect(result.body, contains('First substantive paragraph inside a plain WebForms container'));
+      expect(result.body, contains('Second substantive paragraph notes that learners retain'));
+      expect(result.body, contains('Third substantive paragraph describes how short practice'));
+
+      const standaloneFormHtml = '''
+      <html lang="en">
+      <body>
+        <article>
+          <p>First article paragraph describing practical reading strategies for learners studying unfamiliar languages each morning.</p>
+          <p>Second article paragraph explaining how repeated exposure helps reinforce sentence structure and collocations naturally.</p>
+          <form id="newsletter-inline">
+            <p>Sign up for our weekly newsletter and receive promotional offers in your inbox every Tuesday morning.</p>
+            <input type="email" name="email">
+            <button type="submit">Subscribe</button>
+          </form>
+        </article>
+      </body>
+      </html>
+      ''';
+
+      final standaloneResult = WebArticleExtractor.extractHtml(
+        standaloneFormHtml,
+        sourceUri: sourceUri,
+      );
+      expect(standaloneResult.body, contains('First article paragraph describing'));
+      expect(standaloneResult.body, contains('Second article paragraph explaining'));
+      expect(standaloneResult.body, isNot(contains('Sign up for our weekly newsletter')));
+    });
+
+    test('prefers main over lower-scoring outside article card and prefers article inside main', () {
+      const outsideCardHtml = '''
+      <html lang="en">
+      <body>
+        <main>
+          <p>Main column article paragraph one provides detailed background about acoustic ecology and field recording practices across coastal wetlands.</p>
+          <p>Main column article paragraph two compares seasonal migration patterns recorded by autonomous microphones over five consecutive winters.</p>
+          <p>Main column article paragraph three explains how conservation teams review spectrogram archives to detect habitat shifts early.</p>
+        </main>
+        <div class="column-secondary">
+          <article>
+            <p>Sidebar teaser card summarizing an unrelated product announcement with enough words to pass the forty-word threshold for standalone article selection in older code.</p>
+            <p>Additional teaser sentence inside the sidebar card describing upcoming conference dates, registration deadlines, and sponsor booths for attendees.</p>
+          </article>
+        </div>
+      </body>
+      </html>
+      ''';
+
+      final outsideResult =
+          WebArticleExtractor.extractHtml(outsideCardHtml, sourceUri: sourceUri);
+      expect(outsideResult.body, contains('Main column article paragraph one'));
+      expect(outsideResult.body, contains('Main column article paragraph three'));
+      expect(outsideResult.body, isNot(contains('Sidebar teaser card')));
+
+      const nestedArticleHtml = '''
+      <html lang="en">
+      <body>
+        <main>
+          <div class="intro-note">
+            <p>Utility banner inside main that should be excluded when a nested article holds the real story text and headings.</p>
+          </div>
+          <article>
+            <p>Nested article paragraph one explains how archival maps document shoreline changes along river deltas over more than a century.</p>
+            <p>Nested article paragraph two covers digitization workflows that preserve fragile paper folios for public historical research.</p>
+            <p>Nested article paragraph three compares early surveyor notes against modern satellite elevation datasets across multiple estuaries.</p>
+          </article>
+        </main>
+      </body>
+      </html>
+      ''';
+
+      final nestedResult =
+          WebArticleExtractor.extractHtml(nestedArticleHtml, sourceUri: sourceUri);
+      expect(nestedResult.body, contains('Nested article paragraph one'));
+      expect(nestedResult.body, contains('Nested article paragraph three'));
+      expect(nestedResult.body, isNot(contains('Utility banner inside main')));
+
+      const promoCardInsideMainHtml = '''
+      <html lang="en">
+      <body>
+        <main>
+          <div class="story-body">
+            <p>Primary story paragraph one describes how coastal observatories measure tide levels across changing seasonal wind patterns and barometric cycles.</p>
+            <p>Primary story paragraph two explains how long-term sensor calibration prevents drift across decades of continuous oceanographic monitoring.</p>
+            <p>Primary story paragraph three reviews recent open-data releases that allow independent researchers to compare regional storm surge records.</p>
+            <p>Primary story paragraph four summarizes practical lessons for municipal planners maintaining flood protection barriers near river mouths.</p>
+            <p>Primary story paragraph five notes that sharing raw station logs alongside processed charts speeds up verification after extreme weather events.</p>
+          </div>
+          <article class="promo-slot">
+            <p>Sponsored webinar announcement inviting readers to register for a live session covering cloud deployment strategies and upcoming product demonstrations next quarter.</p>
+            <p>Attendees will receive downloadable checklists, recording links, and brief case studies from partner engineering teams after completing the online registration form.</p>
+          </article>
+        </main>
+      </body>
+      </html>
+      ''';
+
+      final promoResult = WebArticleExtractor.extractHtml(
+        promoCardInsideMainHtml,
+        sourceUri: sourceUri,
+      );
+      expect(promoResult.body, contains('Primary story paragraph one'));
+      expect(promoResult.body, contains('Primary story paragraph five'));
+    });
+
+    test('strips hidden itemprop articleBody, multi-paragraph comment forms, and password forms', () {
+      const hiddenArticleBodyHtml = '''
+      <html lang="en">
+      <body>
+        <div style="display: none;" itemprop="articleBody">
+          <p>Hidden fallback article text that must be stripped even when marked with itemprop articleBody inside the document markup.</p>
+          <p>Second hidden paragraph ensuring the container would exceed the forty-word minimum if visibility checks were bypassed.</p>
+        </div>
+        <main>
+          <p>Visible main article paragraph one explains practical habits for building reading fluency through short daily practice sessions.</p>
+          <p>Visible main article paragraph two notes that checking unknown words in context keeps comprehension steady without slowing momentum.</p>
+        </main>
+      </body>
+      </html>
+      ''';
+
+      final hiddenResult = WebArticleExtractor.extractHtml(
+        hiddenArticleBodyHtml,
+        sourceUri: sourceUri,
+      );
+      expect(hiddenResult.body, contains('Visible main article paragraph one'));
+      expect(hiddenResult.body, isNot(contains('Hidden fallback article text')));
+
+      const commentFormHtml = '''
+      <html lang="en">
+      <body>
+        <article>
+          <p>Article paragraph one covers how historians compare parish ledgers against tax rolls to reconstruct rural population trends.</p>
+          <p>Article paragraph two shows how cross-referencing independent archives resolves spelling variations in older regional records.</p>
+        </article>
+        <form class="comment-form">
+          <p>Leave a reply below and remember to stay polite and constructive when discussing historical research with other readers.</p>
+          <p>Your email address will not be published on the page, and required fields are marked clearly before submission.</p>
+          <p>New comments from first-time visitors may be held briefly in a moderation queue before appearing publicly.</p>
+          <textarea name="comment"></textarea>
+          <button type="submit">Post comment</button>
+        </form>
+      </body>
+      </html>
+      ''';
+
+      final commentResult = WebArticleExtractor.extractHtml(
+        commentFormHtml,
+        sourceUri: sourceUri,
+      );
+      expect(commentResult.body, contains('Article paragraph one covers'));
+      expect(commentResult.body, isNot(contains('Leave a reply below')));
+
+      const loginFormHtml = '''
+      <html lang="en">
+      <body>
+        <form id="login-wall">
+          <p>Sign in with your subscriber account to continue reading full investigative reports and archived editions from our newsroom.</p>
+          <p>Members receive unrestricted access across mobile and desktop browsers, curated reading lists, and saved research annotations.</p>
+          <p>Need help accessing an institutional subscription or resetting credentials? Contact our reader support team anytime.</p>
+          <input type="email" name="email">
+          <input type="password" name="password">
+          <button type="submit">Sign in</button>
+        </form>
+      </body>
+      </html>
+      ''';
+
+      expect(
+        () => WebArticleExtractor.extractHtml(loginFormHtml, sourceUri: sourceUri),
+        throwsA(
+          isA<UrlImportException>().having(
+            (e) => e.kind,
+            'kind',
+            UrlImportErrorKind.paywallOrLoginRequired,
+          ),
+        ),
+      );
+    });
+
     test('throws emptyContent when page has insufficient prose', () {
       const html = '<html><body><p>Too short</p></body></html>';
       expect(
