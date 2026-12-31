@@ -132,6 +132,12 @@ void main() {
       expect(script, contains('document.documentElement.lang'));
       expect(script, contains('[role=menu]'));
       expect(script, contains('[role=toolbar]'));
+      expect(script, contains('[itemprop=articleBody]'));
+      expect(
+        script,
+        isNot(contains('aside,form,svg')),
+      );
+      expect(script, contains('querySelectorAll("form")'));
     });
 
     test('extractUrlFromSharedInput parses Chrome-style text payloads', () {
