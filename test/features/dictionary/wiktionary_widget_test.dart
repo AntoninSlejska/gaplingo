@@ -1050,4 +1050,257 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
+
+  group('WiktionaryDefinitionSheet modal save notifications', () {
+    WiktionaryService buildSerendipityService() {
+      final dio = Dio()
+        ..httpClientAdapter = _TestHttpAdapter((options) async {
+          if (options.path.contains('/page/definition/serendipity')) {
+            return ResponseBody.fromString(
+              jsonEncode({
+                'en': [
+                  {
+                    'partOfSpeech': 'Noun',
+                    'definitions': [
+                      {
+                        'definition': 'A fortunate discovery made by chance.',
+                        'examples': ['Finding that book was serendipity.'],
+                      },
+                    ],
+                  },
+                ],
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          }
+          return ResponseBody.fromString('{}', 404);
+        });
+      return WiktionaryService(dio: dio);
+    }
+
+    Widget buildModalLauncher() {
+      return Builder(
+        builder: (context) => Center(
+          child: FilledButton(
+            onPressed: () => showWiktionaryDefinitionSheet(
+              context,
+              word: 'serendipity',
+              textLanguageCode: 'en',
+            ),
+            child: const Text('Open definition'),
+          ),
+        ),
+      );
+    }
+
+    testWidgets(
+      'shows saved notification above open modal sheet and auto-dismisses it',
+      (tester) async {
+        driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+        SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+        final prefs = await SharedPreferences.getInstance();
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            service: buildSerendipityService(),
+            db: db,
+            child: buildModalLauncher(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open definition'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Save to Dictionary'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Noun'), findsOneWidget);
+        expect(find.text('Saved'), findsOneWidget);
+        expect(
+          find.text('Saved "serendipity" to your dictionary'),
+          findsOneWidget,
+        );
+        expect(find.text('Edit note'), findsOneWidget);
+
+        // Ensure the action button is hit-testable above the modal barrier.
+        final hitResult = tester.hitTestOnBinding(
+          tester.getCenter(find.text('Edit note')),
+        );
+        expect(
+          hitResult.path.any((entry) => entry.target is RenderParagraph && (entry.target as RenderParagraph).text.toPlainText() == 'Edit note'),
+          isTrue,
+        );
+
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Saved "serendipity" to your dictionary'),
+          findsNothing,
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'replaces saved notice on removal and auto-dismisses removal notice',
+      (tester) async {
+        driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+        SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+        final prefs = await SharedPreferences.getInstance();
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            service: buildSerendipityService(),
+            db: db,
+            child: buildModalLauncher(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open definition'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Save to Dictionary'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Saved "serendipity" to your dictionary'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Saved'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Saved "serendipity" to your dictionary'),
+          findsNothing,
+        );
+        expect(
+          find.text('Removed "serendipity" from your dictionary'),
+          findsOneWidget,
+        );
+        expect(find.text('Undo'), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Removed "serendipity" from your dictionary'),
+          findsNothing,
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'Undo restores removed word while modal sheet is open and dismisses notice',
+      (tester) async {
+        driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+        SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+        final prefs = await SharedPreferences.getInstance();
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            service: buildSerendipityService(),
+            db: db,
+            child: buildModalLauncher(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open definition'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Save to Dictionary'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Saved'));
+        await tester.pumpAndSettle();
+        expect(await db.getDictionaryWordsForLanguage('en'), isEmpty);
+
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
+
+        expect((await db.getDictionaryWordsForLanguage('en')).length, 1);
+        expect(find.text('Saved'), findsOneWidget);
+        expect(
+          find.text('Removed "serendipity" from your dictionary'),
+          findsNothing,
+        );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'Edit note opens EditWordSheet both while definition sheet is open and after closing it',
+      (tester) async {
+        driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+        SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+        final prefs = await SharedPreferences.getInstance();
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            service: buildSerendipityService(),
+            db: db,
+            child: buildModalLauncher(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // First: tap Edit note while the definition sheet is still open.
+        await tester.tap(find.text('Open definition'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save to Dictionary'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Edit note'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit Word'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+
+        // Second: close, remove the saved word, reopen, save, and close immediately.
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        await db.deleteDictionaryWord(
+          (await db.getDictionaryWordsForLanguage('en')).single.id,
+        );
+
+        await tester.tap(find.text('Open definition'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save to Dictionary'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Noun'), findsNothing);
+        expect(find.text('Edit note'), findsOneWidget);
+        await tester.tap(find.text('Edit note'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit Word'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      },
+    );
+  });
 }
