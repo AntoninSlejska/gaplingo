@@ -172,7 +172,7 @@ class BookmarkletImport {
         'var clean=function(el){'
         'if(!el){return"";}'
         'var c=el.cloneNode(true);'
-        'c.querySelectorAll("script,style,noscript,template,nav,header,footer,aside,form,svg,iframe,figure,figcaption").forEach(function(e){e.remove();});'
+        'c.querySelectorAll("script,style,noscript,template,nav,header,footer,aside,form,svg,iframe,figure,figcaption,[role=menu],[role=menubar],[role=toolbar],[role=dialog],[role=complementary]").forEach(function(e){e.remove();});'
         'var grab=function(sel){return Array.from(c.querySelectorAll(sel)).map(function(e){return(e.textContent||"").replace(/\\s+/g," ").trim();}).filter(function(x){return x.length>0;});};'
         'var ps=grab("p,blockquote,h2,h3");'
         'if(!ps.length){ps=grab("p,blockquote,h2,h3,li");}'
