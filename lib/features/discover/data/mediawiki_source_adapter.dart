@@ -15,6 +15,10 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
   }) : _random = random ?? Random();
 
   static const _alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  static final RegExp _wordTokenRegex = RegExp(
+    r'[\p{L}\p{N}]+',
+    unicode: true,
+  );
 
   final LanguageSourceConfig config;
   final String languageCode;
@@ -191,7 +195,7 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     final fetchLimit =
         config.preferHtmlParse ? (safeLimit * 2).clamp(safeLimit, 35) : safeLimit;
     final offset = page > 1 ? (page - 1) * fetchLimit : 0;
-    final response = await dio.get<Map<String, dynamic>>(
+    final searchFuture = dio.get<Map<String, dynamic>>(
       _endpoint,
       queryParameters: {
         'action': 'query',
@@ -215,11 +219,114 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         'origin': '*',
       },
     );
+
+    if (config.preferHtmlParse && page == 1) {
+      final exactFuture = _fetchExactTitlePreview(
+        query: trimmed,
+        languageCode: languageCode,
+      );
+      final response = await searchFuture;
+      final exactPreview = await exactFuture;
+      final results = await _parseFeedPages(
+        response.data,
+        languageCode: languageCode,
+        limit: safeLimit,
+        searchQuery: trimmed,
+      );
+      if (exactPreview == null) {
+        return results;
+      }
+
+      final combined = <RemoteTextPreview>[exactPreview];
+      final seenUrls = <String>{exactPreview.sourceUrl};
+      final seenTitles = <String>{exactPreview.title.toLowerCase()};
+      for (final item in results) {
+        if (combined.length >= safeLimit) break;
+        final lowerTitle = item.title.toLowerCase();
+        if (!seenUrls.add(item.sourceUrl) || !seenTitles.add(lowerTitle)) {
+          continue;
+        }
+        combined.add(item);
+      }
+      return combined;
+    }
+
+    final response = await searchFuture;
     return _parseFeedPages(
       response.data,
       languageCode: languageCode,
       limit: safeLimit,
+      searchQuery: trimmed,
     );
+  }
+
+  Future<RemoteTextPreview?> _fetchExactTitlePreview({
+    required String query,
+    required String languageCode,
+  }) async {
+    if (query.isEmpty || query.contains('|')) return null;
+
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        _endpoint,
+        queryParameters: {
+          'action': 'query',
+          'titles': query,
+          'redirects': '1',
+          'prop': 'extracts|info|pageprops|links',
+          'ppprop': 'disambiguation',
+          'exintro': '1',
+          'exlimit': 'max',
+          'exchars': '500',
+          'explaintext': '1',
+          'inprop': 'url',
+          'plnamespace': '0',
+          'pllimit': 'max',
+          'format': 'json',
+          'origin': '*',
+        },
+      );
+      final pagesMap =
+          (response.data?['query'] as Map<String, dynamic>?)?['pages']
+              as Map<String, dynamic>?;
+      if (pagesMap == null || pagesMap.isEmpty) return null;
+
+      for (final rawPage in pagesMap.values) {
+        if (rawPage is! Map<String, dynamic>) continue;
+        if (rawPage.containsKey('missing') || rawPage.containsKey('invalid')) {
+          continue;
+        }
+        if ((rawPage['ns'] as int? ?? 0) != 0) continue;
+        final pageProps = rawPage['pageprops'] as Map<String, dynamic>?;
+        if (pageProps != null && pageProps.containsKey('disambiguation')) {
+          continue;
+        }
+
+        final title = (rawPage['title'] as String? ?? '').trim();
+        if (title.isEmpty || _isUnwantedPage(title)) continue;
+        final rawExtract = rawPage['extract'] as String? ?? '';
+        final cleaned = TextCleaner.cleanMediaWikiPlainText(rawExtract);
+        if (_isUnwantedExtract(cleaned)) continue;
+        if (cleaned.length < 80 && !config.allowEmptyPreviewExtract) continue;
+
+        final analysis = _analyzeCollectionLinks(
+          title: title,
+          cleaned: cleaned,
+          page: rawPage,
+        );
+        return _buildPreviewFromPage(
+          rawPage,
+          title: title,
+          cleaned: cleaned,
+          languageCode: languageCode,
+          isCollection: analysis.isCollection,
+          estimatedChapterCount: analysis.estimatedChapters,
+        );
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -373,6 +480,7 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     Map<String, dynamic>? data, {
     required String languageCode,
     required int limit,
+    String? searchQuery,
   }) async {
     if (!config.preferHtmlParse) {
       return _parsePages(data, languageCode: languageCode);
@@ -394,9 +502,9 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         return idxA.compareTo(idxB);
       });
 
-    // Keep track of slots in original feed order (key = lowercased title).
-    final slotOrder = <String>[];
-    final seenSlots = <String>{};
+    // Keep track of slots in original feed order.
+    final slots =
+        <({String? directKey, String? parentKey, RemoteTextPreview? fallbackPreview})>[];
     final rootPreviews = <String, RemoteTextPreview>{};
     final parentTitlesToResolve = <String, String>{}; // lower -> display title
     final truncatedRootTitles = <String, String>{}; // lower -> display title
@@ -418,13 +526,43 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
       if (title.contains('/')) {
         final slashIdx = title.lastIndexOf('/');
         final parentTitle = title.substring(0, slashIdx).trim();
-        if (parentTitle.isEmpty || _isUnwantedPage(parentTitle)) continue;
-        final lowerParent = parentTitle.toLowerCase();
-        parentTitlesToResolve.putIfAbsent(lowerParent, () => parentTitle);
-        if (seenSlots.add(lowerParent)) {
-          slotOrder.add(lowerParent);
+        final leafTitle = title.substring(slashIdx + 1).trim();
+        final keepSubpageDirectly = searchQuery != null &&
+            (parentTitle.isEmpty ||
+                _isUnwantedPage(parentTitle) ||
+                _leafTitleMatchesQuery(
+                  parentTitle: parentTitle,
+                  leafTitle: leafTitle,
+                  query: searchQuery,
+                ));
+        if (!keepSubpageDirectly) {
+          if (parentTitle.isEmpty || _isUnwantedPage(parentTitle)) continue;
+          final lowerParent = parentTitle.toLowerCase();
+          parentTitlesToResolve.putIfAbsent(lowerParent, () => parentTitle);
+          RemoteTextPreview? fallbackPreview;
+          if (searchQuery != null &&
+              (cleaned.length >= 80 || config.allowEmptyPreviewExtract)) {
+            final fallbackAnalysis = _analyzeCollectionLinks(
+              title: title,
+              cleaned: cleaned,
+              page: page,
+            );
+            fallbackPreview = _buildPreviewFromPage(
+              page,
+              title: title,
+              cleaned: cleaned,
+              languageCode: languageCode,
+              isCollection: fallbackAnalysis.isCollection,
+              estimatedChapterCount: fallbackAnalysis.estimatedChapters,
+            );
+          }
+          slots.add((
+            directKey: null,
+            parentKey: lowerParent,
+            fallbackPreview: fallbackPreview,
+          ));
+          continue;
         }
-        continue;
       }
 
       if (cleaned.length < 80 && !config.allowEmptyPreviewExtract) continue;
@@ -447,9 +585,11 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
         isCollection: analysis.isCollection,
         estimatedChapterCount: analysis.estimatedChapters,
       );
-      if (seenSlots.add(lowerTitle)) {
-        slotOrder.add(lowerTitle);
-      }
+      slots.add((
+        directKey: lowerTitle,
+        parentKey: null,
+        fallbackPreview: null,
+      ));
     }
 
     final titlesToQuery = <String>[];
@@ -586,8 +726,12 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
     final results = <RemoteTextPreview>[];
     final seenUrls = <String>{};
     final seenTitles = <String>{};
-    for (final slotKey in slotOrder) {
-      final preview = rootPreviews[slotKey] ?? resolvedParents[slotKey];
+    for (final slot in slots) {
+      final preview = slot.directKey != null
+          ? rootPreviews[slot.directKey!]
+          : (rootPreviews[slot.parentKey!] ??
+              resolvedParents[slot.parentKey!] ??
+              slot.fallbackPreview);
       if (preview == null) continue;
       final lowerTitle = preview.title.toLowerCase();
       if (!seenUrls.add(preview.sourceUrl) || !seenTitles.add(lowerTitle)) {
@@ -710,6 +854,34 @@ class MediaWikiSourceAdapter implements TextSourceAdapter {
       );
     }
     return results;
+  }
+
+  static List<String> _extractSearchTokens(String text) {
+    return _wordTokenRegex
+        .allMatches(text.toLowerCase())
+        .map((m) => m.group(0)!)
+        .toList();
+  }
+
+  static bool _leafTitleMatchesQuery({
+    required String parentTitle,
+    required String leafTitle,
+    required String query,
+  }) {
+    final queryWords = _extractSearchTokens(query);
+    final leafWords = _extractSearchTokens(leafTitle);
+    if (queryWords.isEmpty || leafWords.isEmpty) return false;
+    if (leafWords.join(' ') == queryWords.join(' ')) return true;
+
+    final significantQueryWords =
+        queryWords.where((w) => w.length >= 3).toList();
+    final targetWords =
+        significantQueryWords.isNotEmpty ? significantQueryWords : queryWords;
+    final leafWordSet = leafWords.toSet();
+    final parentWordSet = _extractSearchTokens(parentTitle).toSet();
+    return targetWords.any(
+      (word) => leafWordSet.contains(word) && !parentWordSet.contains(word),
+    );
   }
 
   static bool _isUnwantedPage(String title) {
