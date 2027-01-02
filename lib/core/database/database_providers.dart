@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/language_pack.dart';
+import '../preferences/app_preferences.dart';
 import 'app_database.dart';
 import 'database_seeder.dart';
 
@@ -16,5 +17,10 @@ final languagePacksProvider = FutureProvider<Map<String, LanguagePack>>((ref) {
 
 final databaseSeedProvider = FutureProvider<void>((ref) async {
   final db = ref.watch(appDatabaseProvider);
-  await DatabaseSeeder.seedIfNeeded(db);
+  final prefs = ref.watch(sharedPreferencesProvider);
+  await DatabaseSeeder.seedIfNeeded(
+    db,
+    excludedStarterKeys:
+        AppPreferencesNotifier.readDeletedStarterTextKeys(prefs),
+  );
 });

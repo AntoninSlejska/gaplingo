@@ -251,6 +251,31 @@ void main() {
     expect(find.text('The Black Cat'), findsOneWidget);
     expect(find.text('Tap to download'), findsOneWidget);
 
+    final collectionAppBar = tester.widget<AppBar>(find.byType(AppBar));
+    final collectionActions = collectionAppBar.actions ?? const <Widget>[];
+    final collectionEditIdx = collectionActions.indexWhere(
+      (w) =>
+          w is IconButton &&
+          w.icon is Icon &&
+          (w.icon as Icon).icon == Icons.edit_outlined,
+    );
+    final collectionDeleteIdx = collectionActions.indexWhere(
+      (w) =>
+          w is IconButton &&
+          w.icon is Icon &&
+          (w.icon as Icon).icon == Icons.delete_outline,
+    );
+    expect(collectionEditIdx, equals(collectionActions.length - 2));
+    expect(collectionDeleteIdx, equals(collectionActions.length - 1));
+    expect(
+      (collectionActions.first as IconButton).tooltip,
+      'Add to Favorites',
+    );
+    expect(
+      (collectionActions[collectionDeleteIdx] as IconButton).tooltip,
+      'Delete Collection',
+    );
+
     // 4. Tap Chapter 2 ("The Black Cat") to download on demand and open ReaderScreen
     await tester.tap(find.text('The Black Cat'));
     await tester.pumpAndSettle();

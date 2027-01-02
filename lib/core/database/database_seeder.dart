@@ -35,9 +35,17 @@ class DatabaseSeeder {
     return packs;
   }
 
+  static String starterTextKey(String languageCode, String sourceUrl) {
+    final lang = languageCode.trim().toLowerCase();
+    final url = sourceUrl.trim();
+    if (lang.isEmpty || url.isEmpty) return '';
+    return '$lang|$url';
+  }
+
   static Future<void> seedIfNeeded(
     AppDatabase db, {
     AssetBundle? bundle,
+    Set<String> excludedStarterKeys = const {},
   }) async {
     final assetBundle = bundle ?? rootBundle;
     final packs = await loadLanguagePacks(assetBundle);
@@ -57,6 +65,11 @@ class DatabaseSeeder {
       final companions = <TextsCompanion>[];
       for (final item in list) {
         final map = item as Map<String, dynamic>;
+        final sourceUrl = map['sourceUrl'] as String?;
+        if (sourceUrl != null &&
+            excludedStarterKeys.contains(starterTextKey(langCode, sourceUrl))) {
+          continue;
+        }
         final body = map['body'] as String;
         companions.add(
           TextsCompanion.insert(
@@ -67,7 +80,7 @@ class DatabaseSeeder {
             wordCount: UnicodeTokenizer.countWords(body),
             sourceType: map['sourceType'] as String? ?? 'bundled',
             sourceName: map['sourceName'] as String? ?? 'GapLingo Starter',
-            sourceUrl: Value(map['sourceUrl'] as String?),
+            sourceUrl: Value(sourceUrl),
             author: Value(map['author'] as String?),
             license: map['license'] as String? ?? 'Public Domain',
           ),

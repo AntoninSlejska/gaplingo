@@ -519,4 +519,63 @@ void main() {
     await sourceDb.close();
     await targetDb.close();
   });
+
+  test('BackupService exports and restores deletedStarterTextKeys preference',
+      () async {
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final sourcePrefs = await SharedPreferences.getInstance();
+    final sourceDb = AppDatabase(NativeDatabase.memory());
+    final sourceContainer = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sourcePrefs),
+        appDatabaseProvider.overrideWithValue(sourceDb),
+      ],
+    );
+
+    await sourceContainer
+        .read(appPreferencesProvider.notifier)
+        .markStarterTextDeleted(
+          'en',
+          'gaplingo://starter/en/quiet-morning-park',
+        );
+
+    final exported =
+        await sourceContainer.read(backupServiceProvider).exportBackupJson();
+    final decoded = jsonDecode(exported.json) as Map<String, dynamic>;
+    final exportedPrefs = decoded['preferences'] as Map<String, dynamic>;
+    expect(
+      exportedPrefs['deletedStarterTextKeys'],
+      ['en|gaplingo://starter/en/quiet-morning-park'],
+    );
+
+    SharedPreferences.setMockInitialValues({'ui_locale_code': 'en'});
+    final targetPrefs = await SharedPreferences.getInstance();
+    final targetDb = AppDatabase(NativeDatabase.memory());
+    final targetContainer = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(targetPrefs),
+        appDatabaseProvider.overrideWithValue(targetDb),
+      ],
+    );
+    final targetService = targetContainer.read(backupServiceProvider);
+    final preview = targetService.parseAndValidate(exported.json);
+    await targetService.restoreBackup(
+      preview: preview,
+      mode: BackupImportMode.merge,
+    );
+
+    expect(
+      targetContainer.read(appPreferencesProvider).deletedStarterTextKeys,
+      {'en|gaplingo://starter/en/quiet-morning-park'},
+    );
+    expect(
+      AppPreferencesNotifier.readDeletedStarterTextKeys(targetPrefs),
+      {'en|gaplingo://starter/en/quiet-morning-park'},
+    );
+
+    sourceContainer.dispose();
+    targetContainer.dispose();
+    await sourceDb.close();
+    await targetDb.close();
+  });
 }

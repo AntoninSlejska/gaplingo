@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/exercise_config.dart';
 import '../config/supported_languages.dart';
+import '../database/database_seeder.dart';
 import '../theme/app_theme.dart';
 
 class AppPreferencesState {
@@ -17,6 +18,7 @@ class AppPreferencesState {
     this.paragraphsPerPart = 3,
     this.exerciseMode = ExerciseMode.simple,
     this.advancedEnabledExercises = ExerciseType.allExercises,
+    this.deletedStarterTextKeys = const {},
   });
 
   final bool hasCompletedOnboarding;
@@ -28,6 +30,7 @@ class AppPreferencesState {
   final int paragraphsPerPart;
   final ExerciseMode exerciseMode;
   final Set<ExerciseType> advancedEnabledExercises;
+  final Set<String> deletedStarterTextKeys;
 
   Locale get uiLocale => Locale(uiLocaleCode);
 
@@ -54,6 +57,7 @@ class AppPreferencesState {
         'exerciseMode': exerciseMode.name,
         'advancedEnabledExercises':
             advancedEnabledExercises.map((e) => e.name).toList(),
+        'deletedStarterTextKeys': deletedStarterTextKeys.toList()..sort(),
       };
 
   AppPreferencesState copyWith({
@@ -66,6 +70,7 @@ class AppPreferencesState {
     int? paragraphsPerPart,
     ExerciseMode? exerciseMode,
     Set<ExerciseType>? advancedEnabledExercises,
+    Set<String>? deletedStarterTextKeys,
   }) {
     return AppPreferencesState(
       hasCompletedOnboarding:
@@ -79,6 +84,8 @@ class AppPreferencesState {
       exerciseMode: exerciseMode ?? this.exerciseMode,
       advancedEnabledExercises:
           advancedEnabledExercises ?? this.advancedEnabledExercises,
+      deletedStarterTextKeys:
+          deletedStarterTextKeys ?? this.deletedStarterTextKeys,
     );
   }
 }
@@ -93,6 +100,15 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
   static const _kParagraphsPerPart = 'paragraphs_per_part';
   static const _kExerciseMode = 'exercise_mode';
   static const _kAdvancedExercises = 'advanced_enabled_exercises';
+  static const _kDeletedStarterTextKeys = 'deleted_starter_text_keys';
+
+  static Set<String> readDeletedStarterTextKeys(SharedPreferences prefs) {
+    final raw = prefs.getStringList(_kDeletedStarterTextKeys);
+    if (raw == null || raw.isEmpty) return const {};
+    return Set.unmodifiable(
+      raw.map((k) => k.trim()).where((k) => k.isNotEmpty),
+    );
+  }
 
   static final Map<String, ExerciseType> _exerciseByName = {
     for (final t in ExerciseType.values) t.name: t,
@@ -128,7 +144,20 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
       exerciseMode: ExerciseMode.fromName(prefs.getString(_kExerciseMode)),
       advancedEnabledExercises:
           _parseExerciseSet(prefs.getStringList(_kAdvancedExercises)),
+      deletedStarterTextKeys: readDeletedStarterTextKeys(prefs),
     );
+  }
+
+  Future<void> markStarterTextDeleted(
+    String languageCode,
+    String sourceUrl,
+  ) async {
+    final key = DatabaseSeeder.starterTextKey(languageCode, sourceUrl);
+    if (key.isEmpty || state.deletedStarterTextKeys.contains(key)) return;
+    final next = Set<String>.from(state.deletedStarterTextKeys)..add(key);
+    final sorted = next.toList()..sort();
+    await _prefs.setStringList(_kDeletedStarterTextKeys, sorted);
+    state = state.copyWith(deletedStarterTextKeys: Set.unmodifiable(next));
   }
 
   Future<void> completeOnboarding({
@@ -253,10 +282,20 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
           )
         : state.advancedEnabledExercises;
 
+    final deletedStarterKeys = data['deletedStarterTextKeys'] is List
+        ? Set<String>.unmodifiable(
+            (data['deletedStarterTextKeys'] as List)
+                .whereType<String>()
+                .map((k) => k.trim())
+                .where((k) => k.isNotEmpty),
+          )
+        : state.deletedStarterTextKeys;
+
     final orderedAdvancedNames = ExerciseType.values
         .where(advancedExercises.contains)
         .map((e) => e.name)
         .toList();
+    final sortedDeletedStarterKeys = deletedStarterKeys.toList()..sort();
 
     await _prefs.setBool(_kOnboarding, hasOnboarded);
     await _prefs.setString(_kUiLocale, uiLocale);
@@ -267,6 +306,10 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
     await _prefs.setInt(_kParagraphsPerPart, paragraphsPerPart);
     await _prefs.setString(_kExerciseMode, exerciseMode.name);
     await _prefs.setStringList(_kAdvancedExercises, orderedAdvancedNames);
+    await _prefs.setStringList(
+      _kDeletedStarterTextKeys,
+      sortedDeletedStarterKeys,
+    );
 
     state = AppPreferencesState(
       hasCompletedOnboarding: hasOnboarded,
@@ -278,6 +321,7 @@ class AppPreferencesNotifier extends Notifier<AppPreferencesState> {
       paragraphsPerPart: paragraphsPerPart,
       exerciseMode: exerciseMode,
       advancedEnabledExercises: Set.unmodifiable(advancedExercises),
+      deletedStarterTextKeys: deletedStarterKeys,
     );
   }
 }
