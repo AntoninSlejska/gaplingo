@@ -7,7 +7,7 @@ import '../../../core/network/dio_client.dart';
 class AppVersionInfo {
   AppVersionInfo._();
 
-  static const String defaultVersion = 'v1.0.0-beta.5';
+  static const String defaultVersion = 'v1.0.0-beta.6';
 
   static const String _envVersion = String.fromEnvironment(
     'APP_VERSION',
