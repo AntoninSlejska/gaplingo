@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gaplingo/domain/nlp/unicode_tokenizer.dart';
 import 'package:gaplingo/features/discover/data/text_cleaner.dart';
 
 void main() {
@@ -98,6 +99,62 @@ Zweiter Absatz über Berlin[12].
         startsWith('Once upon a time, the people of a quiet coastal village'),
       );
       expect(cleaned, contains('The waves broke gently'));
+    });
+
+    test('cleanMediaWikiHtml collapses hard-wrapped Wikisource paragraph newlines and preserves paragraph boundaries', () {
+      const html =
+          '<div class="mw-parser-output">'
+          '<div class="ws-noexport">Header</div>'
+          '<p><style>.dropinitial{float:left}</style><span class="dropinitial"><span>S</span></span>'
+          '<style>.wst-uppercase{text-transform:uppercase}</style><span class="wst-uppercase">am Wong</span> was in a particularly\n'
+          'morose state that night because his\n'
+          'beloved canary, Li Po, had died.\n'
+          '</p>'
+          '<p>The fondness of Chinese for birds is\n'
+          'traditional. A child&#32;<span><span class="pagenum ws-pagenum" id="73">'
+          '<span class="pagenum-inner ws-noexport">&#8203;</span></span></span>crying\n'
+          'in the night.\n'
+          '</p>'
+          '<p><br />\n'
+          'Next section starts here.\n'
+          '</p>'
+          '</div>';
+      final cleaned = TextCleaner.cleanMediaWikiHtml(html);
+      final paragraphs = UnicodeTokenizer.splitParagraphs(cleaned);
+
+      expect(paragraphs.length, 3);
+      expect(
+        paragraphs[0],
+        equals(
+          'Sam Wong was in a particularly morose state that night because his beloved canary, Li Po, had died.',
+        ),
+      );
+      expect(
+        paragraphs[1],
+        equals(
+          'The fondness of Chinese for birds is traditional. A child crying in the night.',
+        ),
+      );
+      expect(paragraphs[2], equals('Next section starts here.'));
+      expect(cleaned, contains('\n\n'));
+      expect(
+        cleaned.split('\n\n').every((p) => !p.contains('\n')),
+        isTrue,
+      );
+    });
+
+    test('cleanHtmlToPlainText collapses source newlines, keeps inline style tags from splitting words, handles opening block tags, and matches br tags with attributes', () {
+      const html = '''<div>Intro line
+still intro<p><style>.x{}</style><span>O</span><style>.y{}</style>n Pell
+Street</p><p>First line<br class="break" />second
+line.</p></div>''';
+      final cleaned = TextCleaner.cleanHtmlToPlainText(html);
+      expect(
+        cleaned,
+        equals(
+          'Intro line still intro\n\nOn Pell Street\n\nFirst line\n\nsecond line.',
+        ),
+      );
     });
 
     test('stripLeadingMetadata preserves short single-paragraph poem', () {

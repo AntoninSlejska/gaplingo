@@ -18,13 +18,18 @@ class TextCleaner {
     caseSensitive: false,
   );
 
-  static final RegExp _scriptStyleFigureRegex = RegExp(
-    r'<(script|style|figure|figcaption)\b[^>]*>[\s\S]*?</\1>',
+  static final RegExp _scriptStyleRegex = RegExp(
+    r'<(script|style)\b[^>]*>[\s\S]*?</\1>',
     caseSensitive: false,
   );
 
-  static final RegExp _blockTagEndRegex = RegExp(
-    r'</(?:p|div|h[1-6]|li|blockquote)>|<br\s*/?>',
+  static final RegExp _figureRegex = RegExp(
+    r'<(figure|figcaption)\b[^>]*>[\s\S]*?</\1>',
+    caseSensitive: false,
+  );
+
+  static final RegExp _blockTagRegex = RegExp(
+    r'</?(?:p|div|h[1-6]|li|blockquote|dd|dt|tr|hr)\b[^>]*>|<br\b[^>]*>',
     caseSensitive: false,
   );
 
@@ -132,8 +137,10 @@ class TextCleaner {
   static String cleanHtmlToPlainText(String html) {
     var text = html.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     text = text.replaceAll(_htmlCommentRegex, '');
-    text = text.replaceAll(_scriptStyleFigureRegex, '\n');
-    text = text.replaceAll(_blockTagEndRegex, '\n\n');
+    text = text.replaceAll(_scriptStyleRegex, '');
+    text = text.replaceAll('\n', ' ');
+    text = text.replaceAll(_figureRegex, '\n\n');
+    text = text.replaceAll(_blockTagRegex, '\n\n');
     text = text.replaceAll(_anyTagRegex, '');
     text = _decodeHtmlEntities(text);
 
