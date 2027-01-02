@@ -925,7 +925,21 @@ class AppDatabase extends _$AppDatabase {
   Future<List<AttemptItem>> getAllAttemptItems() => select(attemptItems).get();
 
   Future<int> deleteText(int textId) {
-    return (delete(texts)..where((t) => t.id.equals(textId))).go();
+    return transaction(() async {
+      await (delete(collectionChapters)
+            ..where(
+              (c) =>
+                  c.textId.equals(textId) &
+                  (c.sourceUrl.isNull() |
+                      (c.sourceUrl.lower().like('http://%') |
+                              c.sourceUrl.lower().like('https://%'))
+                          .not()),
+            ))
+          .go();
+      await (update(collectionChapters)..where((c) => c.textId.equals(textId)))
+          .write(const CollectionChaptersCompanion(textId: Value(null)));
+      return (delete(texts)..where((t) => t.id.equals(textId))).go();
+    });
   }
 
   Stream<Map<String, int>> watchSavedSourceUrls(String languageCode) {

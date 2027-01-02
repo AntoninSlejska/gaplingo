@@ -88,6 +88,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get libraryFavoritesOnly => 'Oblíbené';
 
   @override
+  String get favoriteAddTooltip => 'Přidat do oblíbených';
+
+  @override
+  String get favoriteRemoveTooltip => 'Odebrat z oblíbených';
+
+  @override
   String get libraryEmptyTitle => 'Filtru neodpovídají žádné texty';
 
   @override
@@ -747,6 +753,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get readerEditText => 'Upravit text';
 
   @override
+  String get readerDeleteText => 'Smazat text';
+
+  @override
   String get editTextTitle => 'Upravit text';
 
   @override
@@ -987,6 +996,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get collectionDeleteTitle => 'Smazat sbírku?';
+
+  @override
+  String get collectionDeleteAction => 'Smazat sbírku';
 
   @override
   String get collectionDeleteBody =>

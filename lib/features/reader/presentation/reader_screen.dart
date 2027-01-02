@@ -171,12 +171,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   entry.isFavorite ? Icons.star : Icons.star_border,
                   color: entry.isFavorite ? Colors.amber.shade700 : null,
                 ),
+                tooltip: entry.isFavorite
+                    ? l10n.favoriteRemoveTooltip
+                    : l10n.favoriteAddTooltip,
                 onPressed: () => db.toggleFavorite(entry.id),
-              ),
-              IconButton(
-                icon: const Icon(Icons.edit_outlined),
-                tooltip: l10n.readerEditText,
-                onPressed: () => context.push('/edit-text/${entry.id}'),
               ),
               IconButton(
                 icon: const Icon(Icons.text_fields_rounded),
@@ -212,39 +210,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   ),
                 ),
               ),
-              if (entry.sourceType == 'user' || entry.sourceType == 'shared')
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog.adaptive(
-                        title: Text(l10n.deleteTextTitle),
-                        content: Text(l10n.deleteTextBody),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(l10n.cancel),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: Text(l10n.delete),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm == true && context.mounted) {
-                      await db.deleteText(entry.id);
-                      if (context.mounted) {
-                        if (context.canPop()) {
-                          context.pop();
-                        } else {
-                          context.go('/library');
-                        }
-                      }
-                    }
-                  },
-                ),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: l10n.readerEditText,
+                onPressed: () => context.push('/edit-text/${entry.id}'),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: l10n.readerDeleteText,
+                onPressed: () => _confirmDeleteText(context, db, entry),
+              ),
             ],
           ),
           bottomNavigationBar: SafeArea(
@@ -655,6 +630,48 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         );
       },
     );
+  }
+
+  Future<void> _confirmDeleteText(
+    BuildContext context,
+    AppDatabase db,
+    TextEntry entry,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: Text(l10n.deleteTextTitle),
+        content: Text(l10n.deleteTextBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !context.mounted) return;
+    final sourceUrl = entry.sourceUrl;
+    if (entry.sourceType == 'bundled' &&
+        sourceUrl != null &&
+        sourceUrl.trim().isNotEmpty) {
+      await ref
+          .read(appPreferencesProvider.notifier)
+          .markStarterTextDeleted(entry.languageCode, sourceUrl);
+    }
+    await db.deleteText(entry.id);
+    if (context.mounted) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/library');
+      }
+    }
   }
 
   void _showTypographySheet(BuildContext context, AppPreferencesState prefs) {

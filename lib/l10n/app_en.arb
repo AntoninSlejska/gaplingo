@@ -28,6 +28,8 @@
 
   "librarySearchHint": "Search titles or text...",
   "libraryFavoritesOnly": "Favorites",
+  "favoriteAddTooltip": "Add to Favorites",
+  "favoriteRemoveTooltip": "Remove from Favorites",
   "libraryEmptyTitle": "No texts match your filter",
   "libraryEmptyBody": "Try another CEFR level, clear your search, or paste your own text.",
   "libraryAddText": "Paste Text",
@@ -360,6 +362,7 @@
   "sourceCopyLink": "Copy source link",
   "sourceLinkCopied": "Source link copied to clipboard",
   "readerEditText": "Edit text",
+  "readerDeleteText": "Delete Text",
   "editTextTitle": "Edit Text",
   "editTextSaveButton": "Save Changes",
   "editTextSaved": "Text updated",
@@ -453,6 +456,7 @@
   "collectionCreated": "Collection created",
   "collectionUpdated": "Collection updated",
   "collectionDeleteTitle": "Delete collection?",
+  "collectionDeleteAction": "Delete Collection",
   "collectionDeleteBody": "This removes the collection along with its downloaded chapters and exercise history.",
   "collectionChapterCount": "{count} chapters",
   "@collectionChapterCount": {

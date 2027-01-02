@@ -408,6 +408,9 @@ class _TextLibraryCard extends StatelessWidget {
                           ? Colors.amber.shade700
                           : theme.colorScheme.outline,
                     ),
+                    tooltip: entry.isFavorite
+                        ? l10n.favoriteRemoveTooltip
+                        : l10n.favoriteAddTooltip,
                     onPressed: onToggleFavorite,
                   ),
                 ],
@@ -651,6 +654,9 @@ class _CollectionLibraryCard extends StatelessWidget {
                       color: col.isFavorite ? Colors.amber.shade700 : null,
                       size: 20,
                     ),
+                    tooltip: col.isFavorite
+                        ? l10n.favoriteRemoveTooltip
+                        : l10n.favoriteAddTooltip,
                     onPressed: onToggleFavorite,
                     visualDensity: VisualDensity.compact,
                   ),

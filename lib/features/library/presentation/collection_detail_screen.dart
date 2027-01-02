@@ -578,6 +578,9 @@ class _CollectionDetailScreenState
                   collection.isFavorite ? Icons.star : Icons.star_border,
                   color: collection.isFavorite ? Colors.amber.shade700 : null,
                 ),
+                tooltip: collection.isFavorite
+                    ? l10n.favoriteRemoveTooltip
+                    : l10n.favoriteAddTooltip,
                 onPressed: () => db.toggleCollectionFavorite(collection.id),
               ),
               IconButton(
@@ -604,7 +607,7 @@ class _CollectionDetailScreenState
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline),
-                tooltip: l10n.delete,
+                tooltip: l10n.collectionDeleteAction,
                 onPressed: () => _confirmDelete(collection),
               ),
             ],

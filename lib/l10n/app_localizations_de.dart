@@ -88,6 +88,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryFavoritesOnly => 'Favoriten';
 
   @override
+  String get favoriteAddTooltip => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get favoriteRemoveTooltip => 'Aus Favoriten entfernen';
+
+  @override
   String get libraryEmptyTitle => 'Keine passenden Texte gefunden';
 
   @override
@@ -720,6 +726,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readerEditText => 'Text bearbeiten';
 
   @override
+  String get readerDeleteText => 'Text löschen';
+
+  @override
   String get editTextTitle => 'Text bearbeiten';
 
   @override
@@ -963,6 +972,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get collectionDeleteTitle => 'Sammlung löschen?';
+
+  @override
+  String get collectionDeleteAction => 'Sammlung löschen';
 
   @override
   String get collectionDeleteBody =>

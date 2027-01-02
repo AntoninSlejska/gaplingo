@@ -252,6 +252,18 @@ abstract class AppLocalizations {
   /// **'Favorites'**
   String get libraryFavoritesOnly;
 
+  /// No description provided for @favoriteAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Favorites'**
+  String get favoriteAddTooltip;
+
+  /// No description provided for @favoriteRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Favorites'**
+  String get favoriteRemoveTooltip;
+
   /// No description provided for @libraryEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -1356,6 +1368,12 @@ abstract class AppLocalizations {
   /// **'Edit text'**
   String get readerEditText;
 
+  /// No description provided for @readerDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Text'**
+  String get readerDeleteText;
+
   /// No description provided for @editTextTitle.
   ///
   /// In en, this message translates to:
@@ -1769,6 +1787,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete collection?'**
   String get collectionDeleteTitle;
+
+  /// No description provided for @collectionDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Collection'**
+  String get collectionDeleteAction;
 
   /// No description provided for @collectionDeleteBody.
   ///

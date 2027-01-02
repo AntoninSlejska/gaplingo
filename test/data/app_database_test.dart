@@ -404,4 +404,79 @@ void main() {
     final latest = await db.getLatestInProgressSessionForText(textId);
     expect(latest?.id, firstId);
   });
+
+  test('DatabaseSeeder skips excluded deleted starter texts', () async {
+    final bundle = _FileAssetBundle();
+    const deletedUrl = 'gaplingo://starter/en/quiet-morning-park';
+    final excluded = {DatabaseSeeder.starterTextKey('en', deletedUrl)};
+
+    await DatabaseSeeder.seedIfNeeded(
+      db,
+      bundle: bundle,
+      excludedStarterKeys: excluded,
+    );
+
+    final enTexts = await db.watchTexts(languageCode: 'en').first;
+    expect(enTexts.length, 11);
+    expect(enTexts.any((t) => t.sourceUrl == deletedUrl), isFalse);
+  });
+
+  test('deleteText removes local collection chapters and keeps remote chapters undownloaded',
+      () async {
+    await db.upsertLanguage(
+      code: 'en',
+      nativeName: 'English',
+      englishName: 'English',
+    );
+    final colId = await db.createUserCollection(
+      languageCode: 'en',
+      title: 'Mixed Collection',
+    );
+    final localTextId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Local Chapter',
+      body: 'A local chapter body without any source URL.',
+      cefrLevel: 'a1',
+      wordCount: 8,
+    );
+    await db.addExistingTextToCollection(
+      collectionId: colId,
+      textId: localTextId,
+    );
+    final starterTextId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Starter Chapter',
+      body: 'A starter chapter body with a non-HTTP scheme URL.',
+      cefrLevel: 'a1',
+      wordCount: 9,
+      sourceUrl: 'gaplingo://starter/en/sample-chapter',
+    );
+    await db.addExistingTextToCollection(
+      collectionId: colId,
+      textId: starterTextId,
+    );
+    final remoteTextId = await db.insertUserText(
+      languageCode: 'en',
+      title: 'Remote Chapter',
+      body: 'A remote chapter body with a source URL.',
+      cefrLevel: 'a1',
+      wordCount: 9,
+      sourceUrl: 'https://example.org/remote-chapter',
+    );
+    await db.addExistingTextToCollection(
+      collectionId: colId,
+      textId: remoteTextId,
+    );
+
+    await db.deleteText(localTextId);
+    await db.deleteText(starterTextId);
+    await db.deleteText(remoteTextId);
+
+    final detail = await db.watchCollectionDetail(colId).first;
+    expect(detail, isNotNull);
+    expect(detail!.chapters.length, 1);
+    expect(detail.chapters.single.chapter.title, 'Remote Chapter');
+    expect(detail.chapters.single.chapter.textId, isNull);
+    expect(detail.chapters.single.isDownloaded, isFalse);
+  });
 }
